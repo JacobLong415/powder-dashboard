@@ -3,189 +3,419 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Palisades Powder Alert</title>
+<meta name="theme-color" content="#101d2b">
+<title>Palisades Powder Dashboard</title>
 <style>
 :root{
-  --bg:#f4f8fc;--card:#fff;--ink:#12263a;--muted:#5d7287;--line:#d9e4ee;
-  --accent:#1f6fd1;--hot:#0b8f5b;--hotbg:#e3f6ee;--warn:#b25e00;--b1:#6fa8e8;--b2:#e0a24a;
+  color-scheme:light dark;
+  --bg:#f2f6fa;--card:#fff;--ink:#14283c;--muted:#64798d;--line:#dce5ed;
+  --accent:#2775c9;--accent-soft:#eaf3fc;--good:#16865b;--good-bg:#e7f5ee;
+  --warn:#aa690d;--warn-bg:#fff3db;--bad:#bb3d35;--bad-bg:#ffebe9;
+  --blue:#63a4e5;--shadow:0 8px 24px rgba(20,40,60,.045);
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0e1824;--card:#16253a;--ink:#e8f0f8;--muted:#92a7bd;--line:#26405c;
-  --accent:#6cb0ff;--hot:#4fd49b;--hotbg:#12372b;--warn:#ffb255;--b1:#3f78b8;--b2:#c58a35;}}
+  --bg:#0c1520;--card:#142235;--ink:#e9f0f7;--muted:#9baec1;--line:#2a4057;
+  --accent:#79b9ff;--accent-soft:#192f47;--good:#64d4a3;--good-bg:#15392d;
+  --warn:#f1bd69;--warn-bg:#40321c;--bad:#ff8279;--bad-bg:#442321;
+  --blue:#5595d4;--shadow:0 8px 24px rgba(0,0,0,.12);
+}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:1.5rem;margin:0 0 2px}
-h2{font-size:1rem;margin:0 0 10px}
-.sub{color:var(--muted);margin:0 0 16px;font-size:.9rem}
-.card,.banner{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-.banner.hot{background:var(--hotbg);border-color:var(--hot)}
-.big{font-size:1.3rem;font-weight:700}
-.banner.hot .big{color:var(--hot)}
-.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.lead{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
-.lead.on{border-color:var(--hot);background:var(--hotbg)}
-.lead.maybe{border-color:var(--warn)}
-.lead .d{font-size:.82rem;color:var(--muted)}
-.lead .s{font-size:.72rem;color:var(--muted);margin-top:2px}
-.lead .v{font-size:1.7rem;font-weight:700;margin:4px 0}
-.lead.on .tag{color:var(--hot);font-weight:600}
-.lead.maybe .tag{color:var(--warn);font-weight:600}
-.chart{display:flex;align-items:flex-end;gap:8px;height:150px;position:relative;border-bottom:1px solid var(--line)}
-.grp{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px}
-.bar{flex:1;max-width:34px;border-radius:4px 4px 0 0;min-height:2px;position:relative}
-.bar{background:var(--b1)}
-.bar.hit{box-shadow:0 0 0 2px var(--hot)}
-.labels{display:flex;gap:8px;margin-top:4px}
-.labels span{flex:1;text-align:center;font-size:.72rem;color:var(--muted)}
-.thr{position:absolute;left:0;right:0;border-top:2px dashed var(--warn)}
-.legend{display:flex;gap:14px;font-size:.8rem;color:var(--muted);margin-top:8px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
-.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-button{font:inherit;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:10px;padding:9px 14px;cursor:pointer}
-button.ghost{background:transparent;color:var(--accent)}
-input[type=number]{font:inherit;width:70px;padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.note{color:var(--muted);font-size:.82rem;margin:8px 0 0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.48 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:900px;margin:0 auto;padding:24px 16px 48px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:5px}
+.eyebrow{font-size:.72rem;letter-spacing:.14em;font-weight:800;color:var(--accent)}
+h1{font-size:1.75rem;line-height:1.12;margin:0;font-weight:800;letter-spacing:-.035em}
+h2{font-size:1.04rem;margin:0;font-weight:750;letter-spacing:-.01em}
+h3{font-size:.94rem;margin:0;font-weight:700}
+.sub{color:var(--muted);margin:7px 0 18px;font-size:.88rem}
+.live{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:100px;padding:5px 10px;font-size:.72rem;font-weight:700;color:var(--muted);white-space:nowrap}
+.live:before{content:"";height:7px;width:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px var(--good-bg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.card-head .meta{font-size:.75rem;color:var(--muted);text-align:right}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lead{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;min-width:0;background:linear-gradient(180deg,transparent,var(--bg))}
+.lead .d{font-size:.78rem;color:var(--muted)}
+.lead .v{font-size:1.55rem;font-weight:800;letter-spacing:-.04em;margin:4px 0}
+.lead .s{font-size:.7rem;color:var(--muted);margin-top:4px}
+.chart{display:flex;align-items:stretch;gap:7px;height:174px;padding:10px 0 0;border-bottom:1px solid var(--line)}
+.grp{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px}
+.num{font-size:.68rem;color:var(--muted);font-variant-numeric:tabular-nums;min-height:1em;white-space:nowrap}
+.bar-track{height:125px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.bar{width:min(72%,38px);min-height:2px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--blue),var(--accent));transition:height .25s ease}
+.labels{display:flex;gap:7px;margin-top:7px}
+.labels span{flex:1;min-width:0;text-align:center;font-size:.69rem;color:var(--muted)}
+.snowbase-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.snowbase-item{border:1px solid var(--line);border-radius:12px;padding:13px 11px;text-align:center;min-width:0}
+.snowbase-item .label{font-size:.78rem;color:var(--muted);font-weight:700}
+.snowbase-item .depth{font-size:1.8rem;line-height:1.2;font-weight:850;letter-spacing:-.05em;margin:5px 0}
+.snowbase-item .unit{font-size:.75rem;font-weight:650;color:var(--muted)}
+.snowbase-item .elev{font-size:.7rem;color:var(--muted)}
+.note{color:var(--muted);font-size:.78rem;margin:10px 0 0}
+.source-link{color:var(--accent);text-decoration:none;font-weight:650}
+.source-link:hover{text-decoration:underline}
+button{font:inherit;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:.82rem;font-weight:700}
+button:hover{filter:brightness(1.05)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.operation-summary{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--line);font-size:.72rem;color:var(--muted);font-weight:700}
+.pill strong{color:var(--ink)}
+.lift-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.lift-row{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0}
+.lift-name{font-size:.82rem;font-weight:650;min-width:0;overflow-wrap:anywhere}
+.status{flex:none;border-radius:99px;padding:3px 7px;font-size:.66rem;font-weight:800;white-space:nowrap;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.status.open{background:var(--good-bg);color:var(--good);border-color:transparent}
+.status.hold{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.status.closed{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.status.scheduled{background:var(--bg);color:var(--muted);border-color:var(--line)}
+.status.unknown{background:var(--bg);color:var(--muted)}
+.zone-list{display:grid;gap:8px;margin-top:10px}
+details.zone{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+details.zone>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;font-weight:750;font-size:.86rem;background:var(--bg)}
+details.zone>summary::-webkit-details-marker{display:none}
+details.zone>summary:after{content:"＋";font-size:1rem;color:var(--muted)}
+details.zone[open]>summary:after{content:"−"}
+.zone-count{font-size:.7rem;color:var(--muted);font-weight:600;margin-left:auto}
+.trail-list{padding:7px 10px 10px}
+.trail-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
+.trail-row:last-child{border-bottom:0}
+.trail-name{font-size:.78rem;font-weight:600;overflow-wrap:anywhere}
+.groom{font-size:.65rem;color:var(--muted);white-space:nowrap}
+.groom.yes{color:var(--good);font-weight:750}
+.groom.no{color:var(--warn);font-weight:700}
+.road-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.road{border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0}
+.road-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.route{font-size:1.1rem;font-weight:850;letter-spacing:-.02em}
+.road-level{font-size:.69rem;color:var(--muted);font-weight:800;text-align:right}
+.road-title{font-size:.95rem;font-weight:850;margin:6px 0 9px}
+.meter{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:9px 0 10px}
+.meter span{height:8px;border-radius:99px;background:var(--line)}
+.meter span.filled{background:var(--accent)}
+.meter[data-level="4"] span.filled,.meter[data-level="5"] span.filled{background:var(--bad)}
+.meter[data-level="3"] span.filled{background:var(--warn)}
+.road-detail{font-size:.76rem;color:var(--muted);min-height:2.4em}
+.road-code{font-size:.68rem;color:var(--muted);margin-top:7px;font-weight:700}
+.road-places{font-size:.7rem;color:var(--muted);margin-top:6px}
+.scale{display:flex;flex-wrap:wrap;gap:9px 13px;margin-top:12px;font-size:.7rem;color:var(--muted)}
+.scale span{display:inline-flex;gap:5px;align-items:center}
+.scale i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line)}
+.scale .g{background:var(--good)}.scale .y{background:var(--warn)}.scale .r{background:var(--bad)}
+.footer{color:var(--muted);font-size:.72rem;text-align:center;margin-top:18px}
 .err{color:var(--warn)}
+@media(max-width:560px){
+  main{padding:18px 12px 36px}h1{font-size:1.5rem}.card{padding:14px;border-radius:14px}
+  .row{gap:7px}.lead{padding:10px 6px}.lead .v{font-size:1.32rem}
+  .snowbase-grid{gap:7px}.snowbase-item{padding:11px 6px}.snowbase-item .depth{font-size:1.55rem}.snowbase-item .label{font-size:.72rem}
+  .lift-list{grid-template-columns:1fr}.road-grid{grid-template-columns:1fr}.card-head{align-items:flex-start}
+  .labels span{font-size:.62rem}.num{font-size:.62rem}
+}
 </style>
 </head>
 <body>
 <main>
-  <h1>Palisades Powder Alert</h1>
-  <p class="sub" id="updated">Loading…</p>
-  <div class="banner" id="banner"><div class="big">Checking conditions…</div></div>
+  <div class="topline">
+    <div class="eyebrow">TAHOE · MOUNTAIN CONDITIONS</div>
+    <span class="live">Hourly mountain snapshot</span>
+  </div>
+  <h1>Palisades Powder Dashboard</h1>
+  <p class="sub" id="updated">Loading mountain data…</p>
 
-  <div class="card"><h2>Forecast snowfall</h2><div class="row" id="leads"></div></div>
-
-  <div class="card">
-    <h2>Next 7 days (inches per day)</h2>
-    <div class="chart" id="chart"></div>
+  <section class="card" aria-labelledby="forecast-heading">
+    <div class="card-head">
+      <h2 id="forecast-heading">Snow forecast</h2>
+      <span class="meta">Forecast inches · blended</span>
+    </div>
+    <div class="row" id="leads" aria-live="polite"></div>
+    <p class="note">Forecast snowfall is the average of available Open-Meteo and National Weather Service estimates. Forecasts are guidance, not measured snowfall. Data is collected hourly by GitHub Actions.</p>
+    <div class="card-head">
+      <h2 id="daily-heading">Next 7 days</h2>
+      <span class="meta">Anticipated snowfall · inches/day</span>
+    </div>
+    <div class="chart" id="chart" role="img" aria-label="Daily snowfall forecast bar chart"></div>
     <div class="labels" id="labels"></div>
-    <div class="legend">
-      <span><i style="border-top:2px dashed var(--warn);height:0;width:14px;border-radius:0"></i>Your alert level</span>
-    </div>
-  </div>
+    <p class="note">Each bar scales to the forecast amount for that day. Hover or tap a bar for its exact value.</p>
+  </section>
 
-  <div class="card">
-    <div class="controls">
-      <label>Alert at <input type="number" id="thr" min="0.5" step="0.5" value="2"> inches</label>
-      <button id="refresh">Refresh</button>
-      <button id="notif" class="ghost" hidden>Notify me while this page is open</button>
+  <section class="card" aria-labelledby="snowbase-heading">
+    <div class="card-head">
+      <h2 id="snowbase-heading">Mountain snowbase</h2>
+      <span class="meta">Resort-reported depth</span>
     </div>
-    <p class="note" id="status"></p>
-    <p class="note" id="elev"></p>
-    <p class="note">Each number is the average of two forecast sources (Open-Meteo and the National Weather Service), so treat it as a guide and check the resort’s snow report before driving up. Alerts only happen while this page is open. It updates about every hour.</p>
+    <div class="snowbase-grid" id="snowbase" aria-live="polite"></div>
+    <p class="note" id="snowbase-note">Depth readings load from the resort's snow report feed. A missing summit reading is shown as unreported, never estimated.</p>
+  </section>
+
+  <section class="card" aria-labelledby="lifts-heading">
+    <div class="card-head">
+      <h2 id="lifts-heading">Lift operations</h2>
+      <span class="meta" id="lift-meta">Loading…</span>
+    </div>
+    <div class="operation-summary" id="lift-summary"></div>
+    <div class="lift-list" id="lifts" aria-live="polite"></div>
+    <p class="note" id="lift-note"></p>
+  </section>
+
+  <section class="card" aria-labelledby="trails-heading">
+    <div class="card-head">
+      <h2 id="trails-heading">Trails &amp; grooming</h2>
+      <span class="meta" id="trail-meta">By mountain zone</span>
+    </div>
+    <div class="zone-list" id="zones" aria-live="polite"></div>
+    <p class="note" id="trail-note">The resort publishes trails by mountain zone rather than by individual lift, so trails are grouped by their official area instead of implying an unverified lift-to-trail pairing.</p>
+  </section>
+
+  <section class="card" aria-labelledby="roads-heading">
+    <div class="card-head">
+      <h2 id="roads-heading">Road danger meter</h2>
+      <span class="meta">Caltrans chain controls</span>
+    </div>
+    <div class="road-grid" id="roads" aria-live="polite"></div>
+    <div class="scale" aria-label="Road danger levels">
+      <span><i class="g"></i> 1 · Smooth sailing</span>
+      <span><i class="g"></i> 2 · Snow globe</span>
+      <span><i class="y"></i> 3 · Chain reaction</span>
+      <span><i class="r"></i> 4 · White-knuckle rodeo</span>
+      <span><i class="r"></i> 5 · Abort mission</span>
+    </div>
+    <p class="note">This is a chain-control severity indicator, not a complete road-safety forecast. It does not capture every crash, closure, traffic delay, or rapidly changing weather condition. Check <a class="source-link" href="https://quickmap.dot.ca.gov/" target="_blank" rel="noopener">Caltrans QuickMap</a> before driving.</p>
+  </section>
+
+  <div class="topline">
+    <span class="note" id="status"></span>
+    <button id="refresh" type="button">Reload latest snapshot</button>
   </div>
+  <p class="footer">
+    Mountain data: <a class="source-link" href="https://www.palisadestahoe.com/mountain-information/mountain-report" target="_blank" rel="noopener">Palisades Tahoe</a> ·
+    Snow-depth feed: <a class="source-link" href="https://mtnpowder.com/feed/" target="_blank" rel="noopener">MtnPowder</a> ·
+    Lift status: <a class="source-link" href="https://liftie.info/" target="_blank" rel="noopener">Liftie</a> ·
+    Roads: <a class="source-link" href="https://cwwp2.dot.ca.gov/" target="_blank" rel="noopener">Caltrans</a>
+  </p>
 </main>
 
 <script>
-const MSG = "Snow has fallen! AIS for Palisades before the Jerry's ski it out!";
 const WINDOWS = [["next24", "Next 24 hours"], ["next72", "Next 3 days"], ["next120", "Next 5 days"]];
 const $ = id => document.getElementById(id);
-let threshold = 2;
-try { const t = parseFloat(localStorage.getItem("powder-thr")); if (t > 0) threshold = t; } catch (e) {}
-$("thr").value = threshold;
-
-function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
-const pacificToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+const todayPT = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
 const daysBetween = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
 const dayName = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
-const fmt = v => v === null || v === undefined ? "n/a" : v + " in";
-const differ = w => w.open_meteo !== null && w.nws !== null && w.inches !== null && Math.abs(w.open_meteo - w.nws) >= 1 && Math.abs(w.open_meteo - w.nws) >= 0.5 * w.inches;
-
-function ping(key, title, body) {
-  try {
-    if (localStorage.getItem("ping-" + key)) return;
-    if (window.Notification && Notification.permission === "granted") {
-      new Notification(title, { body });
-      localStorage.setItem("ping-" + key, "1");
-    }
-  } catch (e) {}
+const inches = v => v === null || v === undefined || !Number.isFinite(Number(v)) ? "—" : `${Number(v).toLocaleString(undefined, {maximumFractionDigits:1})}"`;
+const ageText = stamp => {
+  if (!stamp) return "Update time unavailable";
+  const mins = Math.max(0, Math.round((Date.now() - new Date(stamp).getTime()) / 60000));
+  if (!Number.isFinite(mins)) return "Update time unavailable";
+  return mins < 60 ? `${mins} min ago` : `${Math.round(mins / 60)} hr ago`;
+};
+function statusKind(text) {
+  const s = String(text || "unknown").toLowerCase();
+  if (s.includes("open") || s.includes("running")) return "open";
+  if (s.includes("hold") || s.includes("wind") || s.includes("weather impact") || s.includes("delayed")) return "hold";
+  if (s.includes("closed") || s.includes("offline")) return "closed";
+  if (s.includes("scheduled") || s.includes("expected")) return "scheduled";
+  return "unknown";
 }
-
-function render(data) {
-  const today = pacificToday();
-  const days = data.daily.filter(d => daysBetween(today, d.date) >= 0);
-  const past = data.past24;
-
-  const b = $("banner"); b.className = "banner"; b.textContent = "";
-  if (past !== null && past >= threshold) {
-    b.classList.add("hot");
-    b.append(el("div", "big", MSG), el("div", "note", "About " + past + " in in the last 24 hours (estimate)."));
-    ping("fallen-" + today, "Powder at Palisades", MSG);
-  } else {
-    b.append(el("div", "big", "No powder alert right now"),
-      el("div", "note", (past === null ? "" : "Last 24 hours: " + past + " in. ") + "Alerts at " + threshold + " in or more."));
-  }
-
+function addLink(parent, text, url) {
+  const a = el("a", "source-link", text);
+  a.href = url; a.target = "_blank"; a.rel = "noopener"; parent.append(a);
+}
+function renderForecast(data) {
   const leads = $("leads"); leads.textContent = "";
   WINDOWS.forEach(([key, label]) => {
-    const w = data.windows[key];
-    const on = w.inches !== null && w.inches >= threshold;
-    const card = el("div", "lead" + (on ? " on" : ""));
-    card.title = "Open-Meteo " + fmt(w.open_meteo) + ", National Weather Service " + fmt(w.nws);
-    card.append(el("div", "d", label), el("div", "v", fmt(w.inches)),
-      el("div", "tag", on ? "Powder watch" : "Below alert level"));
-    if (differ(w)) card.append(el("div", "s", "Sources differ"));
+    const w = data.windows && data.windows[key] ? data.windows[key] : {};
+    const card = el("div", "lead");
+    const d = el("div", "d", label);
+    const v = el("div", "v", inches(w.inches));
+    const a = w.open_meteo, b = w.nws;
+    const s = (a !== null && a !== undefined && b !== null && b !== undefined && Math.abs(Number(a) - Number(b)) >= 1)
+      ? "Forecast sources differ" : "Open-Meteo + NWS where available";
+    card.title = `Open-Meteo: ${inches(a)} · NWS: ${inches(b)}`;
+    card.append(d, v, el("div", "s", s));
     leads.append(card);
-    if (on) ping("win-" + key + "-" + today, "Powder watch: " + label.toLowerCase(), "Palisades forecast: " + fmt(w.inches));
   });
 
+  const today = todayPT();
+  const days = (data.daily || []).filter(d => daysBetween(today, d.date) >= 0).slice(0, 7);
   const chart = $("chart"), labels = $("labels");
   chart.textContent = ""; labels.textContent = "";
-  const vals = days.map(d => d.inches).filter(v => v !== null);
-  const max = Math.max(threshold * 1.3, ...vals, 1);
+  const numbers = days.map(d => Number(d.inches)).filter(Number.isFinite);
+  const max = Math.max(...numbers, 1);
   days.forEach(d => {
-    const g = el("div", "grp");
-    if (d.inches !== null) {
-      const bar = el("div", "bar" + (d.inches >= threshold ? " hit" : ""));
-      bar.style.height = Math.max(d.inches / max * 85, 1.5) + "%";
-      bar.title = d.inches + " in";
-      g.append(el("div", "num", String(d.inches)), bar);
-      g.style.flexDirection = "column"; g.style.alignItems = "center"; g.style.justifyContent = "flex-end";
-      bar.style.width = "100%";
-    }
-    chart.append(g);
+    const group = el("div", "grp");
+    const value = d.inches === null || d.inches === undefined ? null : Number(d.inches);
+    group.append(el("div", "num", value === null || !Number.isFinite(value) ? "—" : inches(value)));
+    const track = el("div", "bar-track");
+    const bar = el("div", "bar");
+    const height = value === null || !Number.isFinite(value) || value <= 0 ? 0 : Math.max(2, value / max * 100);
+    bar.style.height = `${height}%`;
+    bar.title = `${d.date}: ${value === null || !Number.isFinite(value) ? "Not reported" : inches(value)}`;
+    bar.setAttribute("aria-label", bar.title);
+    if (height === 0) bar.style.opacity = ".18";
+    track.append(bar); group.append(track); chart.append(group);
     labels.append(el("span", "", daysBetween(today, d.date) === 0 ? "Today" : dayName(d.date)));
   });
-  const line = el("div", "thr"); line.style.bottom = (threshold / max * 85) + "%"; chart.append(line);
-
-  const gen = new Date(data.generated);
-  const mins = Math.round((Date.now() - gen) / 60000);
-  $("updated").textContent = "Data updated " + (mins < 60 ? mins + " min ago" : Math.round(mins / 60) + " hr ago");
-  $("status").className = "note" + (mins > 180 || Object.keys(data.errors || {}).length ? " err" : "");
-  $("status").textContent = mins > 180 ? "This data is more than 3 hours old, so the hourly update may be paused. " : "";
-  if (data.errors && Object.keys(data.errors).length) $("status").textContent += "One source is unavailable right now, so the numbers use the other one only.";
-  $("elev").textContent = "Open-Meteo is set to about " + data.elevation_ft_open_meteo.toLocaleString() + " ft" +
-    (data.elevation_ft_nws ? "; the NWS grid point is about " + data.elevation_ft_nws.toLocaleString() + " ft, so the blend may run a bit low." : ".");
 }
-
-let last = null;
+function renderSnowbase(snowbase) {
+  const host = $("snowbase"); host.textContent = "";
+  const readings = (snowbase && snowbase.readings) || [];
+  if (!readings.length) {
+    host.append(el("div", "note", "Snow-depth readings are currently unavailable."));
+    $("snowbase-note").textContent = "Source unavailable. The dashboard will not substitute a forecast or nearby station for a missing resort reading.";
+    return;
+  }
+  readings.forEach(reading => {
+    const item = el("div", "snowbase-item");
+    item.append(
+      el("div", "label", reading.label || reading.key),
+      el("div", "depth", reading.inches === null || reading.inches === undefined ? "—" : Number(reading.inches).toLocaleString(undefined, {maximumFractionDigits:1})),
+      el("div", "unit", reading.inches === null || reading.inches === undefined ? "Not reported" : "inches"),
+      el("div", "elev", `${Number(reading.elevation_ft || 0).toLocaleString()} ft`)
+    );
+    host.append(item);
+  });
+  $("snowbase-note").textContent = `Palisades resort feed · ${ageText(snowbase.updated)}. Summit means the resort's Siberia Crest sensor (about 8,700 ft); when it has no reading, it remains blank.`;
+}
+function renderLifts(operations) {
+  const host = $("lifts"), summary = $("lift-summary");
+  host.textContent = ""; summary.textContent = "";
+  const lifts = (operations && operations.lifts) || [];
+  if (!lifts.length) {
+    $("lift-meta").textContent = "Not available";
+    host.append(el("div", "note", "Lift-by-lift status could not be loaded from the current feed."));
+    $("lift-note").textContent = "Check the resort's official Mountain Report for live lift operations.";
+    return;
+  }
+  const counts = {open:0, hold:0, closed:0, scheduled:0, unknown:0};
+  lifts.forEach(lift => counts[statusKind(lift.status)]++);
+  [
+    ["Open", counts.open], ["Hold / impact", counts.hold], ["Closed", counts.closed],
+    ["Scheduled", counts.scheduled], ["Unknown", counts.unknown]
+  ].forEach(([label, value]) => {
+    const pill = el("span", "pill"); pill.append(el("strong", "", String(value)), document.createTextNode(` ${label}`)); summary.append(pill);
+  });
+  $("lift-meta").textContent = `${lifts.length} lifts listed`;
+  const groups = new Map();
+  lifts.forEach(lift => {
+    const group = lift.area || "Lift status";
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(lift);
+  });
+  const frag = document.createDocumentFragment();
+  for (const [groupName, items] of groups) {
+    if (groups.size > 1 && groupName !== "Lift status") {
+      const details = el("details", "zone");
+      const summaryNode = el("summary", "", groupName);
+      summaryNode.append(el("span", "zone-count", `${items.length} lifts`));
+      details.append(summaryNode);
+      const inner = el("div", "trail-list");
+      items.forEach(lift => inner.append(makeLiftRow(lift)));
+      details.append(inner); frag.append(details);
+    } else {
+      items.forEach(lift => frag.append(makeLiftRow(lift)));
+    }
+  }
+  host.append(frag);
+  $("lift-note").textContent = operations.liftie_attribution || "Lift statuses are provided by the source listed below.";
+}
+function makeLiftRow(lift) {
+  const row = el("div", "lift-row");
+  row.append(el("span", "lift-name", lift.name || "Unnamed lift"));
+  row.append(el("span", `status ${statusKind(lift.status)}`, lift.status || "Unknown"));
+  return row;
+}
+function renderZones(operations) {
+  const host = $("zones"); host.textContent = "";
+  const zones = (operations && operations.zones) || [];
+  const trailCount = zones.reduce((sum, zone) => sum + ((zone.trails || []).length), 0);
+  $("trail-meta").textContent = trailCount ? `${trailCount} trails · ${zones.length} zones` : "By mountain zone";
+  if (!zones.length) {
+    host.append(el("div", "note", "Trail-by-trail status and grooming details are not available from the current public data response."));
+    $("trail-note").textContent = "The resort's live page displays trail and grooming details, but its machine-readable detail payload was not returned to this collector. Open the official report for the full current inventory.";
+    return;
+  }
+  zones.forEach((zone, index) => {
+    const details = el("details", "zone");
+    if (index === 0) details.open = true;
+    const trails = zone.trails || [];
+    const summary = el("summary", "", zone.name || "Mountain zone");
+    summary.append(el("span", "zone-count", `${trails.length} trails`));
+    details.append(summary);
+    const list = el("div", "trail-list");
+    trails.forEach(trail => {
+      const row = el("div", "trail-row");
+      row.append(el("span", "trail-name", trail.name || "Unnamed trail"));
+      row.append(el("span", `status ${statusKind(trail.status)}`, trail.status || "Unknown"));
+      const grooming = trail.grooming || "Unknown";
+      const groomClass = grooming === "Groomed" || grooming === "Overnight groom" ? "groom yes" : grooming === "Not groomed" ? "groom no" : "groom";
+      row.append(el("span", groomClass, grooming));
+      list.append(row);
+    });
+    details.append(list); host.append(details);
+  });
+}
+function renderRoads(roads) {
+  const host = $("roads"); host.textContent = "";
+  const routes = (roads && roads.routes) || {};
+  ["I-80", "SR-89"].forEach(route => {
+    const item = routes[route] || {};
+    const card = el("div", "road");
+    const top = el("div", "road-top");
+    top.append(el("div", "route", route));
+    top.append(el("div", "road-level", item.level ? `DANGER ${item.level}/5` : "NO VERIFIED READING"));
+    card.append(top);
+    card.append(el("div", "road-title", item.title || "Conditions Unverified"));
+    const meter = el("div", "meter");
+    if (item.level) meter.dataset.level = String(item.level);
+    for (let i = 1; i <= 5; i++) {
+      const segment = el("span", i <= Number(item.level || 0) ? "filled" : "");
+      meter.append(segment);
+    }
+    card.append(meter);
+    card.append(el("div", "road-detail", item.status || "No chain-control report available for this segment."));
+    if (item.code) card.append(el("div", "road-code", `Caltrans code: ${item.code}`));
+    if (item.records && item.records.length) {
+      const places = item.records.slice(0, 3).map(r => [r.location, r.nearby_place].filter(Boolean).join(" · ")).join(" / ");
+      card.append(el("div", "road-places", places));
+    }
+    card.append(el("div", "note", `Feed record: ${ageText(item.updated)}`));
+    host.append(card);
+  });
+}
+function render(data) {
+  renderForecast(data);
+  renderSnowbase(data.snowbase);
+  renderLifts(data.operations);
+  renderZones(data.operations);
+  renderRoads(data.roads);
+  const generated = data.generated ? new Date(data.generated) : null;
+  const minutes = generated && Number.isFinite(generated.getTime()) ? Math.round((Date.now() - generated.getTime()) / 60000) : null;
+  $("updated").textContent = minutes === null ? "Update time unavailable" : `Dashboard data collected ${minutes < 60 ? `${minutes} min ago` : `${Math.round(minutes / 60)} hr ago`}`;
+  const errors = Object.keys(data.errors || {});
+  $("status").className = "note" + (minutes !== null && minutes > 180 || errors.length ? " err" : "");
+  $("status").textContent = errors.length ? `Some feeds unavailable: ${errors.join(", ")}` : (minutes !== null && minutes > 180 ? "Data is more than 3 hours old." : "All available feeds collected.");
+}
 async function load() {
+  const button = $("refresh");
+  button.disabled = true; button.textContent = "Refreshing…";
   try {
-    const r = await fetch("data.json?t=" + Date.now(), { cache: "no-store" });
-    if (!r.ok) throw new Error(r.status);
-    last = await r.json();
-    render(last);
-  } catch (e) {
-    $("updated").textContent = "Couldn’t load snow data";
-    $("banner").textContent = "";
-    $("banner").append(el("div", "big err", "No data yet"), el("div", "note", "If this is a brand-new setup, run the workflow once from the Actions tab."));
+    const response = await fetch(`data.json?t=${Date.now()}`, {cache:"no-store"});
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    render(await response.json());
+  } catch (error) {
+    $("updated").textContent = "Could not load dashboard data";
+    $("status").className = "note err";
+    $("status").textContent = `Data file unavailable: ${error.message}`;
+  } finally {
+    button.disabled = false; button.textContent = "Reload latest snapshot";
   }
 }
 $("refresh").addEventListener("click", load);
-$("thr").addEventListener("change", () => {
-  const v = parseFloat($("thr").value);
-  if (v > 0) { threshold = v; try { localStorage.setItem("powder-thr", String(v)); } catch (e) {} if (last) render(last); }
-});
-if (window.Notification && Notification.permission !== "denied") {
-  const nb = $("notif"); nb.hidden = false;
-  if (Notification.permission === "granted") nb.textContent = "Notifications on (page open)";
-  nb.addEventListener("click", async () => {
-    try { const p = await Notification.requestPermission(); nb.textContent = p === "granted" ? "Notifications on (page open)" : "Notifications blocked"; } catch (e) {}
-  });
-}
 load();
 setInterval(load, 10 * 60 * 1000);
 </script>
