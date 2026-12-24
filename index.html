@@ -27,14 +27,15 @@ h2{font-size:1rem;margin:0 0 10px}
 .lead{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
 .lead.on{border-color:var(--hot);background:var(--hotbg)}
 .lead.maybe{border-color:var(--warn)}
-.lead .d{font-size:.78rem;color:var(--muted)}
-.lead .v{font-size:1.05rem;font-weight:700;margin:4px 0}
+.lead .d{font-size:.82rem;color:var(--muted)}
+.lead .s{font-size:.72rem;color:var(--muted);margin-top:2px}
+.lead .v{font-size:1.7rem;font-weight:700;margin:4px 0}
 .lead.on .tag{color:var(--hot);font-weight:600}
 .lead.maybe .tag{color:var(--warn);font-weight:600}
 .chart{display:flex;align-items:flex-end;gap:8px;height:150px;position:relative;border-bottom:1px solid var(--line)}
 .grp{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px}
-.bar{flex:1;max-width:22px;border-radius:4px 4px 0 0;min-height:2px;position:relative}
-.bar.om{background:var(--b1)} .bar.nws{background:var(--b2)}
+.bar{flex:1;max-width:34px;border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.bar{background:var(--b1)}
 .bar.hit{box-shadow:0 0 0 2px var(--hot)}
 .labels{display:flex;gap:8px;margin-top:4px}
 .labels span{flex:1;text-align:center;font-size:.72rem;color:var(--muted)}
@@ -55,15 +56,13 @@ input[type=number]{font:inherit;width:70px;padding:7px;border-radius:8px;border:
   <p class="sub" id="updated">Loading…</p>
   <div class="banner" id="banner"><div class="big">Checking conditions…</div></div>
 
-  <div class="card"><h2>Heads-up forecast</h2><div class="row" id="leads"></div></div>
+  <div class="card"><h2>Forecast snowfall</h2><div class="row" id="leads"></div></div>
 
   <div class="card">
     <h2>Next 7 days (inches per day)</h2>
     <div class="chart" id="chart"></div>
     <div class="labels" id="labels"></div>
     <div class="legend">
-      <span><i style="background:var(--b1)"></i>Open-Meteo</span>
-      <span><i style="background:var(--b2)"></i>National Weather Service</span>
       <span><i style="border-top:2px dashed var(--warn);height:0;width:14px;border-radius:0"></i>Your alert level</span>
     </div>
   </div>
@@ -76,13 +75,13 @@ input[type=number]{font:inherit;width:70px;padding:7px;border-radius:8px;border:
     </div>
     <p class="note" id="status"></p>
     <p class="note" id="elev"></p>
-    <p class="note">Both sources are forecast models, so treat the numbers as a guide and check the resort’s snow report before driving up. Alerts only happen while this page is open. It updates about every hour.</p>
+    <p class="note">Each number is the average of two forecast sources (Open-Meteo and the National Weather Service), so treat it as a guide and check the resort’s snow report before driving up. Alerts only happen while this page is open. It updates about every hour.</p>
   </div>
 </main>
 
 <script>
 const MSG = "Snow has fallen! AIS for Palisades before the Jerry's ski it out!";
-const LEADS = [5, 2, 1];
+const WINDOWS = [["next24", "Next 24 hours"], ["next72", "Next 3 days"], ["next120", "Next 5 days"]];
 const $ = id => document.getElementById(id);
 let threshold = 2;
 try { const t = parseFloat(localStorage.getItem("powder-thr")); if (t > 0) threshold = t; } catch (e) {}
@@ -93,6 +92,7 @@ const pacificToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "A
 const daysBetween = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
 const dayName = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
 const fmt = v => v === null || v === undefined ? "n/a" : v + " in";
+const differ = w => w.open_meteo !== null && w.nws !== null && w.inches !== null && Math.abs(w.open_meteo - w.nws) >= 1 && Math.abs(w.open_meteo - w.nws) >= 0.5 * w.inches;
 
 function ping(key, title, body) {
   try {
@@ -107,12 +107,12 @@ function ping(key, title, body) {
 function render(data) {
   const today = pacificToday();
   const days = data.daily.filter(d => daysBetween(today, d.date) >= 0);
-  const past = data.past24_open_meteo;
+  const past = data.past24;
 
   const b = $("banner"); b.className = "banner"; b.textContent = "";
   if (past !== null && past >= threshold) {
     b.classList.add("hot");
-    b.append(el("div", "big", MSG), el("div", "note", "About " + past + " in in the last 24 hours (Open-Meteo estimate)."));
+    b.append(el("div", "big", MSG), el("div", "note", "About " + past + " in in the last 24 hours (estimate)."));
     ping("fallen-" + today, "Powder at Palisades", MSG);
   } else {
     b.append(el("div", "big", "No powder alert right now"),
@@ -120,33 +120,32 @@ function render(data) {
   }
 
   const leads = $("leads"); leads.textContent = "";
-  LEADS.forEach(n => {
-    const d = days.find(x => daysBetween(today, x.date) === n);
-    const om = d ? d.open_meteo : null, nw = d ? d.nws : null;
-    const hits = [om, nw].filter(v => v !== null && v >= threshold).length;
-    const have = [om, nw].filter(v => v !== null).length;
-    const state = hits === 0 ? "" : (hits === have && have > 0 ? "on" : "maybe");
-    const card = el("div", "lead " + state);
-    card.append(el("div", "d", n + (n === 1 ? " day out" : " days out") + (d ? " · " + dayName(d.date) : "")),
-      el("div", "v", "OM " + fmt(om)), el("div", "v", "NWS " + fmt(nw)),
-      el("div", "tag", state === "on" ? "Powder watch" : state === "maybe" ? "Sources disagree" : "Below alert level"));
+  WINDOWS.forEach(([key, label]) => {
+    const w = data.windows[key];
+    const on = w.inches !== null && w.inches >= threshold;
+    const card = el("div", "lead" + (on ? " on" : ""));
+    card.title = "Open-Meteo " + fmt(w.open_meteo) + ", National Weather Service " + fmt(w.nws);
+    card.append(el("div", "d", label), el("div", "v", fmt(w.inches)),
+      el("div", "tag", on ? "Powder watch" : "Below alert level"));
+    if (differ(w)) card.append(el("div", "s", "Sources differ"));
     leads.append(card);
-    if (state === "on") ping("lead-" + n + "-" + d.date, "Powder watch", "Palisades forecast: " + fmt(om) + " / " + fmt(nw) + " on " + dayName(d.date));
+    if (on) ping("win-" + key + "-" + today, "Powder watch: " + label.toLowerCase(), "Palisades forecast: " + fmt(w.inches));
   });
 
   const chart = $("chart"), labels = $("labels");
   chart.textContent = ""; labels.textContent = "";
-  const vals = days.flatMap(d => [d.open_meteo, d.nws]).filter(v => v !== null);
+  const vals = days.map(d => d.inches).filter(v => v !== null);
   const max = Math.max(threshold * 1.3, ...vals, 1);
   days.forEach(d => {
     const g = el("div", "grp");
-    [["om", d.open_meteo], ["nws", d.nws]].forEach(([cls, v]) => {
-      if (v === null) return;
-      const bar = el("div", "bar " + cls + (v >= threshold ? " hit" : ""));
-      bar.style.height = Math.max(v / max * 85, 1.5) + "%";
-      bar.title = v + " in";
-      g.append(bar);
-    });
+    if (d.inches !== null) {
+      const bar = el("div", "bar" + (d.inches >= threshold ? " hit" : ""));
+      bar.style.height = Math.max(d.inches / max * 85, 1.5) + "%";
+      bar.title = d.inches + " in";
+      g.append(el("div", "num", String(d.inches)), bar);
+      g.style.flexDirection = "column"; g.style.alignItems = "center"; g.style.justifyContent = "flex-end";
+      bar.style.width = "100%";
+    }
     chart.append(g);
     labels.append(el("span", "", daysBetween(today, d.date) === 0 ? "Today" : dayName(d.date)));
   });
@@ -157,9 +156,9 @@ function render(data) {
   $("updated").textContent = "Data updated " + (mins < 60 ? mins + " min ago" : Math.round(mins / 60) + " hr ago");
   $("status").className = "note" + (mins > 180 || Object.keys(data.errors || {}).length ? " err" : "");
   $("status").textContent = mins > 180 ? "This data is more than 3 hours old, so the hourly update may be paused. " : "";
-  if (data.errors && Object.keys(data.errors).length) $("status").textContent += "One source is unavailable right now: " + Object.keys(data.errors).join(", ") + ".";
-  $("elev").textContent = "Elevation: Open-Meteo at about " + data.elevation_ft_open_meteo.toLocaleString() + " ft" +
-    (data.elevation_ft_nws ? "; NWS grid point at about " + data.elevation_ft_nws.toLocaleString() + " ft (lower, so it may read lower)." : ".");
+  if (data.errors && Object.keys(data.errors).length) $("status").textContent += "One source is unavailable right now, so the numbers use the other one only.";
+  $("elev").textContent = "Open-Meteo is set to about " + data.elevation_ft_open_meteo.toLocaleString() + " ft" +
+    (data.elevation_ft_nws ? "; the NWS grid point is about " + data.elevation_ft_nws.toLocaleString() + " ft, so the blend may run a bit low." : ".");
 }
 
 let last = null;
