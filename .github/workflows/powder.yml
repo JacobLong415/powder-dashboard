@@ -43,3 +43,15 @@ jobs:
         env:
           REQUIRE_REPORT_BROWSER: ${{ steps.browser_setup.outcome == 'success' && '1' || '0' }}
         run: python -m unittest discover -s tests -v
+      - name: Collect dashboard data
+        run: |
+          mkdir -p site
+          cp index.html site/
+          python fetch_snow.py site/data.json
+          test -s site/index.html
+          test -s site/data.json
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
