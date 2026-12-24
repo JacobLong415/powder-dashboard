@@ -8,12 +8,14 @@ than being silently interpreted as zero snowfall, an open lift, or a safe road.
 """
 from __future__ import annotations
 
-import csv
 import json
+import csv
+import io
+import os
 import math
 import re
 import sys
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, date
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
@@ -29,17 +31,8 @@ WINDOWS = {"next24": 24, "next72": 72, "next120": 120}
 SOURCES = ("open_meteo", "nws")
 
 MTNPOWDER_URL = "https://mtnpowder.com/feed/"
-USDA_SNOW_DEPTH_URL = (
-    "https://wcc.sc.egov.usda.gov/reportGenerator/view_csv/customSingleStationReport/"
-    "daily/784:CA:SNTL/-7,0/SNWD::value"
-)
-USDA_STATION_URL = "https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=784&state=ca"
-SNOWBASE_SPECS = (
-    ("lower", "Lower mountain", "BaseArea", 6200),
-    ("upper", "Upper mountain", "MidMountainArea", 8000),
-    ("summit", "Peak / Siberia Crest", "SummitArea", 8700),
-)
 MOUNTAIN_REPORT_URL = "https://www.palisadestahoe.com/mountain-information/mountain-report"
+CALTRANS_LCS_URL = "https://cwwp2.dot.ca.gov/data/d3/lcs/lcsStatusD03.json"
 CALTRANS_CC_URL = "https://cwwp2.dot.ca.gov/data/d3/cc/ccStatusD03.json"
 
 # Nearby District 3 chain-control points for the approaches to Palisades.
@@ -98,8 +91,8 @@ def open_meteo() -> dict[str, Any]:
         "elevation": CFG["elevation_m"],
         "hourly": "snowfall",
         "precipitation_unit": "inch",
-        "timezone": CFG["timezone"],
-        "past_days": 2,
+        "timezone": "GMT",
+        "past_days": 4,
         "forecast_days": DAYS_AHEAD + 1,
     }
     data = get_json("https://api.open-meteo.com/v1/forecast?" + urlencode(params))
@@ -107,12 +100,17 @@ def open_meteo() -> dict[str, Any]:
 
 
 def parse_open_meteo(data: dict[str, Any], now: datetime) -> dict[str, Any]:
-    times = [datetime.fromisoformat(t).replace(tzinfo=TZ) for t in data["hourly"]["time"]]
-    vals = [v or 0.0 for v in data["hourly"]["snowfall"]]
-    hourly = {hour_key(t): v for t, v in zip(times, vals)}
+    zone = ZoneInfo(data.get("timezone", CFG["timezone"]))
+    times = [datetime.fromisoformat(t).replace(tzinfo=zone) for t in data["hourly"]["time"]]
+    unit = data.get("hourly_units", {}).get("snowfall", "inch").lower()
+    factor = 1 / 2.54 if unit == "cm" else 1 if unit in {"inch", "in"} else None
+    if factor is None:
+        raise ValueError(f"Unexpected snowfall unit: {unit}")
+    vals = [v * factor if isinstance(v, (int, float)) else None for v in data["hourly"]["snowfall"]]
+    hourly = {hour_key(t): v for t, v in zip(times, vals) if v is not None}
     start = hour_key(now)
-    past24 = sum(hourly.get(start - timedelta(hours=h), 0.0) for h in range(1, 25))
-    return {"past24": past24, "hourly": hourly}
+    recent = {str(h): window_sum(hourly, start - timedelta(hours=h), h) for h in (24, 48, 72)}
+    return {"past24": recent["24"], "recent": recent, "hourly": hourly}
 
 
 # ---------- National Weather Service ----------
@@ -163,126 +161,34 @@ def elevation_from_label(label: Any) -> int | None:
     return int(match.group(1).replace(",", "")) if match else None
 
 
-def depth_inches(value: Any) -> float | None:
-    """Accept only a single nonnegative depth in inches, never a range or placeholder."""
-    if isinstance(value, bool) or value is None:
-        return None
-    if not re.fullmatch(r"\d+(?:\.\d+)?", str(value).strip()):
-        return None
-    number = float(value)
-    return round(number, 1) if math.isfinite(number) else None
-
-
-def empty_snowbase() -> dict[str, Any]:
-    return {
-        "readings": [
-            {"key": key, "label": label, "station": label, "elevation_ft": elevation,
-             "inches": None, "source": None, "source_url": None, "updated": None}
-            for key, label, _, elevation in SNOWBASE_SPECS
-        ],
-        "updated": None,
-        "source": None,
-        "source_url": None,
-    }
-
-
 def parse_snowbase(feed: dict[str, Any]) -> dict[str, Any]:
     resort = find_palisades_resort(feed)
     if not resort:
         raise ValueError("Palisades Tahoe was not present in the MtnPowder feed")
     snow_report = resort.get("SnowReport") or {}
-    result = empty_snowbase()
-    report_updated = snow_report.get("LastUpdate") or resort.get("LastUpdate")
-    # The live feed nests the stations under SnowReport, not at resort root.
-    # Retain support for the legacy layout only when the nested field is absent.
-    for reading, (_, label, field, fallback_elevation) in zip(result["readings"], SNOWBASE_SPECS):
-        area = snow_report.get(field) if field in snow_report else resort.get(field)
-        area = area if isinstance(area, dict) else {}
-        reading.update({
+    readings = []
+    specs = (
+        ("lower", "Lower mountain", "BaseArea", 6200),
+        ("upper", "Upper mountain", "MidMountainArea", 8000),
+        ("summit", "Peak / Siberia Crest", "SummitArea", 8700),
+    )
+    for key, label, field, fallback_elevation in specs:
+        area = resort.get(field) or snow_report.get(field) or {}
+        inches = parse_number(area.get("BaseIn"))
+        readings.append({
+            "key": key,
+            "label": label,
             "station": area.get("Name") or label,
             "elevation_ft": elevation_from_label(area.get("Name")) or fallback_elevation,
-            "inches": depth_inches(area.get("BaseIn")),
-            "source": "Resort report",
-            "source_url": MOUNTAIN_REPORT_URL,
-            "updated": report_updated,
+            "inches": round(inches, 1) if inches is not None else None,
         })
-    result.update({
-        "updated": report_updated,
+    return {
+        "readings": readings,
+        "updated": snow_report.get("LastUpdate") or resort.get("LastUpdate"),
         "source": "MtnPowder / Palisades Tahoe resort report",
         "source_url": MTNPOWDER_URL,
         "resort_updated": resort.get("LastUpdate"),
-    })
-    return result
-
-
-def parse_usda_snow_depth(report: str, today: date) -> dict[str, Any] | None:
-    """Read station 784 daily SNWD (inches), never SWE or fresh snowfall."""
-    lines = report.splitlines()
-    if not any(re.search(r"SNOTEL\s+784:\s*Palisades Tahoe, CA", line) for line in lines):
-        raise ValueError("USDA report did not identify the intended station")
-    rows = csv.DictReader(line for line in lines if line.strip() and not line.startswith("#"))
-    column = "Snow Depth (in) Start of Day Values"
-    if not rows.fieldnames or "Date" not in rows.fieldnames or column not in rows.fieldnames:
-        raise ValueError("USDA report is missing the daily snow-depth column in inches")
-    candidates = []
-    for row in rows:
-        try:
-            observed = date.fromisoformat(row["Date"])
-        except (ValueError, TypeError):
-            continue
-        depth = depth_inches(row.get(column))
-        # Reject future dates and older observations rather than present them as live.
-        if depth is not None and 0 <= (today - observed).days <= 2:
-            candidates.append((observed, depth))
-    if not candidates:
-        return None
-    observed, depth = max(candidates, key=lambda item: item[0])
-    return {
-        "key": "upper", "label": "Upper mountain", "station": "Palisades Tahoe SNOTEL (784)",
-        "elevation_ft": 8010, "inches": depth,
-        "source": "USDA SNOTEL (fallback)", "source_url": USDA_STATION_URL,
-        "updated": observed.isoformat(), "daily_observation": True,
     }
-
-
-def fetch_usda_snow_depth(today: date) -> dict[str, Any] | None:
-    request = Request(USDA_SNOW_DEPTH_URL, headers={"User-Agent": UA, "Accept": "text/csv"})
-    with urlopen(request, timeout=35) as response:
-        return parse_usda_snow_depth(response.read().decode("utf-8-sig"), today)
-
-
-def fetch_snowbase(now: datetime) -> tuple[dict[str, Any] | None, dict[str, str]]:
-    errors = {}
-    try:
-        result = parse_snowbase(get_json(MTNPOWDER_URL))
-    except Exception as exc:
-        errors["snowbase_resort"] = f"{type(exc).__name__}: {exc}"
-        result = empty_snowbase()
-    upper = result["readings"][1]
-    # The NRCS station is an independent upper-mountain measurement only.
-    # Never use it as a substitute for the 6,200- or 8,700-foot stations.
-    # Check it when the upper reading is missing or its report is more than 48h old.
-    try:
-        updated = datetime.fromisoformat(upper["updated"] or "")
-        fresh = updated.tzinfo is not None and 0 <= (now - updated).total_seconds() <= 48 * 3600
-    except (ValueError, TypeError):
-        fresh = False
-    if upper["inches"] is None or not fresh:
-        try:
-            fallback = fetch_usda_snow_depth(now.astimezone(TZ).date())
-            if fallback is not None:
-                result["readings"][1] = fallback
-                if result["source"] is None:
-                    result.update({"source": "USDA SNOTEL", "source_url": USDA_STATION_URL,
-                                   "updated": fallback["updated"]})
-            else:
-                errors["snowbase_usda"] = "No recent daily snow-depth observation for station 784."
-        except Exception as exc:
-            errors["snowbase_usda"] = f"{type(exc).__name__}: {exc}"
-    if not any(reading["inches"] is not None for reading in result["readings"]):
-        errors["snowbase"] = "No snow-depth measurements available."
-        return None, errors
-    return result, errors
 
 
 # ---------- Official JavaScript-rendered MtnFeed report ----------
@@ -297,7 +203,7 @@ REPORT_EXTRACT_JS = r"""() => {
       hours:text(row,'Lift_timing__'), area:area(row)}));
   const trails = [...document.querySelectorAll('#trail-7 li[class*="TrailWidget_trail__"]')]
     .map(row => ({name:text(row,'TrailWidget_name__'), status:text(row,'TrailWidget_status__'),
-      area:area(row), groomed:!!row.querySelector('.fa-grooming-light')}));
+      area:area(row), difficulty: ["green","blue","black","double-black","terrain-park"].find(d => row.querySelector(".fa-ski-"+d+"-solid") || (d==="terrain-park" && row.querySelector(".fa-terrain-park-solid"))) || null, groomed:!!row.querySelector('.fa-grooming-light')}));
   return {lifts, trails,
     groomingLegend: [...document.querySelectorAll('[class*="Legend_legendItem__"]')]
       .some(row => row.querySelector('.fa-grooming-light')),
@@ -364,6 +270,7 @@ def parse_rendered_report(payload: dict[str, Any]) -> dict[str, Any]:
                 lifts.append(item)
             else:
                 # Absence of the icon does not prove a trail was never groomed.
+                item["difficulty"] = row.get("difficulty")
                 item["grooming"] = (
                     "Groomed" if row.get("groomed") is True
                     else "No grooming mark" if legend and row.get("groomed") is False
@@ -440,7 +347,9 @@ def _route_key(value: Any) -> str:
 
 def parse_chain_controls(feed: dict[str, Any]) -> dict[str, Any]:
     records_by_route: dict[str, list[dict[str, Any]]] = {"I-80": [], "SR-89": []}
-    for wrapper in feed.get("data", []):
+    if not isinstance(feed.get("data"), list):
+        raise ValueError("Invalid chain control feed")
+    for wrapper in feed["data"]:
         cc = wrapper.get("cc", wrapper) if isinstance(wrapper, dict) else None
         if not isinstance(cc, dict):
             continue
@@ -449,10 +358,12 @@ def parse_chain_controls(feed: dict[str, Any]) -> dict[str, Any]:
         if route not in records_by_route:
             continue
         county = str(location.get("county") or "").strip()
-        if county and county not in ROAD_COUNTIES[route]:
+        if county and county not in {"Placer", "Nevada"}:
+            continue
+        if not near_tahoe(route, location):
             continue
         in_service = parse_bool(cc.get("inService"))
-        if in_service is False:
+        if in_service is not True:
             continue
         status_data = cc.get("statusData") or {}
         code = str(status_data.get("status") or "").strip()
@@ -496,13 +407,14 @@ def parse_chain_controls(feed: dict[str, Any]) -> dict[str, Any]:
         "source": "Caltrans District 3 Chain Control feed",
         "source_url": CALTRANS_CC_URL,
         "generated": datetime.now(UTC).isoformat(),
-        "method": "Worst active chain-control code in the nearby District 3 county segment for each route.",
+        "method": "Worst active reported chain-control code at Tahoe-area checkpoints only.",
     }
 
 
 # ---------- Combining ----------
-def window_sum(hourly: dict[datetime, float], start: datetime, hours: int) -> float:
-    return sum(hourly.get(start + timedelta(hours=h), 0.0) for h in range(hours))
+def window_sum(hourly: dict[datetime, float], start: datetime, hours: int) -> float | None:
+    values = [hourly.get(start + timedelta(hours=h)) for h in range(hours)]
+    return round(sum(values), 2) if all(v is not None for v in values) else None
 
 
 def daily_sums(hourly: dict[datetime, float]) -> dict[str, float]:
@@ -534,7 +446,7 @@ def build(
     windows = {}
     for name, hours in WINDOWS.items():
         per = {
-            source: round(window_sum(result[source]["hourly"], start, hours), 1) if source in result else None
+            source: rounded(window_sum(result[source]["hourly"], start, hours)) if source in result else None
             for source in SOURCES
         }
         windows[name] = {"inches": combine(per.values()), **per}
@@ -542,7 +454,7 @@ def build(
     daily = []
     for date_key in days:
         per = {
-            source: round(per_day[source].get(date_key, 0.0), 1) if source in result else None
+            source: rounded(day_forecast(result[source]["hourly"], date_key, start)) if source in result else None
             for source in SOURCES
         }
         daily.append({"date": date_key, "inches": combine(per.values()), **per})
@@ -551,7 +463,8 @@ def build(
         "generated": datetime.now(UTC).isoformat(),
         "elevation_ft_open_meteo": round(CFG["elevation_m"] * 3.28084),
         "elevation_ft_nws": result.get("nws", {}).get("elevation_ft"),
-        "past24": round(result["open_meteo"]["past24"], 1) if "open_meteo" in result else None,
+        "recent": result.get("open_meteo", {}).get("recent", {}),
+        "past24": rounded(result["open_meteo"]["past24"]) if "open_meteo" in result else None,
         "windows": windows,
         "daily": daily,
         "snowbase": snowbase or {"readings": [], "updated": None},
@@ -561,50 +474,186 @@ def build(
     }
 
 
-def main(out_path: str) -> None:
-    result: dict[str, Any] = {}
-    errors: dict[str, str] = {}
+# Independent clocks; the last successful value survives a failed collection.
+PREVIOUS_URL = "https://trjwghgbdd-cmyk.github.io/powder-dashboard/data.json"
+CADENCE = {"forecast": 60, "snowbase": 60, "operations": 5, "roads": 5,
+           "weather": 15, "season": 1440}
+
+def rounded(value):
+    return round(value, 1) if value is not None else None
+
+def day_forecast(hourly, key, start):
+    d = date.fromisoformat(key)
+    a = datetime.combine(d, datetime.min.time(), TZ).astimezone(UTC)
+    b = datetime.combine(d+timedelta(days=1), datetime.min.time(), TZ).astimezone(UTC)
+    a = max(a, start)
+    return window_sum(hourly, a, int((b-a).total_seconds()/3600)) if b > a else None
+
+def near_tahoe(route, location):
+    # Coordinates are preferable; only specific nearby place names are accepted
+    # when the published checkpoint has no usable coordinates.
+    lat, lon = parse_number(location.get("latitude")), parse_number(location.get("longitude"))
+    if lat is not None and lon is not None and lat != 0 and lon != 0:
+        if route == "I-80":
+            return 39.25 <= lat <= 39.43 and -120.43 <= lon <= -120.07
+        return 39.13 <= lat <= 39.36 and -120.32 <= lon <= -120.10
+    name = " ".join(str(location.get(k) or "") for k in ("locationName", "nearbyPlace")).lower()
+    if re.search(r"\b(alta|emigrant gap|blue canyon|kingvale|nyack|baxter|auburn|sierra city|sierraville|markleeville|south lake tahoe)\b", name):
+        return False
+    terms = ("donner", "soda springs", "norden", "truckee", "castle peak") if route == "I-80" else ("tahoe city", "truckee", "olympic valley", "palisades", "alpine meadows", "squaw valley", "river ranch")
+    return any(term in name for term in terms)
+
+def collect_forecast():
+    result, errors = {}, {}
     for name, fn in (("open_meteo", open_meteo), ("nws", nws)):
         try:
             result[name] = fn()
-        except Exception as exc:  # keep going if one source is down
-            errors[name] = f"{type(exc).__name__}: {exc}"
-            print(f"{name} failed: {errors[name]}", file=sys.stderr)
+        except Exception as exc:
+            errors[name] = str(exc)
+    if not result:
+        raise ValueError("Both snowfall forecasts unavailable")
+    out = build(result, errors, datetime.now(TZ))
+    return {k: out[k] for k in ("windows", "daily", "past24", "recent", "elevation_ft_open_meteo", "elevation_ft_nws")}, errors
 
-    snowbase, snowbase_errors = fetch_snowbase(datetime.now(TZ))
-    errors.update(snowbase_errors)
-    for name, message in snowbase_errors.items():
-        print(f"{name} failed: {message}", file=sys.stderr)
+def collect_weather():
+    # Modelled current conditions at the configured upper mountain point.
+    fields = "temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,weather_code"
+    q = {"latitude": CFG["latitude"], "longitude": CFG["longitude"], "elevation": CFG["elevation_m"],
+         "current": fields, "temperature_unit": "fahrenheit", "wind_speed_unit": "mph",
+         "timezone": CFG["timezone"]}
+    data = get_json("https://api.open-meteo.com/v1/forecast?" + urlencode(q))
+    current = data.get("current") or {}
+    if not any(current.get(k) is not None for k in fields.split(",")):
+        raise ValueError("No current weather readings")
+    return {"weather": {"current": current, "elevation_ft": round(CFG["elevation_m"]*3.28084),
+                        "source": "Open-Meteo model", "timezone": CFG["timezone"]}}, {}
 
-    operations, operation_errors = fetch_operations()
-    errors.update(operation_errors)
-    for name, message in operation_errors.items():
-        print(f"{name} failed: {message}", file=sys.stderr)
+def collect_snowbase():
+    value = parse_snowbase(get_json(MTNPOWDER_URL))
+    if not any(x["inches"] is not None for x in value["readings"]):
+        raise ValueError("No resort snow depths reported")
+    return {"snowbase": value}, {}
 
-    roads = None
+def collect_operations():
+    value, errors = fetch_operations()
+    if not value.get("lifts") or not value.get("zones"):
+        raise ValueError("Incomplete official lift/trail report: " + str(errors))
+    return {"operations": value}, errors
+
+def parse_closures(feed):
+    if not isinstance(feed.get("data"), list):
+        raise ValueError("Invalid closure feed")
+    routes = {"I-80": [], "SR-89": []}
+    for wrapper in feed["data"]:
+        r = wrapper.get("lcs", {})
+        c = r.get("closure") or {}
+        if parse_bool((c.get("code1097") or {}).get("isCode1097")) is not True:
+            continue
+        if parse_bool((c.get("code1098") or {}).get("isCode1098")) is not False or parse_bool((c.get("code1022") or {}).get("isCode1022")) is True:
+            continue
+        loc = r.get("location") or {}
+        for prefix in ("begin","end"):
+            p = loc.get(prefix) or {}
+            route = _route_key(p.get(prefix+"Route"))
+            if route not in routes:
+                continue
+            point = {"latitude":p.get(prefix+"Latitude"), "longitude":p.get(prefix+"Longitude"),
+                     "locationName":p.get(prefix+"LocationName"), "nearbyPlace":p.get(prefix+"NearbyPlace")}
+            if not near_tahoe(route, point):
+                continue
+            item = {"id":r.get("index"), "type":c.get("typeOfClosure"), "facility":c.get("facility"),
+                    "work":c.get("typeOfWork"), "delay_minutes":parse_number(c.get("estimatedDelay")),
+                    "direction":loc.get("travelFlowDirection"), "location":point["locationName"] or point["nearbyPlace"]}
+            if not any(x["id"] == item["id"] for x in routes[route]):
+                routes[route].append(item)
+    return routes
+
+def collect_roads():
+    value = parse_chain_controls(get_json(CALTRANS_CC_URL))
+    warnings = {}
     try:
-        roads = parse_chain_controls(get_json(CALTRANS_CC_URL))
+        closures = parse_closures(get_json(CALTRANS_LCS_URL))
+        for route, items in closures.items():
+            info = value["routes"][route]
+            info["closures"] = items
+            if any(str(c["type"]).lower()=="full" and str(c["facility"]).lower() in {"mainline","conventional hwy"} for c in items):
+                info.update(level=5,title=ROAD_TITLES[5],status="Active full roadway closure reported in corridor")
+        value["closure_source_url"] = CALTRANS_LCS_URL
     except Exception as exc:
-        errors["roads"] = f"{type(exc).__name__}: {exc}"
-        print(f"roads failed: {errors['roads']}", file=sys.stderr)
+        warnings["closures"] = str(exc)
+    return {"roads": value}, warnings
 
-    if not result and snowbase is None and not operations.get("lifts") and not operations.get("zones") and roads is None:
-        sys.exit("All data sources failed; keeping the previous dashboard data.")
+def parse_snotel_csv(body, start, end):
+    rows = []
+    for row in csv.reader(io.StringIO(body)):
+        if len(row) < 2 or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", row[0].strip()):
+            continue
+        key = row[0].strip()
+        try:
+            val = float(row[1])
+        except (ValueError, TypeError):
+            continue
+        if math.isfinite(val) and val >= 0 and start <= key <= end:
+            rows.append({"date": key, "inches": val})
+    return sorted(rows, key=lambda x: x["date"])
 
-    out = build(result, errors, datetime.now(TZ), snowbase, operations, roads)
+def collect_season():
+    today = datetime.now(TZ).date()
+    start = date(today.year if today.month >= 10 else today.year-1, 10, 1).isoformat()
+    end = today.isoformat()
+    url = f"https://wcc.sc.egov.usda.gov/reportGenerator/view_csv/customSingleStationReport/daily/784:CA:SNTL/{start},{end}/SNWD::value"
+    with urlopen(Request(url, headers={"User-Agent": UA}), timeout=35) as resp:
+        rows = parse_snotel_csv(resp.read().decode("utf-8-sig"), start, end)
+    if not rows:
+        raise ValueError("No daily snow depth observations returned by USDA SNOTEL")
+    peak = max(rows, key=lambda r:r["inches"])
+    return {"season": {"station":"Palisades Tahoe SNOTEL (8,010 ft)", "source_url":url,
+                       "series":rows,"current":rows[-1],"peak":peak,
+                       "start":start}}, {}
+
+def due(meta, key, now, force=False):
+    if force or not meta.get(key, {}).get("collected_at") or meta.get(key, {}).get("error"):
+        return True
+    try:
+        previous = datetime.fromisoformat(meta[key]["collected_at"].replace("Z", "+00:00"))
+        return (now-previous).total_seconds() >= (CADENCE[key]-1)*60
+    except (ValueError, TypeError):
+        return True
+
+def main(out_path: str) -> None:
+    now = datetime.now(UTC)
+    try:
+        out = get_json(PREVIOUS_URL)
+        # Older snapshots have no per-section freshness guarantees.
+        if not isinstance(out, dict) or out.get("schema") != 3:
+            out = {}
+    except Exception:
+        out = {}
+    meta = out.setdefault("sections", {})
+    errors = out.setdefault("errors", {})
+    force = os.environ.get("GITHUB_EVENT_NAME") in {"workflow_dispatch", "push"}
+    for key, fn in (("forecast", collect_forecast), ("weather", collect_weather),
+                    ("snowbase", collect_snowbase), ("season", collect_season),
+                    ("roads", collect_roads), ("operations", collect_operations)):
+        if not due(meta, key, now, force):
+            continue
+        info = meta.setdefault(key, {})
+        info["attempted_at"] = datetime.now(UTC).isoformat()
+        try:
+            values, warnings = fn()
+            out.update(values)
+            info["collected_at"] = datetime.now(UTC).isoformat()
+            info["error"] = "; ".join(f"{k}: {v}" for k,v in warnings.items()) or None
+            errors.pop(key, None)
+        except Exception as exc:
+            info["error"] = f"{type(exc).__name__}: {exc}"
+            errors[key] = info["error"]
+            print(key, info["error"], file=sys.stderr)
+    out.update(schema=3, generated=datetime.now(UTC).isoformat())
     destination = Path(out_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(json.dumps(out, indent=1))
-    print(json.dumps({
-        "generated": out["generated"],
-        "forecast_sources": sorted(result),
-        "snowbase": snowbase and [r["inches"] for r in snowbase["readings"]],
-        "lifts": operations.get("counts", {}).get("lifts", 0),
-        "trails": operations.get("counts", {}).get("trails", 0),
-        "roads": list((roads or {}).get("routes", {})),
-        "errors": sorted(errors),
-    }))
-
+    destination.write_text(json.dumps(out, indent=1, allow_nan=False))
+    print(json.dumps({"sections":meta, "errors": sorted(errors)}))
 
 if __name__ == "__main__":
     main(sys.argv[1] if len(sys.argv) > 1 else "data.json")

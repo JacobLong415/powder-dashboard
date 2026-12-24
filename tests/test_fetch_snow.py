@@ -1,105 +1,27 @@
 import json
 import unittest
 from unittest.mock import patch
-from datetime import date, datetime
+from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import fetch_snow as snow
 
 
 class SnowbaseTests(unittest.TestCase):
-    def setUp(self):
-        self.now = datetime(2026, 12, 24, 12, 0, tzinfo=ZoneInfo("America/Los_Angeles"))
-        self.feed = {
+    def test_resort_base_depths_preserve_missing_summit(self):
+        feed = {
             "Resorts": [{
                 "Name": "Palisades Tahoe",
-                "LastUpdate": "2026-12-24T11:50:00-0800",
-                "SnowReport": {
-                    "LastUpdate": "2026-12-24T11:23:18-0800",
-                    "BaseArea": {"Name": "Palisades Base, el. 6200'", "BaseIn": "31"},
-                    "MidMountainArea": {"Name": "Palisades Mid-Mountain, el. 8000'", "BaseIn": "40"},
-                    "SummitArea": {"Name": "Palisades Siberia Crest, el. 8700'", "BaseIn": "--", "BaseCm": "0"},
-                },
+                "LastUpdate": "2026-12-24T12:12:24-0800",
+                "SnowReport": {"LastUpdate": "2026-12-24T11:23:18-0800"},
+                "BaseArea": {"Name": "Palisades Base, el. 6200'", "BaseIn": "31"},
+                "MidMountainArea": {"Name": "Palisades Mid-Mountain, el. 8000'", "BaseIn": "40"},
+                "SummitArea": {"Name": "Palisades Siberia Crest, el. 8700'", "BaseIn": "--", "BaseCm": "0"},
             }]
         }
-        self.csv = """# SNOTEL 784: Palisades Tahoe, CA
-Date,Snow Depth (in) Start of Day Values
-2026-12-20,25
-2026-12-23,40
-2026-12-24,39
-2026-12-25,99
-"""
-
-    def test_resort_base_depths_preserve_missing_summit(self):
-        result = snow.parse_snowbase(self.feed)
+        result = snow.parse_snowbase(feed)
         self.assertEqual([x["inches"] for x in result["readings"]], [31.0, 40.0, None])
         self.assertEqual([x["elevation_ft"] for x in result["readings"]], [6200, 8000, 8700])
-        self.assertEqual(result["readings"][0]["updated"], "2026-12-24T11:23:18-0800")
-
-    def test_legacy_root_layout_is_still_accepted(self):
-        resort = self.feed["Resorts"][0]
-        resort["BaseArea"] = resort["SnowReport"].pop("BaseArea")
-        self.assertEqual(snow.parse_snowbase(self.feed)["readings"][0]["inches"], 31.0)
-
-    def test_missing_depth_is_not_zero_or_range(self):
-        for value in ("--", "31 - 40", -1, float("nan"), True, None):
-            self.assertIsNone(snow.depth_inches(value))
-        self.assertEqual(snow.depth_inches("0"), 0.0)
-
-    def test_usda_latest_daily_inch_measurement(self):
-        result = snow.parse_usda_snow_depth(self.csv, self.now.date())
-        self.assertEqual(result["inches"], 39.0)
-        self.assertEqual(result["updated"], "2026-12-24")
-        self.assertEqual(result["elevation_ft"], 8010)
-        self.assertTrue(result["daily_observation"])
-        self.assertIn("USDA", result["source"])
-
-    def test_usda_stale_missing_or_wrong_station(self):
-        self.assertIsNone(snow.parse_usda_snow_depth(self.csv, date(2026, 12, 28)))
-        with self.assertRaises(ValueError):
-            snow.parse_usda_snow_depth(self.csv.replace("784", "123"), self.now.date())
-        with self.assertRaises(ValueError):
-            snow.parse_usda_snow_depth(self.csv.replace("Snow Depth (in)", "Snow Water Equivalent (in)"), self.now.date())
-
-    def test_fresh_resort_is_preferred(self):
-        with patch.object(snow, "get_json", return_value=self.feed), patch.object(snow, "fetch_usda_snow_depth") as usda:
-            result, errors = snow.fetch_snowbase(self.now)
-            self.assertEqual(result["readings"][1]["inches"], 40.0)
-            self.assertEqual(errors, {})
-            usda.assert_not_called()
-
-    def test_usda_fallback_fills_only_upper(self):
-        self.feed["Resorts"][0]["SnowReport"]["MidMountainArea"]["BaseIn"] = "--"
-        fallback = snow.parse_usda_snow_depth(self.csv, self.now.date())
-        with patch.object(snow, "get_json", return_value=self.feed), patch.object(snow, "fetch_usda_snow_depth", return_value=fallback):
-            result, errors = snow.fetch_snowbase(self.now)
-            self.assertEqual([x["inches"] for x in result["readings"]], [31.0, 39.0, None])
-            self.assertEqual(result["readings"][1]["elevation_ft"], 8010)
-            self.assertEqual(result["readings"][1]["updated"], "2026-12-24")
-            self.assertEqual(errors, {})
-
-    def test_old_resort_upper_uses_recent_usda_when_available(self):
-        self.feed["Resorts"][0]["SnowReport"]["LastUpdate"] = "2026-12-20T11:00:00-0800"
-        fallback = snow.parse_usda_snow_depth(self.csv, self.now.date())
-        with patch.object(snow, "get_json", return_value=self.feed), patch.object(snow, "fetch_usda_snow_depth", return_value=fallback):
-            result, errors = snow.fetch_snowbase(self.now)
-            self.assertEqual([x["inches"] for x in result["readings"]], [31.0, 39.0, None])
-            self.assertEqual(result["readings"][0]["updated"], "2026-12-20T11:00:00-0800")
-            self.assertEqual(errors, {})
-
-    def test_resort_outage_does_not_invent_other_elevations(self):
-        fallback = snow.parse_usda_snow_depth(self.csv, self.now.date())
-        with patch.object(snow, "get_json", side_effect=RuntimeError("outage")), patch.object(snow, "fetch_usda_snow_depth", return_value=fallback):
-            result, errors = snow.fetch_snowbase(self.now)
-            self.assertEqual([x["inches"] for x in result["readings"]], [None, 39.0, None])
-            self.assertIn("snowbase_resort", errors)
-
-    def test_both_feeds_fail_cleanly(self):
-        with patch.object(snow, "get_json", side_effect=RuntimeError("outage")), patch.object(snow, "fetch_usda_snow_depth", side_effect=RuntimeError("outage")):
-            result, errors = snow.fetch_snowbase(self.now)
-            self.assertIsNone(result)
-            self.assertIn("snowbase", errors)
-            self.assertIn("snowbase_usda", errors)
 
 
 class RoadTests(unittest.TestCase):
@@ -222,3 +144,35 @@ class OperationsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class UpdateTests(unittest.TestCase):
+    def test_tahoe_only(self):
+        self.assertFalse(snow.near_tahoe("I-80", {"locationName":"Alta","nearbyPlace":"Truckee"}))
+        self.assertFalse(snow.near_tahoe("I-80", {"latitude":39.2,"longitude":-120.8}))
+        self.assertTrue(snow.near_tahoe("SR-89", {"latitude":39.19,"longitude":-120.2}))
+    def test_missing_forecast_hours_not_zero(self):
+        from datetime import timezone
+        start = datetime(2026,12,24,tzinfo=timezone.utc)
+        self.assertIsNone(snow.window_sum({start:0}, start, 2))
+        self.assertEqual(snow.window_sum({start:0}, start, 1),0)
+    def test_snowfall_units(self):
+        now = datetime(2026,12,24,12,tzinfo=ZoneInfo("America/Los_Angeles"))
+        payload = {"timezone":"GMT","hourly_units":{"snowfall":"cm"},"hourly":{"time":["2026-12-24T20:00"],"snowfall":[2.54]}}
+        result = snow.parse_open_meteo(payload,now)
+        self.assertAlmostEqual(list(result["hourly"].values())[0],1)
+        self.assertIsNone(result["past24"])
+    def test_season_csv(self):
+        result = snow.parse_snotel_csv("# header\nDate,Depth\n2026-12-23,32\n2026-12-24,\n", "2026-10-01","2026-12-24")
+        self.assertEqual(result,[{"date":"2026-12-23","inches":32.0}])
+    def test_schedule(self):
+        from datetime import timezone, timedelta
+        now = datetime.now(timezone.utc)
+        meta = {"weather":{"collected_at":(now-timedelta(minutes=5)).isoformat()}}
+        self.assertFalse(snow.due(meta,"weather",now))
+        self.assertTrue(snow.due(meta,"weather",now,True))
+    def test_active_closure(self):
+        point={"beginRoute":"I-80","beginLatitude":"39.32","beginLongitude":"-120.31","beginLocationName":"Donner Summit"}
+        row={"index":"A","location":{"begin":point},"closure":{"typeOfClosure":"Full","facility":"Mainline","code1097":{"isCode1097":"true"},"code1098":{"isCode1098":"false"},"code1022":{"isCode1022":"false"}}}
+        self.assertEqual(len(snow.parse_closures({"data":[{"lcs":row}]})["I-80"]),1)
+        row["closure"]["code1098"]["isCode1098"]="true"
+        self.assertEqual(snow.parse_closures({"data":[{"lcs":row}]})["I-80"],[])

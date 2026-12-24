@@ -22,7 +22,7 @@
 }}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.48 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:900px;margin:0 auto;padding:24px 16px 48px}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 48px}
 .topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:5px}
 .eyebrow{font-size:.72rem;letter-spacing:.14em;font-weight:800;color:var(--accent)}
 h1{font-size:1.75rem;line-height:1.12;margin:0;font-weight:800;letter-spacing:-.035em}
@@ -111,24 +111,39 @@ details.zone[open]>summary:after{content:"−"}
   .lift-list{grid-template-columns:1fr}.road-grid{grid-template-columns:1fr}.card-head{align-items:flex-start}
   .labels span{font-size:.62rem}.num{font-size:.62rem}
 }
+
+.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;padding:28px;margin:16px 0;background:linear-gradient(125deg,#10263c,#326b86 68%,#b0d7e4);color:white}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(130deg,#b4dfed,#e9f7fc);clip-path:polygon(36% 100%,61% 23%,72% 56%,82% 9%,100% 72%,100% 100%);opacity:.32}.hero p{margin:6px 0 0;color:#e1f2fb}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two .card{min-width:0}.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.refresh-small{background:transparent;color:var(--accent);padding:5px 9px;border-color:var(--line);font-size:.72rem}.clock{font-size:.7rem;color:var(--muted)}
+.weather-main{display:flex;align-items:center;gap:14px;padding:12px 0}.weather-icon{font-size:3rem;color:var(--accent);line-height:1}.weather-temp{font-size:3.2rem;font-weight:850;letter-spacing:-.08em;line-height:1}.weather-desc{color:var(--muted);font-weight:700}.weather-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.metric{display:grid;gap:4px;background:var(--bg);border-radius:10px;padding:9px;text-align:center}.metric small{color:var(--muted);font-size:.7rem}.metric strong{font-size:.96rem}
+.score-board{margin-top:14px;padding:20px 12px;position:relative;overflow:hidden;text-align:center;border-radius:16px;background:linear-gradient(155deg,#132f48,#3b789a);color:#fff;isolation:isolate}.score-board:before{content:"";position:absolute;inset:0;background:linear-gradient(130deg,#ddfaff,#7db1c8);clip-path:polygon(0 100%,25% 47%,38% 73%,65% 18%,100% 100%);opacity:.23;z-index:-1}.score-number{font-weight:900;font-size:clamp(2rem,5vw,3.5rem);letter-spacing:-.07em;line-height:1.2}.score-title{font-weight:800;font-size:1.1rem}.score-board[data-high=true]{box-shadow:0 0 22px #6db8f268}.tier-list{display:grid;gap:5px;margin-top:10px}.tier{display:grid;grid-template-columns:1fr;gap:2px;border:1px solid var(--line);padding:7px 9px;border-radius:9px;font-size:.78rem}.tier small{color:var(--muted)}.tier.selected{background:var(--accent-soft);border:2px solid var(--accent);color:var(--accent)}.flake{position:absolute;top:-20px;left:var(--x);pointer-events:none;color:white;animation:fall var(--duration) var(--delay) linear both;font-style:normal;font-size:13px}@keyframes fall{to{transform:translate(28px,230px) rotate(300deg);opacity:0}}
+.favorite{background:transparent;border:0;padding:3px;color:var(--muted);font-size:1.2rem;line-height:1}.favorite[aria-pressed=true]{color:#d8a13a}.watchlist{display:grid;gap:6px;margin:8px 0 14px}.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;font-size:.8rem}.filters input[type=search],select{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px;font:inherit;min-width:0}.filters label{display:flex;align-items:center;gap:5px}.difficulty{font-size:.7rem;color:var(--muted);display:block}.camera-frame{width:100%;border:0;aspect-ratio:16/9;background:#14283c;border-radius:12px}.camera-placeholder{min-height:110px;display:grid;place-items:center;background:var(--bg);border-radius:12px;color:var(--muted);font-size:.85rem}.season-chart{display:flex;align-items:flex-end;gap:1px;height:100px;margin-top:14px;border-bottom:1px solid var(--line)}.season-bar{flex:1;background:var(--blue);min-width:1px;border-radius:2px 2px 0 0}.meter[data-level="1"] span.filled{background:var(--good)}.meter[data-level="2"] span.filled{background:#6da9cf}
+@media(max-width:720px){.two{grid-template-columns:1fr;gap:0}.hero{padding:20px}.actions{justify-content:flex-start}.card-head{flex-wrap:wrap}.trail-row{grid-template-columns:minmax(0,1fr) auto auto}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
   <div class="topline">
     <div class="eyebrow">TAHOE · MOUNTAIN CONDITIONS</div>
-    <span class="live">Hourly mountain snapshot</span>
+    <span class="live">Auto-updating dashboard</span>
   </div>
-  <h1>Palisades Powder Dashboard</h1>
-  <p class="sub" id="updated">Loading mountain data…</p>
+  <div class="hero"><h1>Palisades Powder Dashboard</h1><p id="updated">Loading mountain data…</p></div>
+  <div class="two">
+  <section class="card"><div class="card-head"><h2>Mountain day weather</h2><div class="actions"><span class="clock" data-clock="weather"></span><button class="refresh-small" data-refresh="weather">↻ Reload</button></div></div><div id="weather"></div><p class="note" id="weather-note"></p></section>
+  <section class="card"><div class="card-head"><h2>Recent snowfall</h2><div class="actions"><span class="clock" data-clock="forecast"></span><button class="refresh-small" data-refresh="forecast">↻ Reload</button></div></div><div id="recent" class="row"></div><p class="note">Modelled snowfall over completed hours at the upper mountain, not a snow-stake measurement.</p></section>
+  </div>
+  <div class="two">
+  <section class="card"><div class="card-head"><h2>Powder Day Index</h2><button id="powder-button">Calculate powder score ❄</button></div><p class="note">Fresh snow, temperature and wind combine into a powder-potential score.</p><div id="powder-result" aria-live="polite"></div></section>
+  <section class="card"><div class="card-head"><h2>Jerry Index</h2><button id="jerry-button">Calculate Jerry score</button></div><p class="note">A playful crowd-pressure estimate, not actual lift-line measurements.</p><div id="jerry-result" aria-live="polite"></div></section>
+  </div>
 
   <section class="card" aria-labelledby="forecast-heading">
     <div class="card-head">
       <h2 id="forecast-heading">Snow forecast</h2>
-      <span class="meta">Forecast inches · blended</span>
+      <div class="actions"><span class="clock" data-clock="forecast"></span><button class="refresh-small" data-refresh="forecast">↻ Reload</button></div>
     </div>
     <div class="row" id="leads" aria-live="polite"></div>
-    <p class="note">Forecast snowfall is the average of available Open-Meteo and National Weather Service estimates. Forecasts are guidance, not measured snowfall. Data is collected hourly by GitHub Actions.</p>
+    <p class="note">Forecast snowfall is the average of available Open-Meteo and National Weather Service estimates. Forecasts are guidance, not measured snowfall. Today’s bar covers the remaining forecast hours.</p>
     <div class="card-head">
       <h2 id="daily-heading">Next 7 days</h2>
       <span class="meta">Anticipated snowfall · inches/day</span>
@@ -141,47 +156,50 @@ details.zone[open]>summary:after{content:"−"}
   <section class="card" aria-labelledby="snowbase-heading">
     <div class="card-head">
       <h2 id="snowbase-heading">Mountain snowbase</h2>
-      <span class="meta">Measured depth</span>
+      <div class="actions"><span class="clock" data-clock="snowbase"></span><button class="refresh-small" data-refresh="snowbase">↻ Reload</button></div>
     </div>
     <div class="snowbase-grid" id="snowbase" aria-live="polite"></div>
-    <p class="note" id="snowbase-note">Measured at the resort snow plots; USDA SNOTEL can provide an upper-mountain fallback. Missing readings are never estimated.</p>
+    <p class="note" id="snowbase-note">Depth readings load from the resort's snow report feed. A missing summit reading is shown as unreported, never estimated.</p>
   </section>
 
   <section class="card" aria-labelledby="lifts-heading">
     <div class="card-head">
       <h2 id="lifts-heading">Lift operations</h2>
-      <span class="meta" id="lift-meta">Loading…</span>
+      <div class="actions"><span class="meta" id="lift-meta">Loading…</span><span class="clock" data-clock="operations"></span><button class="refresh-small" data-refresh="operations">↻ Reload</button></div>
     </div>
     <div class="operation-summary" id="lift-summary"></div>
-    <div class="lift-list" id="lifts" aria-live="polite"></div>
+    <h3>★ Your lift watchlist</h3><div id="watchlist" class="watchlist"></div><div class="lift-list" id="lifts" aria-live="polite"></div>
     <p class="note" id="lift-note"></p>
   </section>
 
   <section class="card" aria-labelledby="trails-heading">
     <div class="card-head">
       <h2 id="trails-heading">Trails &amp; grooming</h2>
-      <span class="meta" id="trail-meta">By mountain zone</span>
+      <div class="actions"><span class="meta" id="trail-meta">By mountain zone</span><span class="clock" data-clock="operations"></span><button class="refresh-small" data-refresh="operations">↻ Reload</button></div>
     </div>
-    <div class="zone-list" id="zones" aria-live="polite"></div>
+    <div class="filters"><input id="trail-search" type="search" placeholder="Find a trail or zone" aria-label="Search trails"><label><input type="checkbox" id="trail-groomed"> Groomed only</label><label><input type="checkbox" id="trail-open"> Open only</label><select id="trail-difficulty" aria-label="Trail difficulty"><option value="">All difficulties</option><option value="green">● Green</option><option value="blue">■ Blue</option><option value="black">◆ Black</option><option value="double-black">◆◆ Double black</option><option value="terrain-park">Terrain park</option></select></div><div class="zone-list" id="zones" aria-live="polite"></div>
     <p class="note" id="trail-note">The resort publishes trails by mountain zone rather than by individual lift, so trails are grouped by their official area instead of implying an unverified lift-to-trail pairing.</p>
   </section>
 
   <section class="card" aria-labelledby="roads-heading">
     <div class="card-head">
       <h2 id="roads-heading">Road danger meter</h2>
-      <span class="meta">Caltrans chain controls</span>
+      <div class="actions"><span class="clock" data-clock="roads"></span><button class="refresh-small" data-refresh="roads">↻ Reload</button></div>
     </div>
     <div class="road-grid" id="roads" aria-live="polite"></div>
     <div class="scale" aria-label="Road danger levels">
-      <span><i class="g"></i> 1 · Smooth sailing</span>
+      <span><i class="g"></i> 1 · Smooth sailing (no chains reported)</span>
       <span><i class="g"></i> 2 · Snow globe</span>
       <span><i class="y"></i> 3 · Chain reaction</span>
       <span><i class="r"></i> 4 · White-knuckle rodeo</span>
       <span><i class="r"></i> 5 · Abort mission</span>
     </div>
-    <p class="note">This is a chain-control severity indicator, not a complete road-safety forecast. It does not capture every crash, closure, traffic delay, or rapidly changing weather condition. Check <a class="source-link" href="https://quickmap.dot.ca.gov/" target="_blank" rel="noopener">Caltrans QuickMap</a> before driving.</p>
+    <p class="note">This meter uses nearby chain controls and reported active full roadway closures; it is not a complete road-safety forecast. It does not capture every crash, closure, traffic delay, or rapidly changing weather condition. Check <a class="source-link" href="https://quickmap.dot.ca.gov/" target="_blank" rel="noopener">Caltrans QuickMap</a> before driving.</p>
   </section>
 
+  <section class="card"><div class="card-head"><h2>Mountain webcams</h2><div class="actions"><select id="camera-select" aria-label="Select webcam"></select><button id="camera-play" class="refresh-small">▶ Open / reload</button></div></div><div id="camera" class="camera-placeholder">Select a camera and open the official player.</div><p class="note" id="camera-status">Live or latest imagery supplied by the resort.</p><p class="note">If the provider blocks playback on this site, <a class="source-link" href="https://www.palisadestahoe.com/mountain-information/webcams" target="_blank" rel="noopener">open official webcams</a>.</p></section>
+  <section class="card"><div class="card-head"><h2>Season snowpack</h2><div class="actions"><span class="clock" data-clock="season"></span><button class="refresh-small" data-refresh="season">↻ Reload</button></div></div><div class="row" id="season-stats"></div><div class="season-chart" id="season-chart" aria-label="Daily snow depth since October 1"></div><p class="note" id="season-note">USDA station snow depth history, separate from resort snowfall totals.</p></section>
+  <p class="note">Reload buttons check the latest published data. Scheduled collection targets: lifts and roads 5 minutes, weather 15 minutes, snow 60 minutes, season daily. GitHub may delay jobs.</p>
   <div class="topline">
     <span class="note" id="status"></span>
     <button id="refresh" type="button">Reload latest snapshot</button>
@@ -243,7 +261,7 @@ function renderForecast(data) {
   const days = (data.daily || []).filter(d => daysBetween(today, d.date) >= 0).slice(0, 7);
   const chart = $("chart"), labels = $("labels");
   chart.textContent = ""; labels.textContent = "";
-  const numbers = days.map(d => Number(d.inches)).filter(Number.isFinite);
+  const numbers = days.map(d => d.inches).filter(Number.isFinite);
   const max = Math.max(...numbers, 1);
   days.forEach(d => {
     const group = el("div", "grp");
@@ -265,34 +283,20 @@ function renderSnowbase(snowbase) {
   const readings = (snowbase && snowbase.readings) || [];
   if (!readings.length) {
     host.append(el("div", "note", "Snow-depth readings are currently unavailable."));
-    $("snowbase-note").textContent = "No current measurements were returned. Forecasts and other elevations are not substituted.";
+    $("snowbase-note").textContent = "Source unavailable. The dashboard will not substitute a forecast or nearby station for a missing resort reading.";
     return;
   }
   readings.forEach(reading => {
     const item = el("div", "snowbase-item");
-    const depth = reading.inches;
-    const measured = depth !== null && depth !== undefined && Number.isFinite(Number(depth));
-    const stamp = reading.updated || (!reading.daily_observation ? snowbase.updated : null);
-    const source = reading.source || (measured ? "Resort report" : null);
-    const reportAge = stamp ? Date.now() - new Date(stamp).getTime() : NaN;
-    const stale = reading.daily_observation
-      ? stamp && daysBetween(stamp, todayPT()) > 2
-      : Number.isFinite(reportAge) && reportAge > 48 * 3600000;
-    const sourceText = source && measured ? source : "";
-    const dateText = measured ? (reading.daily_observation
-      ? `Daily reading · ${stamp || "Date unavailable"}`
-      : `Report · ${ageText(stamp)}`) : "";
     item.append(
       el("div", "label", reading.label || reading.key),
-      el("div", "depth", measured ? Number(depth).toLocaleString(undefined, {maximumFractionDigits:1}) : "—"),
-      el("div", "unit", measured ? "inches" : "Not reported"),
-      el("div", "elev", reading.elevation_ft ? `${Number(reading.elevation_ft).toLocaleString()} ft` : "Elevation unavailable")
+      el("div", "depth", reading.inches === null || reading.inches === undefined ? "—" : Number(reading.inches).toLocaleString(undefined, {maximumFractionDigits:1})),
+      el("div", "unit", reading.inches === null || reading.inches === undefined ? "Not reported" : "inches"),
+      el("div", "elev", `${Number(reading.elevation_ft || 0).toLocaleString()} ft`)
     );
-    if (sourceText) item.append(el("div", "elev", sourceText));
-    if (dateText) item.append(el("div", "elev", (stale ? "STALE · " : "") + dateText));
     host.append(item);
   });
-  $("snowbase-note").textContent = "Palisades resort snow report is the primary source. USDA station 784 (8,010 ft) is a separate upper-mountain measurement, used only if needed. No summit depth is inferred from other elevations.";
+  $("snowbase-note").textContent = `Palisades resort feed · ${ageText(snowbase.updated)}. Summit means the resort's Siberia Crest sensor (about 8,700 ft); when it has no reading, it remains blank.`;
 }
 function operationAge(operations) {
   const stamp = operations && operations.collected_at;
@@ -304,6 +308,7 @@ function operationAge(operations) {
 function renderLifts(operations) {
   const host = $("lifts"), summary = $("lift-summary");
   host.textContent = ""; summary.textContent = "";
+  const watch=$("watchlist");watch.replaceChildren();
   const lifts = (operations && operations.lifts) || [];
   if (!lifts.length) {
     $("lift-meta").textContent = "Not available";
@@ -311,6 +316,8 @@ function renderLifts(operations) {
     $("lift-note").textContent = "Check the resort's official Mountain Report for live lift operations.";
     return;
   }
+  const selected=lifts.filter(l=>favorites.has(liftKey(l)));
+  if(selected.length)selected.forEach(l=>watch.append(makeLiftRow(l)));else watch.append(el("p","note","Star any lift below to pin it here."));
   const counts = {open:0, hold:0, closed:0, scheduled:0, unknown:0};
   lifts.forEach(lift => counts[statusKind(lift.status)]++);
   [
@@ -346,25 +353,27 @@ function renderLifts(operations) {
 }
 function makeLiftRow(lift) {
   const row = el("div", "lift-row");
-  row.append(el("span", "lift-name", lift.name || "Unnamed lift"));
+  const star=el("button","favorite",favorites.has(liftKey(lift))?"★":"☆");star.type="button";star.setAttribute("aria-label","Toggle favorite "+lift.name);star.setAttribute("aria-pressed",String(favorites.has(liftKey(lift))));star.onclick=()=>{const k=liftKey(lift);favorites.has(k)?favorites.delete(k):favorites.add(k);try{localStorage.setItem("palisades-lifts",JSON.stringify([...favorites]));}catch{}renderLifts(snapshot.operations);};row.append(star,el("span", "lift-name", lift.name || "Unnamed lift"));
   row.append(el("span", `status ${statusKind(lift.status)}`, lift.status || "Unknown"));
   if (lift.hours) row.title = lift.hours;
   return row;
 }
 function renderZones(operations) {
-  const host = $("zones"); host.textContent = "";
-  const zones = (operations && operations.zones) || [];
+  const host = $("zones");
+  const previousOpen=new Set([...host.querySelectorAll("details[open]")].map(d=>d.dataset.zone));host.replaceChildren();
+  const q=$("trail-search").value.trim().toLowerCase(),g=$("trail-groomed").checked,o=$("trail-open").checked,d=$("trail-difficulty").value;
+  const zones = ((operations && operations.zones) || []).map(z=>({...z,trails:(z.trails||[]).filter(t=>(!q||(t.name+" "+z.name).toLowerCase().includes(q))&&(!g||t.grooming==="Groomed")&&(!o||statusKind(t.status)==="open")&&(!d||t.difficulty===d))})).filter(z=>z.trails.length);
   const trailCount = zones.reduce((sum, zone) => sum + ((zone.trails || []).length), 0);
   $("trail-meta").textContent = trailCount ? `${trailCount} trails · ${zones.length} zones` : "By mountain zone";
   if (!zones.length) {
-    host.append(el("div", "note", "Trail-by-trail status and grooming details are not available from the current public data response."));
-    $("trail-note").textContent = "The official report could not be loaded during this snapshot. Try again after the next scheduled update.";
+    host.append(el("div", "note", "No trails match your filters, or the source is unavailable."));
+    $("trail-note").textContent = "Try clearing the filters. If no trails appear, the official report may be unavailable.";
     return;
   }
   $("trail-note").textContent = "Official mountain zones · " + operationAge(operations) + ". Groomed indicates the resort’s grooming icon. No grooming mark means the report did not show that icon.";
   zones.forEach((zone, index) => {
     const details = el("details", "zone");
-    if (index === 0) details.open = true;
+    details.dataset.zone=zone.name;details.open=previousOpen.has(zone.name)||!!q||g||o||!!d||(!previousOpen.size&&index===0);
     const trails = zone.trails || [];
     const summary = el("summary", "", zone.name || "Mountain zone");
     summary.append(el("span", "zone-count", `${trails.length} trails`));
@@ -372,7 +381,7 @@ function renderZones(operations) {
     const list = el("div", "trail-list");
     trails.forEach(trail => {
       const row = el("div", "trail-row");
-      row.append(el("span", "trail-name", trail.name || "Unnamed trail"));
+      const name=el("span","trail-name",trail.name||"Unnamed trail");if(trail.difficulty)name.append(el("span","difficulty",({"green":"● Green","blue":"■ Blue","black":"◆ Black","double-black":"◆◆ Double black","terrain-park":"Terrain park"})[trail.difficulty]||trail.difficulty));row.append(name);
       row.append(el("span", `status ${statusKind(trail.status)}`, trail.status || "Unknown"));
       const grooming = trail.grooming || "Unknown";
       const groomClass = grooming === "Groomed" || grooming === "Overnight groom" ? "groom yes" : grooming === "Not groomed" ? "groom no" : "groom";
@@ -391,7 +400,7 @@ function renderRoads(roads) {
     const top = el("div", "road-top");
     top.append(el("div", "route", route));
     top.append(el("div", "road-level", item.level ? `DANGER ${item.level}/5` : "NO VERIFIED READING"));
-    card.append(top);
+    card.append(top);card.append(el("div","note",route==="I-80"?"Donner Summit → Truckee":"Truckee → Olympic Valley → Tahoe City"));
     card.append(el("div", "road-title", item.title || "Conditions Unverified"));
     const meter = el("div", "meter");
     if (item.level) meter.dataset.level = String(item.level);
@@ -403,44 +412,23 @@ function renderRoads(roads) {
     card.append(el("div", "road-detail", item.status || "No chain-control report available for this segment."));
     if (item.code) card.append(el("div", "road-code", `Caltrans code: ${item.code}`));
     if (item.records && item.records.length) {
-      const places = item.records.slice(0, 3).map(r => [r.location, r.nearby_place].filter(Boolean).join(" · ")).join(" / ");
+      const places = item.records.slice(0, 3).map(r => [r.location, r.nearby_place!==r.location?r.nearby_place:null].filter(Boolean).join(" · ")).join(" / ");
       card.append(el("div", "road-places", places));
     }
-    card.append(el("div", "note", `Feed record: ${ageText(item.updated)}`));
+    if(Array.isArray(item.closures)){card.append(el("div","road-code",item.closures.length?item.closures.length+" reported active closure(s)":"No active lane closures listed in scoped feed"));item.closures.slice(0,4).forEach(c=>card.append(el("div","road-places",[c.type,c.facility,c.direction,c.location,Number.isFinite(c.delay_minutes)?c.delay_minutes+" min estimated delay":null].filter(Boolean).join(" · "))));}else card.append(el("div","note","Lane closure feed unavailable."));
+    card.append(el("div", "note", `Chain-control record: ${ageText(item.updated)}`));
     host.append(card);
   });
 }
-function render(data) {
-  renderForecast(data);
-  renderSnowbase(data.snowbase);
-  renderLifts(data.operations);
-  renderZones(data.operations);
-  renderRoads(data.roads);
-  const generated = data.generated ? new Date(data.generated) : null;
-  const minutes = generated && Number.isFinite(generated.getTime()) ? Math.round((Date.now() - generated.getTime()) / 60000) : null;
-  $("updated").textContent = minutes === null ? "Update time unavailable" : `Dashboard data collected ${minutes < 60 ? `${minutes} min ago` : `${Math.round(minutes / 60)} hr ago`}`;
-  const errors = Object.keys(data.errors || {});
-  $("status").className = "note" + (minutes !== null && minutes > 180 || errors.length ? " err" : "");
-  $("status").textContent = errors.length ? `Some feeds unavailable: ${errors.join(", ")}` : (minutes !== null && minutes > 180 ? "Data is more than 3 hours old." : "All available feeds collected.");
-}
-async function load() {
-  const button = $("refresh");
-  button.disabled = true; button.textContent = "Refreshing…";
-  try {
-    const response = await fetch(`data.json?t=${Date.now()}`, {cache:"no-store"});
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    render(await response.json());
-  } catch (error) {
-    $("updated").textContent = "Could not load dashboard data";
-    $("status").className = "note err";
-    $("status").textContent = `Data file unavailable: ${error.message}`;
-  } finally {
-    button.disabled = false; button.textContent = "Reload latest snapshot";
-  }
-}
-$("refresh").addEventListener("click", load);
-load();
-setInterval(load, 10 * 60 * 1000);
 </script>
-</body>
-</html>
+<script src="enhancements.js"></script>
+<script>
+let pending=null;
+async function load() {
+ if(pending)return pending;
+ const buttons=[...document.querySelectorAll("[data-refresh],#refresh")];buttons.forEach(b=>b.disabled=true);
+ pending=(async()=>{try{const response=await fetch("data.json?t="+Date.now(),{cache:"no-store"});if(!response.ok)throw Error("HTTP "+response.status);enhancedRender(await response.json());}catch(e){$("status").textContent="Could not reload latest snapshot: "+e.message;$("status").className="note err";}finally{buttons.forEach(b=>b.disabled=false);pending=null;}})();return pending;
+}
+document.querySelectorAll("[data-refresh],#refresh").forEach(b=>b.addEventListener("click",load));
+load();setInterval(load,60000);setInterval(sectionAges,15000);
+</script></body></html>
