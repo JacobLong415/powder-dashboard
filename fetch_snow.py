@@ -13,7 +13,6 @@ import math
 import re
 import sys
 from datetime import datetime, timedelta, timezone
-from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
@@ -29,8 +28,6 @@ WINDOWS = {"next24": 24, "next72": 72, "next120": 120}
 SOURCES = ("open_meteo", "nws")
 
 MTNPOWDER_URL = "https://mtnpowder.com/feed/"
-LIFTIE_URL = "https://liftie.info/api/resort/{resort}"
-LIFTIE_RESORTS = (("palisades", "Palisades"), ("alpine", "Alpine Meadows"))
 MOUNTAIN_REPORT_URL = "https://www.palisadestahoe.com/mountain-information/mountain-report"
 CALTRANS_CC_URL = "https://cwwp2.dot.ca.gov/data/d3/cc/ccStatusD03.json"
 
@@ -52,15 +49,6 @@ def get_json(url: str) -> Any:
     req = Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
     with urlopen(req, timeout=35) as resp:
         return json.load(resp)
-
-
-def get_text(url: str) -> str:
-    req = Request(
-        url,
-        headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,*/*"},
-    )
-    with urlopen(req, timeout=35) as resp:
-        return resp.read().decode(resp.headers.get_content_charset() or "utf-8", "replace")
 
 
 def hour_key(dt: datetime) -> datetime:
@@ -194,275 +182,122 @@ def parse_snowbase(feed: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-# ---------- Liftie lift status ----------
-def status_text(value: Any) -> str:
-    if isinstance(value, dict):
-        for key in ("label", "name", "status", "description", "text", "state"):
-            if value.get(key) is not None:
-                return status_text(value[key])
-        return "Unknown"
-    if isinstance(value, bool):
-        return "Open" if value else "Closed"
-    return str(value).strip() if value is not None else "Unknown"
+# ---------- Official JavaScript-rendered MtnFeed report ----------
+# Use stable CSS module prefixes, not generated hash suffixes.
+REPORT_EXTRACT_JS = r"""() => {
+  const text = (row, prefix) =>
+    row.querySelector('[class*="' + prefix + '"]')?.textContent.trim() || null;
+  const area = row => row.closest('[id$="-section"]')
+    ?.querySelector('h1,h2,h3,h4,h5,h6')?.textContent.trim() || null;
+  const lifts = [...document.querySelectorAll('#lifts li[class*="Lift_lift__"]')]
+    .map(row => ({name:text(row,'Lift_name__'), status:text(row,'Lift_status__'),
+      hours:text(row,'Lift_timing__'), area:area(row)}));
+  const trails = [...document.querySelectorAll('#trail-7 li[class*="TrailWidget_trail__"]')]
+    .map(row => ({name:text(row,'TrailWidget_name__'), status:text(row,'TrailWidget_status__'),
+      area:area(row), groomed:!!row.querySelector('.fa-grooming-light')}));
+  return {lifts, trails,
+    groomingLegend: [...document.querySelectorAll('[class*="Legend_legendItem__"]')]
+      .some(row => row.querySelector('.fa-grooming-light')),
+    updated:document.querySelector('[class*="TitleWidget_container__"] p')
+      ?.textContent.trim() || null};
+}"""
 
 
-def normalise_lift(item: Any, area: str | None = None) -> dict[str, Any] | None:
-    if isinstance(item, str):
-        return {"name": item, "status": "Unknown", "area": area}
-    if not isinstance(item, dict):
-        return None
-    name = item.get("name") or item.get("Name") or item.get("title") or item.get("liftName")
-    if not name:
-        return None
-    status = item.get("status") or item.get("Status") or item.get("state") or item.get("statusText")
-    if status is None and "open" in item:
-        status = "Open" if parse_bool(item.get("open")) else "Closed"
-    elif status is None and "isOpen" in item:
-        status = "Open" if parse_bool(item.get("isOpen")) else "Closed"
-    return {
-        "name": str(name).strip(),
-        "status": status_text(status),
-        "area": item.get("area") or item.get("Area") or item.get("group") or item.get("MountainAreaName") or area,
-        "hours": item.get("hours") or item.get("Hours") or item.get("schedule"),
-    }
+def collect_rendered_report() -> dict[str, Any]:
+    """Render the public report in Chromium; no API key or login."""
+    from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(viewport={"width": 1440, "height": 1000})
+            response = page.goto(MOUNTAIN_REPORT_URL, wait_until="domcontentloaded", timeout=45_000)
+            if response is not None and response.status >= 400:
+                raise RuntimeError(f"Official report HTTP {response.status}")
+            # Closed rows are also present when the accordions are collapsed.
+            for selector in ('#lifts li[class*="Lift_lift__"]', '#trail-7 li[class*="TrailWidget_trail__"]'):
+                try:
+                    page.wait_for_selector(selector, state="attached", timeout=45_000)
+                except PlaywrightTimeout:
+                    # Preserve an available list when the other widget fails.
+                    continue
+            payload = page.evaluate(REPORT_EXTRACT_JS)
+            if not payload["lifts"] and not payload["trails"]:
+                raise RuntimeError("Official report loaded but no lift or trail rows appeared.")
+            return payload
+        finally:
+            browser.close()
 
 
-def find_named_arrays(payload: Any, keys: set[str], found: list[tuple[str | None, list[Any]]], area: str | None = None) -> None:
-    if isinstance(payload, dict):
-        local_area = payload.get("MountainAreaName") or payload.get("areaName") or payload.get("AreaName") or payload.get("zone") or area
-        # A mountain-area object often uses Name as the section heading.
-        if not local_area and any(str(k).lower() in {"trails", "runs", "lifts"} for k in payload):
-            local_area = payload.get("Name") or payload.get("name")
-        for key, value in payload.items():
-            key_lower = key.lower()
-            if key_lower in keys and isinstance(value, list):
-                found.append((str(local_area) if local_area else None, value))
-            elif key_lower in {"mountainareas", "mountain_areas", "areas", "zones"} and isinstance(value, list):
-                for section in value:
-                    section_name = None
-                    if isinstance(section, dict):
-                        section_name = section.get("Name") or section.get("name") or section.get("MountainAreaName")
-                    find_named_arrays(section, keys, found, str(section_name or local_area or area) if (section_name or local_area or area) else None)
-            else:
-                find_named_arrays(value, keys, found, str(local_area) if local_area else area)
-    elif isinstance(payload, list):
-        for item in payload:
-            find_named_arrays(item, keys, found, area)
-
-
-def parse_liftie(payload: Any, default_area: str | None = None) -> list[dict[str, Any]]:
-    """Parse Liftie's resort payload, whose lift statuses are keyed by lift name."""
+def parse_rendered_report(payload: dict[str, Any]) -> dict[str, Any]:
+    """Preserve the official status, name and zone of every valid row."""
     lifts: list[dict[str, Any]] = []
-    seen: set[str] = set()
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    errors: dict[str, str] = {}
+    legend = payload.get("groomingLegend") is True
+    if not legend:
+        errors["grooming_status"] = "The resort grooming legend was not detected."
 
-    def add(item: Any, area: str | None = None) -> None:
-        lift = normalise_lift(item, area)
-        if not lift:
-            return
-        key = lift["name"].casefold()
-        if key not in seen:
+    def valid(row: Any) -> bool:
+        return isinstance(row, dict) and all(
+            isinstance(row.get(key), str) and row[key].strip()
+            for key in ("area", "name", "status")
+        )
+
+    for kind in ("lifts", "trails"):
+        seen: set[tuple[str, str]] = set()
+        rejected = 0
+        for row in payload.get(kind) or []:
+            if not valid(row):
+                rejected += 1
+                continue
+            key = (row["area"].strip().casefold(), row["name"].strip().casefold())
+            if key in seen:
+                continue
             seen.add(key)
-            lifts.append(lift)
+            item = {field: row[field].strip() for field in ("area", "name", "status")}
+            if kind == "lifts":
+                item["hours"] = row.get("hours")
+                lifts.append(item)
+            else:
+                # Absence of the icon does not prove a trail was never groomed.
+                item["grooming"] = (
+                    "Groomed" if row.get("groomed") is True
+                    else "No grooming mark" if legend and row.get("groomed") is False
+                    else "Unknown"
+                )
+                grouped.setdefault(item["area"], []).append(item)
+        if rejected:
+            errors[kind + "_partial"] = f"{rejected} malformed report rows skipped."
+        if not seen:
+            errors[kind + "_status"] = "No valid rows returned from official report."
 
-    # Liftie's API exposes data.lifts.status as {"Lift name": "open"} and
-    # data.lifts.stats as a separate aggregate. Do not mistake stats for lifts.
-    def collect_status_maps(node: Any) -> None:
-        if isinstance(node, dict):
-            lift_block = node.get("lifts")
-            if isinstance(lift_block, dict):
-                status_map = lift_block.get("status")
-                if isinstance(status_map, dict):
-                    for name, status in status_map.items():
-                        add({"name": name, "status": status, "area": default_area})
-            for value in node.values():
-                if isinstance(value, (dict, list)):
-                    collect_status_maps(value)
-        elif isinstance(node, list):
-            for value in node:
-                collect_status_maps(value)
-
-    collect_status_maps(payload)
-
-    # Keep compatibility with list-shaped alternatives and official report payloads.
-    found: list[tuple[str | None, list[Any]]] = []
-    find_named_arrays(payload, {"lifts", "liftlist", "liftstatus"}, found)
-    for area, items in found:
-        for item in items:
-            add(item, area or default_area)
-
-    if default_area:
-        for lift in lifts:
-            lift["area"] = lift.get("area") or default_area
-
-    return sorted(lifts, key=lambda x: (str(x.get("area") or ""), x["name"].casefold()))
-
-
-# ---------- Official report trail/lift data (embedded JSON when available) ----------
-class ScriptCollector(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__()
-        self.in_script = False
-        self.current: list[str] = []
-        self.scripts: list[str] = []
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag.lower() == "script":
-            self.in_script = True
-            self.current = []
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag.lower() == "script" and self.in_script:
-            self.scripts.append("".join(self.current))
-            self.current = []
-            self.in_script = False
-
-    def handle_data(self, data: str) -> None:
-        if self.in_script:
-            self.current.append(data)
-
-
-def find_embedded_json(html: str) -> list[Any]:
-    collector = ScriptCollector()
-    collector.feed(html)
-    payloads: list[Any] = []
-    decoder = json.JSONDecoder()
-    for script in collector.scripts:
-        text = script.strip()
-        if not text:
-            continue
-        starts = [0] if text.startswith(("{", "[")) else []
-        # Sitecore/SPA pages sometimes wrap serialized state in a JS assignment.
-        match = re.search(r"(?:=|\()\s*([\[{])", text)
-        if match:
-            starts.append(match.start(1))
-        for start in dict.fromkeys(starts):
-            try:
-                value, _ = decoder.raw_decode(text[start:])
-            except json.JSONDecodeError:
-                continue
-            if isinstance(value, (dict, list)):
-                payloads.append(value)
-    return payloads
-
-
-def normalise_trail(item: Any, area: str | None = None) -> dict[str, Any] | None:
-    if not isinstance(item, dict):
-        if isinstance(item, str):
-            return {"name": item, "status": "Unknown", "grooming": "Unknown", "area": area}
-        return None
-    name = item.get("Name") or item.get("name") or item.get("TrailName") or item.get("title")
-    if not name:
-        return None
-    status = item.get("StatusEnglish") or item.get("Status") or item.get("status") or item.get("statusText")
-    if status is None and ("IsOpen" in item or "isOpen" in item):
-        status = "Open" if parse_bool(item.get("IsOpen", item.get("isOpen"))) else "Closed"
-    grooming_raw = item.get("GroomingStatus") or item.get("groomingStatus") or item.get("Grooming") or item.get("grooming")
-    if isinstance(grooming_raw, dict):
-        grooming_raw = grooming_raw.get("label") or grooming_raw.get("status") or grooming_raw.get("name")
-    grooming = "Unknown"
-    if parse_bool(grooming_raw) is True or str(grooming_raw).strip().lower() in {"groomed", "grooming", "overnight groom"}:
-        grooming = "Groomed" if str(grooming_raw).strip().lower() != "overnight groom" else "Overnight groom"
-    elif parse_bool(grooming_raw) is False:
-        grooming = "Not groomed"
-    elif grooming_raw not in (None, "", "--", "Unknown"):
-        grooming = str(grooming_raw).strip()
+    zones = [{"name": area, "trails": rows} for area, rows in grouped.items()]
     return {
-        "name": str(name).strip(),
-        "status": status_text(status),
-        "grooming": grooming,
-        "area": item.get("MountainAreaName") or item.get("area") or item.get("Area") or area,
-        "difficulty": item.get("Difficulty") or item.get("difficulty"),
-        "snowmaking": item.get("SnowMaking") or item.get("snowmaking"),
+        "lifts": lifts, "zones": zones,
+        "counts": {"lifts": len(lifts), "trails": sum(len(z["trails"]) for z in zones)},
+        "lift_source": "Palisades Tahoe Mountain Report" if lifts else None,
+        "trail_source": "Palisades Tahoe Mountain Report" if zones else None,
+        "lift_source_url": MOUNTAIN_REPORT_URL, "trail_source_url": MOUNTAIN_REPORT_URL,
+        "collected_at": datetime.now(UTC).isoformat(),
+        "report_update": payload.get("updated"),
+        "errors": errors,
     }
-
-
-def parse_official_report_payloads(payloads: list[Any]) -> dict[str, Any]:
-    trail_arrays: list[tuple[str | None, list[Any]]] = []
-    lift_arrays: list[tuple[str | None, list[Any]]] = []
-    for payload in payloads:
-        find_named_arrays(payload, {"trails", "runs", "traillist", "trailstatus"}, trail_arrays)
-        find_named_arrays(payload, {"lifts", "liftlist", "liftstatus"}, lift_arrays)
-    zones: dict[str, list[dict[str, Any]]] = {}
-    seen_trails: set[str] = set()
-    for area, items in trail_arrays:
-        area_name = area or "Mountain area not specified"
-        for item in items:
-            trail = normalise_trail(item, area_name)
-            if not trail:
-                continue
-            key = trail["name"].casefold()
-            if key in seen_trails:
-                continue
-            seen_trails.add(key)
-            zones.setdefault(str(trail.get("area") or area_name), []).append(trail)
-    lifts: list[dict[str, Any]] = []
-    seen_lifts: set[str] = set()
-    for area, items in lift_arrays:
-        for item in items:
-            lift = normalise_lift(item, area)
-            if not lift:
-                continue
-            key = lift["name"].casefold()
-            if key not in seen_lifts:
-                seen_lifts.add(key)
-                lifts.append(lift)
-    zone_list = [
-        {"name": name, "trails": sorted(trails, key=lambda x: x["name"].casefold())}
-        for name, trails in sorted(zones.items(), key=lambda x: x[0].casefold())
-    ]
-    return {"zones": zone_list, "lifts": lifts}
 
 
 def fetch_operations() -> tuple[dict[str, Any], dict[str, str]]:
-    errors: dict[str, str] = {}
-    lifts: list[dict[str, Any]] = []
-    zones: list[dict[str, Any]] = []
-    lift_source = "Liftie"
-    trail_source = "Palisades Tahoe Mountain Report"
-
-    # Palisades Tahoe's two lift networks are separate entries in Liftie.
-    for resort_key, area_name in LIFTIE_RESORTS:
-        try:
-            resort_lifts = parse_liftie(get_json(LIFTIE_URL.format(resort=resort_key)), area_name)
-            if not resort_lifts:
-                errors[f"lift_status_{resort_key}"] = "Liftie responded, but its lift list could not be recognised."
-            lifts.extend(resort_lifts)
-        except Exception as exc:
-            errors[f"lift_status_{resort_key}"] = f"{type(exc).__name__}: {exc}"
-
-    liftie_was_used = bool(lifts)
-
-    # Deduplicate by name after collecting both areas. Official report data is
-    # merged where available rather than replacing one of the two lift networks.
     try:
-        html = get_text(MOUNTAIN_REPORT_URL)
-        parsed = parse_official_report_payloads(find_embedded_json(html))
-        zones = parsed["zones"]
-        if parsed["lifts"]:
-            by_name = {lift["name"].casefold(): lift for lift in lifts}
-            for official_lift in parsed["lifts"]:
-                by_name[official_lift["name"].casefold()] = official_lift
-            lifts = sorted(by_name.values(), key=lambda x: (str(x.get("area") or ""), x["name"].casefold()))
-            lift_source = "Palisades Tahoe Mountain Report + Liftie"
-        if not zones:
-            errors["trail_status"] = "The official Mountain Report did not expose a readable trail-detail payload in its page source."
+        operations = parse_rendered_report(collect_rendered_report())
+        errors = operations.pop("errors")
+        return operations, errors
     except Exception as exc:
-        errors["trail_status"] = f"{type(exc).__name__}: {exc}"
-
-    used_liftie = liftie_was_used
-    return {
-        "lifts": lifts,
-        "zones": zones,
-        "counts": {
-            "lifts": len(lifts),
-            "trails": sum(len(zone["trails"]) for zone in zones),
-        },
-        "lift_source": lift_source if lifts else None,
-        "trail_source": trail_source if zones else None,
-        "lift_source_url": LIFTIE_URL.format(resort="palisades") if used_liftie else MOUNTAIN_REPORT_URL,
-        "trail_source_url": MOUNTAIN_REPORT_URL,
-        "liftie_attribution": "Lift status provided by Liftie" if used_liftie else None,
-    }, errors
+        message = f"{type(exc).__name__}: {exc}"
+        return {
+            "lifts": [], "zones": [], "counts": {"lifts": 0, "trails": 0},
+            "lift_source": None, "trail_source": None,
+            "lift_source_url": MOUNTAIN_REPORT_URL, "trail_source_url": MOUNTAIN_REPORT_URL,
+            "collected_at": None, "report_update": None,
+        }, {"lift_status": message, "trail_status": message}
 
 
 # ---------- Caltrans District 3 road chain controls ----------
@@ -642,6 +477,8 @@ def main(out_path: str) -> None:
 
     operations, operation_errors = fetch_operations()
     errors.update(operation_errors)
+    for name, message in operation_errors.items():
+        print(f"{name} failed: {message}", file=sys.stderr)
 
     roads = None
     try:

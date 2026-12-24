@@ -64,7 +64,7 @@ button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var
 .lift-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .lift-row{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0}
 .lift-name{font-size:.82rem;font-weight:650;min-width:0;overflow-wrap:anywhere}
-.status{flex:none;border-radius:99px;padding:3px 7px;font-size:.66rem;font-weight:800;white-space:nowrap;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.status{flex:none;border-radius:99px;padding:3px 7px;font-size:.66rem;font-weight:800;white-space:normal;text-align:center;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
 .status.open{background:var(--good-bg);color:var(--good);border-color:transparent}
 .status.hold{background:var(--warn-bg);color:var(--warn);border-color:transparent}
 .status.closed{background:var(--bad-bg);color:var(--bad);border-color:transparent}
@@ -81,7 +81,7 @@ details.zone[open]>summary:after{content:"−"}
 .trail-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
 .trail-row:last-child{border-bottom:0}
 .trail-name{font-size:.78rem;font-weight:600;overflow-wrap:anywhere}
-.groom{font-size:.65rem;color:var(--muted);white-space:nowrap}
+.groom{font-size:.65rem;color:var(--muted);white-space:normal;text-align:right}
 .groom.yes{color:var(--good);font-weight:750}
 .groom.no{color:var(--warn);font-weight:700}
 .road-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -189,7 +189,6 @@ details.zone[open]>summary:after{content:"−"}
   <p class="footer">
     Mountain data: <a class="source-link" href="https://www.palisadestahoe.com/mountain-information/mountain-report" target="_blank" rel="noopener">Palisades Tahoe</a> ·
     Snow-depth feed: <a class="source-link" href="https://mtnpowder.com/feed/" target="_blank" rel="noopener">MtnPowder</a> ·
-    Lift status: <a class="source-link" href="https://liftie.info/" target="_blank" rel="noopener">Liftie</a> ·
     Roads: <a class="source-link" href="https://cwwp2.dot.ca.gov/" target="_blank" rel="noopener">Caltrans</a>
   </p>
 </main>
@@ -215,9 +214,9 @@ const ageText = stamp => {
 };
 function statusKind(text) {
   const s = String(text || "unknown").toLowerCase();
-  if (s.includes("open") || s.includes("running")) return "open";
-  if (s.includes("hold") || s.includes("wind") || s.includes("weather impact") || s.includes("delayed")) return "hold";
-  if (s.includes("closed") || s.includes("offline")) return "closed";
+  if (s.includes("closed") || s.includes("closure") || s.includes("offline")) return "closed";
+  if (s.includes("hold") || s.includes("wind") || s.includes("weather impact") || s.includes("delayed") || s.includes("only") || s.includes("limited")) return "hold";
+  if (s === "open" || s === "running") return "open";
   if (s.includes("scheduled") || s.includes("expected")) return "scheduled";
   return "unknown";
 }
@@ -281,6 +280,13 @@ function renderSnowbase(snowbase) {
   });
   $("snowbase-note").textContent = `Palisades resort feed · ${ageText(snowbase.updated)}. Summit means the resort's Siberia Crest sensor (about 8,700 ft); when it has no reading, it remains blank.`;
 }
+function operationAge(operations) {
+  const stamp = operations && operations.collected_at;
+  const collected = stamp ? new Date(stamp).getTime() : NaN;
+  const stale = Number.isFinite(collected) && Date.now() - collected > 3 * 3600000;
+  return (stale ? "STALE SNAPSHOT · " : "") + "collected " + ageText(stamp)
+    + (operations && operations.report_update ? " · report at collection: " + operations.report_update : "");
+}
 function renderLifts(operations) {
   const host = $("lifts"), summary = $("lift-summary");
   host.textContent = ""; summary.textContent = "";
@@ -310,6 +316,7 @@ function renderLifts(operations) {
   for (const [groupName, items] of groups) {
     if (groups.size > 1 && groupName !== "Lift status") {
       const details = el("details", "zone");
+      details.open = true;
       const summaryNode = el("summary", "", groupName);
       summaryNode.append(el("span", "zone-count", `${items.length} lifts`));
       details.append(summaryNode);
@@ -321,12 +328,13 @@ function renderLifts(operations) {
     }
   }
   host.append(frag);
-  $("lift-note").textContent = operations.liftie_attribution || "Lift statuses are provided by the source listed below.";
+  $("lift-note").textContent = operations.lift_source ? "Source: " + operations.lift_source + " · " + operationAge(operations) : "Lift source unavailable.";
 }
 function makeLiftRow(lift) {
   const row = el("div", "lift-row");
   row.append(el("span", "lift-name", lift.name || "Unnamed lift"));
   row.append(el("span", `status ${statusKind(lift.status)}`, lift.status || "Unknown"));
+  if (lift.hours) row.title = lift.hours;
   return row;
 }
 function renderZones(operations) {
@@ -336,9 +344,10 @@ function renderZones(operations) {
   $("trail-meta").textContent = trailCount ? `${trailCount} trails · ${zones.length} zones` : "By mountain zone";
   if (!zones.length) {
     host.append(el("div", "note", "Trail-by-trail status and grooming details are not available from the current public data response."));
-    $("trail-note").textContent = "The resort's live page displays trail and grooming details, but its machine-readable detail payload was not returned to this collector. Open the official report for the full current inventory.";
+    $("trail-note").textContent = "The official report could not be loaded during this snapshot. Try again after the next scheduled update.";
     return;
   }
+  $("trail-note").textContent = "Official mountain zones · " + operationAge(operations) + ". Groomed indicates the resort’s grooming icon. No grooming mark means the report did not show that icon.";
   zones.forEach((zone, index) => {
     const details = el("details", "zone");
     if (index === 0) details.open = true;
