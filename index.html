@@ -141,10 +141,10 @@ details.zone[open]>summary:after{content:"−"}
   <section class="card" aria-labelledby="snowbase-heading">
     <div class="card-head">
       <h2 id="snowbase-heading">Mountain snowbase</h2>
-      <span class="meta">Resort-reported depth</span>
+      <span class="meta">Measured depth</span>
     </div>
     <div class="snowbase-grid" id="snowbase" aria-live="polite"></div>
-    <p class="note" id="snowbase-note">Depth readings load from the resort's snow report feed. A missing summit reading is shown as unreported, never estimated.</p>
+    <p class="note" id="snowbase-note">Measured at the resort snow plots; USDA SNOTEL can provide an upper-mountain fallback. Missing readings are never estimated.</p>
   </section>
 
   <section class="card" aria-labelledby="lifts-heading">
@@ -265,20 +265,34 @@ function renderSnowbase(snowbase) {
   const readings = (snowbase && snowbase.readings) || [];
   if (!readings.length) {
     host.append(el("div", "note", "Snow-depth readings are currently unavailable."));
-    $("snowbase-note").textContent = "Source unavailable. The dashboard will not substitute a forecast or nearby station for a missing resort reading.";
+    $("snowbase-note").textContent = "No current measurements were returned. Forecasts and other elevations are not substituted.";
     return;
   }
   readings.forEach(reading => {
     const item = el("div", "snowbase-item");
+    const depth = reading.inches;
+    const measured = depth !== null && depth !== undefined && Number.isFinite(Number(depth));
+    const stamp = reading.updated || (!reading.daily_observation ? snowbase.updated : null);
+    const source = reading.source || (measured ? "Resort report" : null);
+    const reportAge = stamp ? Date.now() - new Date(stamp).getTime() : NaN;
+    const stale = reading.daily_observation
+      ? stamp && daysBetween(stamp, todayPT()) > 2
+      : Number.isFinite(reportAge) && reportAge > 48 * 3600000;
+    const sourceText = source && measured ? source : "";
+    const dateText = measured ? (reading.daily_observation
+      ? `Daily reading · ${stamp || "Date unavailable"}`
+      : `Report · ${ageText(stamp)}`) : "";
     item.append(
       el("div", "label", reading.label || reading.key),
-      el("div", "depth", reading.inches === null || reading.inches === undefined ? "—" : Number(reading.inches).toLocaleString(undefined, {maximumFractionDigits:1})),
-      el("div", "unit", reading.inches === null || reading.inches === undefined ? "Not reported" : "inches"),
-      el("div", "elev", `${Number(reading.elevation_ft || 0).toLocaleString()} ft`)
+      el("div", "depth", measured ? Number(depth).toLocaleString(undefined, {maximumFractionDigits:1}) : "—"),
+      el("div", "unit", measured ? "inches" : "Not reported"),
+      el("div", "elev", reading.elevation_ft ? `${Number(reading.elevation_ft).toLocaleString()} ft` : "Elevation unavailable")
     );
+    if (sourceText) item.append(el("div", "elev", sourceText));
+    if (dateText) item.append(el("div", "elev", (stale ? "STALE · " : "") + dateText));
     host.append(item);
   });
-  $("snowbase-note").textContent = `Palisades resort feed · ${ageText(snowbase.updated)}. Summit means the resort's Siberia Crest sensor (about 8,700 ft); when it has no reading, it remains blank.`;
+  $("snowbase-note").textContent = "Palisades resort snow report is the primary source. USDA station 784 (8,010 ft) is a separate upper-mountain measurement, used only if needed. No summit depth is inferred from other elevations.";
 }
 function operationAge(operations) {
   const stamp = operations && operations.collected_at;

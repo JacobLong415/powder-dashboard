@@ -7,7 +7,7 @@ The dashboard is view-only: alert thresholds, browser notifications, and reminde
 ## What it displays
 
 - **Snow forecast:** 24-hour, 3-day, and 5-day snowfall estimates plus a seven-day bar chart. Daily bars are scaled to forecast inches.
-- **Mountain snowbase:** lower mountain (about 6,200 ft), upper mountain (about 8,000 ft), and the resort's Siberia Crest / peak sensor (about 8,700 ft). Missing readings remain unavailable; they are never filled with zero or an estimate.
+- **Mountain snowbase:** lower mountain (about 6,200 ft), upper mountain (about 8,000 ft), and the resort's Siberia Crest / peak sensor (about 8,700 ft). The resort is the primary source. A recent measured USDA SNOTEL reading from station 784 (8,010 ft) is an upper-mountain fallback only; the card labels its actual elevation, source and date. Missing readings remain unavailable; they are never filled with zero or an estimate.
 - **Lift operations:** lift-by-lift status from the official Palisades Tahoe Mountain Report, covering both Olympic Valley and Alpine Meadows.
 - **Trails and grooming:** the collector renders the official report using Chromium and extracts its trail rows and grooming icons. Trails are grouped by resort-defined zones. No grooming mark means the icon is absent; it does not guarantee ungroomed terrain.
 - **Road danger:** a conservative I-80 and SR-89 indicator based on active Caltrans District 3 chain-control records in nearby counties. It is not a complete safety forecast and does not include every crash, closure, traffic delay, or changing weather condition.
@@ -17,7 +17,7 @@ The dashboard is view-only: alert thresholds, browser notifications, and reminde
 | Data | Source | Notes |
 |---|---|---|
 | Snowfall forecast | [Open-Meteo](https://open-meteo.com/) and [National Weather Service](https://www.weather.gov/documentation/services-web-api) | Available sources are blended; missing sources are omitted rather than treated as zero. |
-| Snow depth | [MtnPowder feed](https://mtnpowder.com/feed/) | Palisades lower / mid-mountain / Siberia Crest readings. A missing summit reading is shown as unavailable. |
+| Snow depth | [MtnPowder feed](https://mtnpowder.com/feed/) and [USDA NRCS SNOTEL station 784](https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=784&state=ca) | Resort readings are nested inside SnowReport. Upper-mountain fallback is the latest valid daily SNWD measurement in inches, at most two calendar days old. Summit remains unreported if no measured value is provided. |
 | Lift status | [Palisades Mountain Report](https://www.palisadestahoe.com/mountain-information/mountain-report) | Public MtnFeed widget rendered by Chromium. |
 | Trail status and grooming | [Palisades Tahoe Mountain Report](https://www.palisadestahoe.com/mountain-information/mountain-report) | Extracts rendered run status and grooming indicators by official zone. If the widget fails, this section reports unavailable. |
 | Road chain controls | [Caltrans District 3 feed](https://cwwp2.dot.ca.gov/data/d3/cc/ccStatusD03.json) | Uses active chain-control records for nearby counties along I-80 and SR-89. No matching record means unverified, not safe/perfect. |

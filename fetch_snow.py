@@ -8,11 +8,12 @@ than being silently interpreted as zero snowfall, an open lift, or a safe road.
 """
 from __future__ import annotations
 
+import csv
 import json
 import math
 import re
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
@@ -28,6 +29,16 @@ WINDOWS = {"next24": 24, "next72": 72, "next120": 120}
 SOURCES = ("open_meteo", "nws")
 
 MTNPOWDER_URL = "https://mtnpowder.com/feed/"
+USDA_SNOW_DEPTH_URL = (
+    "https://wcc.sc.egov.usda.gov/reportGenerator/view_csv/customSingleStationReport/"
+    "daily/784:CA:SNTL/-7,0/SNWD::value"
+)
+USDA_STATION_URL = "https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=784&state=ca"
+SNOWBASE_SPECS = (
+    ("lower", "Lower mountain", "BaseArea", 6200),
+    ("upper", "Upper mountain", "MidMountainArea", 8000),
+    ("summit", "Peak / Siberia Crest", "SummitArea", 8700),
+)
 MOUNTAIN_REPORT_URL = "https://www.palisadestahoe.com/mountain-information/mountain-report"
 CALTRANS_CC_URL = "https://cwwp2.dot.ca.gov/data/d3/cc/ccStatusD03.json"
 
@@ -152,34 +163,126 @@ def elevation_from_label(label: Any) -> int | None:
     return int(match.group(1).replace(",", "")) if match else None
 
 
+def depth_inches(value: Any) -> float | None:
+    """Accept only a single nonnegative depth in inches, never a range or placeholder."""
+    if isinstance(value, bool) or value is None:
+        return None
+    if not re.fullmatch(r"\d+(?:\.\d+)?", str(value).strip()):
+        return None
+    number = float(value)
+    return round(number, 1) if math.isfinite(number) else None
+
+
+def empty_snowbase() -> dict[str, Any]:
+    return {
+        "readings": [
+            {"key": key, "label": label, "station": label, "elevation_ft": elevation,
+             "inches": None, "source": None, "source_url": None, "updated": None}
+            for key, label, _, elevation in SNOWBASE_SPECS
+        ],
+        "updated": None,
+        "source": None,
+        "source_url": None,
+    }
+
+
 def parse_snowbase(feed: dict[str, Any]) -> dict[str, Any]:
     resort = find_palisades_resort(feed)
     if not resort:
         raise ValueError("Palisades Tahoe was not present in the MtnPowder feed")
     snow_report = resort.get("SnowReport") or {}
-    readings = []
-    specs = (
-        ("lower", "Lower mountain", "BaseArea", 6200),
-        ("upper", "Upper mountain", "MidMountainArea", 8000),
-        ("summit", "Peak / Siberia Crest", "SummitArea", 8700),
-    )
-    for key, label, field, fallback_elevation in specs:
-        area = resort.get(field) or {}
-        inches = parse_number(area.get("BaseIn"))
-        readings.append({
-            "key": key,
-            "label": label,
+    result = empty_snowbase()
+    report_updated = snow_report.get("LastUpdate") or resort.get("LastUpdate")
+    # The live feed nests the stations under SnowReport, not at resort root.
+    # Retain support for the legacy layout only when the nested field is absent.
+    for reading, (_, label, field, fallback_elevation) in zip(result["readings"], SNOWBASE_SPECS):
+        area = snow_report.get(field) if field in snow_report else resort.get(field)
+        area = area if isinstance(area, dict) else {}
+        reading.update({
             "station": area.get("Name") or label,
             "elevation_ft": elevation_from_label(area.get("Name")) or fallback_elevation,
-            "inches": round(inches, 1) if inches is not None else None,
+            "inches": depth_inches(area.get("BaseIn")),
+            "source": "Resort report",
+            "source_url": MOUNTAIN_REPORT_URL,
+            "updated": report_updated,
         })
-    return {
-        "readings": readings,
-        "updated": snow_report.get("LastUpdate") or resort.get("LastUpdate"),
+    result.update({
+        "updated": report_updated,
         "source": "MtnPowder / Palisades Tahoe resort report",
         "source_url": MTNPOWDER_URL,
         "resort_updated": resort.get("LastUpdate"),
+    })
+    return result
+
+
+def parse_usda_snow_depth(report: str, today: date) -> dict[str, Any] | None:
+    """Read station 784 daily SNWD (inches), never SWE or fresh snowfall."""
+    lines = report.splitlines()
+    if not any(re.search(r"SNOTEL\s+784:\s*Palisades Tahoe, CA", line) for line in lines):
+        raise ValueError("USDA report did not identify the intended station")
+    rows = csv.DictReader(line for line in lines if line.strip() and not line.startswith("#"))
+    column = "Snow Depth (in) Start of Day Values"
+    if not rows.fieldnames or "Date" not in rows.fieldnames or column not in rows.fieldnames:
+        raise ValueError("USDA report is missing the daily snow-depth column in inches")
+    candidates = []
+    for row in rows:
+        try:
+            observed = date.fromisoformat(row["Date"])
+        except (ValueError, TypeError):
+            continue
+        depth = depth_inches(row.get(column))
+        # Reject future dates and older observations rather than present them as live.
+        if depth is not None and 0 <= (today - observed).days <= 2:
+            candidates.append((observed, depth))
+    if not candidates:
+        return None
+    observed, depth = max(candidates, key=lambda item: item[0])
+    return {
+        "key": "upper", "label": "Upper mountain", "station": "Palisades Tahoe SNOTEL (784)",
+        "elevation_ft": 8010, "inches": depth,
+        "source": "USDA SNOTEL (fallback)", "source_url": USDA_STATION_URL,
+        "updated": observed.isoformat(), "daily_observation": True,
     }
+
+
+def fetch_usda_snow_depth(today: date) -> dict[str, Any] | None:
+    request = Request(USDA_SNOW_DEPTH_URL, headers={"User-Agent": UA, "Accept": "text/csv"})
+    with urlopen(request, timeout=35) as response:
+        return parse_usda_snow_depth(response.read().decode("utf-8-sig"), today)
+
+
+def fetch_snowbase(now: datetime) -> tuple[dict[str, Any] | None, dict[str, str]]:
+    errors = {}
+    try:
+        result = parse_snowbase(get_json(MTNPOWDER_URL))
+    except Exception as exc:
+        errors["snowbase_resort"] = f"{type(exc).__name__}: {exc}"
+        result = empty_snowbase()
+    upper = result["readings"][1]
+    # The NRCS station is an independent upper-mountain measurement only.
+    # Never use it as a substitute for the 6,200- or 8,700-foot stations.
+    # Check it when the upper reading is missing or its report is more than 48h old.
+    try:
+        updated = datetime.fromisoformat(upper["updated"] or "")
+        fresh = updated.tzinfo is not None and 0 <= (now - updated).total_seconds() <= 48 * 3600
+    except (ValueError, TypeError):
+        fresh = False
+    if upper["inches"] is None or not fresh:
+        try:
+            fallback = fetch_usda_snow_depth(now.astimezone(TZ).date())
+            if fallback is not None:
+                result["readings"][1] = fallback
+                if result["source"] is None:
+                    result.update({"source": "USDA SNOTEL", "source_url": USDA_STATION_URL,
+                                   "updated": fallback["updated"]})
+            else:
+                errors["snowbase_usda"] = "No recent daily snow-depth observation for station 784."
+        except Exception as exc:
+            errors["snowbase_usda"] = f"{type(exc).__name__}: {exc}"
+    if not any(reading["inches"] is not None for reading in result["readings"]):
+        errors["snowbase"] = "No snow-depth measurements available."
+        return None, errors
+    return result, errors
 
 
 # ---------- Official JavaScript-rendered MtnFeed report ----------
@@ -468,12 +571,10 @@ def main(out_path: str) -> None:
             errors[name] = f"{type(exc).__name__}: {exc}"
             print(f"{name} failed: {errors[name]}", file=sys.stderr)
 
-    snowbase = None
-    try:
-        snowbase = parse_snowbase(get_json(MTNPOWDER_URL))
-    except Exception as exc:
-        errors["snowbase"] = f"{type(exc).__name__}: {exc}"
-        print(f"snowbase failed: {errors['snowbase']}", file=sys.stderr)
+    snowbase, snowbase_errors = fetch_snowbase(datetime.now(TZ))
+    errors.update(snowbase_errors)
+    for name, message in snowbase_errors.items():
+        print(f"{name} failed: {message}", file=sys.stderr)
 
     operations, operation_errors = fetch_operations()
     errors.update(operation_errors)
