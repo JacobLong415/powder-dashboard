@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101d2b">
 <title>Palisades Powder Portal</title>
-<!-- Version 11.0: self-contained frontend, no separate JavaScript asset required. -->
+<!-- Version 12.0: self-contained frontend, no separate JavaScript asset required. -->
 <style>
 :root{
   color-scheme:light dark;
@@ -614,6 +614,58 @@ html{scroll-padding-bottom:84px}
  .watchlist .lift-row .lift-name{min-width:90px}
 }
 
+/* Godmode · temporary animation preview */
+#godmode{scroll-margin-top:12px}
+#gm-state,#gm-now,#gm-float button,#godmode button,#godmode legend,#gm-gate label,.gm-choices span{font:800 .8rem/1.25 var(--mono)}
+#gm-state{color:#c6c4f6;letter-spacing:.09em;text-transform:uppercase;font-size:.71rem;display:flex;align-items:center;gap:9px}
+#gm-state:before{content:"";background:currentColor;width:7px;height:7px;box-shadow:0 0 9px currentColor}
+#godmode[data-state=live] #gm-state{color:#80fada}
+#godmode[data-state=preview] #gm-state{color:#ffdd84}
+#gm-gate,.gm-actions{padding-top:16px;display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#gm-gate label{color:#bcf6ff;font-size:.91rem;flex:1 0 auto}
+#gm-gate input{border-radius:6px;padding:10px 12px;color:white;background:#11132f;border:1px solid #636196;font:600 1rem var(--mono);min-width:0;width:220px}
+#gm-error{flex-basis:100%;color:#ffb6b7;font-size:.85rem}
+#godmode button,.gm-choices span,#gm-float button{border:1px solid #5b5a89;background:#282950;color:#ecf4ff;box-shadow:0 3px #10102f;border-radius:6px;padding:10px 14px;cursor:pointer}
+#godmode button.gm-primary{background:#ffeb90;color:#241839;box-shadow:0 3px #bc5473;border-color:#fffcbd}
+#godmode button:hover,.gm-choices label:hover span,#gm-float button:hover{filter:brightness(1.18)}
+#godmode button:active{transform:translateY(2px)}
+#godmode fieldset{margin:14px 0 0;border:0;padding:0;min-width:0}
+#godmode legend{padding:0 0 7px;color:#a9edf8;text-transform:uppercase;letter-spacing:.07em}
+.gm-window{position:relative;margin:0 -16px;overflow:hidden;border-bottom:2px solid var(--line)}
+.gm-window canvas[data-art]{height:clamp(165px,19vw,228px)}
+#gm-now{position:absolute;left:14px;bottom:10px;border:1px solid #9d98d2;background:#100f30eb;color:#fff6af;padding:6px 10px;border-radius:4px;font-size:.75rem}
+.gm-choices{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#gm-wx{grid-template-columns:repeat(6,1fr)}
+#gm-wx label:first-child{grid-column:span 2}
+#gm-ride{grid-template-columns:repeat(3,1fr)}
+.gm-choices label{position:relative;min-width:0}
+.gm-choices input{position:absolute;opacity:0;width:1px;height:1px}
+.gm-choices span{display:flex;align-items:center;justify-content:center;text-align:center;padding:7px 3px;min-height:39px;height:100%}
+.gm-choices input:focus-visible+span,#godmode :is(input,button):focus-visible,#gm-float button:focus-visible{outline:2px solid white;outline-offset:2px}
+.gm-choices input:checked+span{color:#191535;background:#91fae6;border-color:#c5fff9;box-shadow:0 3px #427eab}
+.gm-actions{margin-top:18px;border-top:1px solid var(--line)}
+#gm-lock{margin-left:auto}
+#gm-float{position:fixed;z-index:80;right:14px;bottom:calc(40px + env(safe-area-inset-bottom));border:1px solid #ffe583;border-radius:8px;box-shadow:0 3px #110e29;display:flex;background:#181434}
+#gm-float button{border:0;box-shadow:none;font-size:.73rem;padding:9px}
+#gm-float #gm-back{color:#ffeb91;background:#181434}
+#gm-float #gm-end{color:#affdf3}
+@media(max-width:650px){
+ .gm-window{margin-inline:-11px}
+ #gm-gate label{flex-basis:100%}
+ #gm-gate input{flex:1;width:0}
+ #gm-wx{grid-template-columns:repeat(3,1fr)}
+ #gm-wx label:first-child{grid-column:span 2}
+ #godmode .gm-choices span,#godmode button{font-size:.72rem}
+ #godmode button{padding:10px 8px}
+ #godmode .note{font-size:.75rem}
+ #gm-now{font-size:.68rem;left:8px}
+ .gm-choices,.gm-actions{gap:7px}
+ #gm-float{right:50%;transform:translateX(50%);width:max-content;max-width:98vw;bottom:calc(34px + env(safe-area-inset-bottom))}
+ #gm-float button{font-size:.65rem;padding:9px 7px}
+ #gm-lock{margin-left:0}
+}
+@media(max-width:380px){.gm-actions .gm-primary{flex-basis:100%}}
+
 </style>
 </head>
 <body>
@@ -712,6 +764,38 @@ html{scroll-padding-bottom:84px}
     <div class="game-foot"><output id="ski-readout">LOADING SNOW DEPTH…</output><span class="clock" data-clock="season"></span></div>
     <p class="note" id="season-note">USDA daily snow depth · select a ski to inspect its date.</p>
   </section>
+
+  <section class="card" id="godmode" aria-labelledby="gm-title">
+    <div class="card-head">
+      <h2 id="gm-title" tabindex="-1">Godmode</h2>
+      <span id="gm-state">Locked</span>
+    </div>
+    <form id="gm-gate" autocomplete="off">
+      <label for="gm-pass">Animation controls</label>
+      <input id="gm-pass" type="password" placeholder="Passcode" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="64" required aria-describedby="gm-error">
+      <button class="gm-primary" type="submit">Unlock</button>
+      <span id="gm-error" role="alert" hidden></span>
+    </form>
+    <div id="gm-tools" hidden>
+      <div class="gm-window">
+        <canvas id="gm-scene" data-art="hero" aria-hidden="true"></canvas>
+        <output id="gm-now" aria-live="polite"></output>
+      </div>
+      <p class="note">Preview the artwork across the dashboard. Readings, scores and lift operations stay live.</p>
+      <fieldset><legend>Time of day</legend><div class="gm-choices" id="gm-time"></div></fieldset>
+      <fieldset><legend>Weather</legend><div class="gm-choices" id="gm-wx"></div></fieldset>
+      <fieldset><legend>Header ride</legend><div class="gm-choices" id="gm-ride"></div></fieldset>
+      <div class="gm-actions">
+        <button type="button" class="gm-primary" id="gm-view">Back to the top ↑</button>
+        <button type="button" id="gm-reset">Restore live</button>
+        <button type="button" id="gm-lock">Lock</button>
+      </div>
+    </div>
+  </section>
+  <div id="gm-float" hidden>
+    <button type="button" id="gm-back" aria-label="Return to Godmode animation settings"></button>
+    <button type="button" id="gm-end" aria-label="End preview and restore live animations">Restore live</button>
+  </div>
 
   <div class="topline">
     <span class="note" id="status"></span>
@@ -1239,12 +1323,13 @@ function parseRoads(chain,lanes,bay){
  return {routes};
 }
 function updateSnow(){
- const snow=$("weather-snow"), w=snapshot.weather, age=Date.now()-Date.parse(w?.valid_utc);
- const active=fresh(snapshot,"weather",45)&&age>=-5*60000&&age<=90*60000&&["light","snow","heavy","blizzard"].includes(weatherKind(w?.condition))&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const snow=$("weather-snow");
+ const active=["light","snow","heavy","blizzard"].includes(air.wx)&&!reduceMotion.matches;
  if(!active){snow.hidden=true;snow.replaceChildren();return;}
- if(!snow.hidden)return;
- snow.hidden=false;
- for(let i=0;i<27;i++){const f=el("span","weather-flake");f.style.setProperty("--left",Math.random()*100+"%");f.style.setProperty("--size",(2+Math.random()*3)+"px");f.style.setProperty("--fall",(12+Math.random()*16)+"s");f.style.setProperty("--delay",(-Math.random()*24)+"s");f.style.setProperty("--drift",(Math.random()*64-32)+"px");snow.append(f);}
+ if(!snow.hidden&&snow.dataset.type===air.wx)return;
+ snow.replaceChildren();snow.hidden=false;snow.dataset.type=air.wx;
+ const flakes={light:14,snow:27,heavy:47,blizzard:64}[air.wx];
+ for(let i=0;i<flakes;i++){const f=el("span","weather-flake");f.style.setProperty("--left",Math.random()*100+"%");f.style.setProperty("--size",(2+Math.random()*3)+"px");f.style.setProperty("--fall",(12+Math.random()*16)+"s");f.style.setProperty("--delay",(-Math.random()*24)+"s");f.style.setProperty("--drift",(Math.random()*64-32)+"px");snow.append(f);}
  snow.append(el("div","snowbank"));
 }
 let audioCtx;
@@ -1298,8 +1383,9 @@ function valleyLight(ms=Date.now()){
  const h=Math.asin(s(lat)*s(dec)+c(lat)*c(dec)*c(angle))/rad;
  return {night:h<-.833,phase:h< -6?"night":h<5?(s(angle)<0?"dawn":"dusk"):"day"};
 }
-const headerRide=Math.random()<.5?"tram":"granite",reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
-let air,rideStart=0,liftClock=0,liftSince=null;
+const preview={time:"live",wx:"live",ride:"live"};
+const initialRide=Math.random()<.5?"tram":"granite",reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
+let headerRide=initialRide,air,rideStart=0,liftClock=0,liftSince=null;
 function liftTime(ms){
  return liftClock+(liftSince===null?0:Math.max(0,ms-liftSince));
 }
@@ -1308,9 +1394,10 @@ function mountainState(){
  const running=fresh(snapshot,"operations",12)&&timely(op?.reportStamp,30)&&op?.lifts?.some(l=>/^(open|running)$/i.test(l.status.trim()));
  if(running&&liftSince===null)liftSince=now;
  if(!running&&liftSince!==null){liftClock=liftTime(now);liftSince=null;}
- const w=snapshot.weather,wx=fresh(snapshot,"weather",45)&&timely(w?.valid_utc,90)?weatherKind(w?.condition):"unknown";
- const light=valleyLight(),wind=wx==="unknown"?0:Math.round((w.current?.wind_speed_10m||0)/5)*5;
- const key=[light.phase,light.night,wx,wind,reduceMotion.matches].join("/");
+ const w=snapshot.weather,wx=preview.wx!=="live"?preview.wx:fresh(snapshot,"weather",45)&&timely(w?.valid_utc,90)?weatherKind(w?.condition):"unknown";
+ const light=preview.time==="live"?valleyLight():{phase:preview.time,night:preview.time==="night"};
+ const wind=wx==="unknown"?0:Math.round((w?.current?.wind_speed_10m||0)/5)*5;
+ const key=[light.phase,light.night,wx,wind,headerRide,preview.time,preview.wx,reduceMotion.matches].join("/");
  if(air?.key===key)return;
  air={key,...light,wx,wind,clear:wx==="clear"||wx==="part",storm:!["clear","part","unknown"].includes(wx)};
  document.body.dataset.light=air.phase;document.body.dataset.weather=wx;
@@ -1318,6 +1405,7 @@ function mountainState(){
 }
 function mountainSky(){
  const twilight=air.phase==="dusk"||air.phase==="dawn";
+ if(twilight&&air.storm)return air.phase==="dusk"?["#30295a","#4c4579","#765d90","#a77b9c","#c791a4","#daacb2"]:["#484479","#696a97","#9091b5","#b1a7c6","#dbc0c6","#f3d8c6"];
  if(air.storm||air.wx==="unknown")return air.night?["#0a1332","#141f47","#293260","#424d76","#636e98","#8387a3"]:["#364b80","#526598","#748aba","#93a6ca","#b4c5da","#d5dfef"];
  if(twilight)return air.phase==="dusk"?["#35307a","#6c49ab","#bc61ba","#fa8196","#ffa777","#ffde95"]:["#464582","#6667ac","#b687ce","#f9aec3","#ffce9e","#ffe9ab"];
  return air.night?["#101137","#191754","#292470","#4e438d","#7960a4","#a172b3"]:["#164690","#2269ac","#379bd6","#52bee2","#98e4f5","#dcfaff"];
@@ -1406,7 +1494,7 @@ function weatherArt(canvas,w,day){
   for(let i=0;i<(counts[kind]||0);i++){
    const rain=kind==="rain"||kind==="mix"&&i%2,blow=kind==="blizzard";
    const y=(i*23+t*(rain?5:1+i%3*.45))%H;
-   const drift=blow?7:clamp((w.current.wind_speed_10m||0)/35,0,2);
+   const drift=blow?7:clamp((w?.current?.wind_speed_10m||0)/35,0,2);
    const x=(i*83+t*drift+Math.cos(i+t/8)*2+W)%W;
    rect(x,y,blow?4:1,rain?4:1,rain?"#a3e2ff":"#fff");
   }
@@ -1417,7 +1505,12 @@ document.addEventListener("mountain-air",()=>renderWeather(snapshot));
 function renderWeather(d){
  cancelAnimationFrame(weatherFrame);
  const host=$("weather"),w=d.weather,c=w?.current;host.replaceChildren();
- if(!c||!timely(w?.valid_utc,90)||!fresh(d,"weather",45)){host.append(el("p","note","Current mid-mountain weather unavailable."));$("weather-note").textContent="Waiting for a recent resort reading.";return;}
+ if(!c||!timely(w?.valid_utc,90)||!fresh(d,"weather",45)){
+  if(preview.wx!=="live"||preview.time!=="live"){
+   const scene=el("div","wx-scene"),art=el("canvas");
+   art.setAttribute("aria-hidden","true");scene.append(art);host.append(scene);weatherArt(art,null,air.night?0:1);
+  }
+  host.append(el("p","note","Current mid-mountain weather unavailable."));$("weather-note").textContent="Waiting for a recent resort reading.";return;}
  const art=el("canvas"),scene=el("div","wx-scene"),text=el("div","wx-label");
  art.setAttribute("aria-hidden","true");text.append(el("strong","",safe(c.temperature_2m,"°F")),el("span","",w.condition||"Sky unavailable"));
  scene.append(art,text);host.append(scene);weatherArt(art,w,air.night?0:1);
@@ -2043,7 +2136,7 @@ function mountainIllustration(canvas,kind,score){
  }
  const ground=round(H*.79),hero=kind==="hero",ski=kind==="stash";
  const floor=x=>ground+round(2*sin(x*.047)+2*cos(x*.062));
- const narrow=hero&&matchMedia("(max-width:650px)").matches;
+ const narrow=hero&&(canvas.id!=="gm-scene"&&matchMedia("(max-width:650px)").matches);
  const rope=x=>round(H*.065+x/W*H*.16+sin(x/W*Math.PI)*3);
  const slope=x=>round(H*(.275+.585*x/W)+sin(x*.078)*2);
  // Perspective lines converge at the ridge. The tram clears the lip in
@@ -2360,6 +2453,83 @@ function startIllustrations(){
 
 const rideName=el("span","scene-name",headerRide==="tram"?"Aerial Tram · Tram Face":"Granite Chief · Triple");
 document.querySelector(".hero").append(rideName);
+// Godmode is a page-local visual override. Never write into snapshot or storage.
+function setupGodmode(){
+ const panel=$("godmode"),gate=$("gm-gate"),pass=$("gm-pass"),error=$("gm-error"),tools=$("gm-tools"),dock=$("gm-float");
+ const choices={
+  time:{live:"Live",dawn:"Dawn",day:"Day",dusk:"Dusk",night:"Night"},
+  wx:{live:"Live",clear:"Clear",part:"Partly cloudy",cloud:"Overcast",fog:"Fog",rain:"Rain",mix:"Rain + snow",light:"Light snow",snow:"Snow",heavy:"Heavy snow",blizzard:"Blizzard"},
+  ride:{live:"Original",tram:"Aerial Tram",granite:"Granite Chief"}
+ };
+ let inView=true;
+ const active=()=>Object.values(preview).some(v=>v!=="live");
+ function describe(){
+  if(tools.hidden)return;
+  const testing=active();
+  panel.dataset.state=testing?"preview":"live";
+  $("gm-state").textContent=testing?"Preview":"Live";
+  const name=choices.time[air.phase]+" · "+(choices.wx[air.wx]||"Sky unavailable");
+  $("gm-now").textContent=name+" · "+choices.ride[headerRide];
+  $("gm-back").textContent="Preview · "+name+" ↓";
+  dock.hidden=inView||!testing;
+ }
+ function apply(){
+  const ride=preview.ride==="live"?initialRide:preview.ride;
+  if(ride!==headerRide){headerRide=ride;rideStart=performance.now();rideName.textContent=headerRide==="tram"?"Aerial Tram · Tram Face":"Granite Chief · Triple";}
+  mountainState();updateSnow();describe();
+ }
+ function reset(){
+  for(const k of Object.keys(choices)){
+   preview[k]="live";$("gm-"+k).querySelector('input[value="live"]').checked=true;
+  }
+  apply();
+ }
+ for(const [k,opts] of Object.entries(choices)){
+  const group=$("gm-"+k);
+  for(const [value,label] of Object.entries(opts)){
+   const wrap=el("label"),radio=el("input");
+   radio.type="radio";radio.name="gm-"+k;radio.value=value;radio.autocomplete="off";radio.checked=value==="live";
+   radio.onchange=()=>{if(!tools.hidden&&radio.checked){preview[k]=value;chime("tap");apply();}};
+   wrap.append(radio,el("span","",label));group.append(wrap);
+  }
+ }
+ function jump(target){
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:"start",behavior:reduceMotion.matches?"instant":"smooth"});
+ }
+ function lock(){
+  reset();tools.hidden=true;gate.hidden=false;pass.value="";error.hidden=true;
+  panel.dataset.state="locked";$("gm-state").textContent="Locked";dock.hidden=true;
+ }
+ gate.onsubmit=async e=>{
+  e.preventDefault();
+  if(!pass.value)return;
+  const submit=gate.querySelector("button");submit.disabled=true;
+  try{
+   // This is a convenience gate for a static site, not server authentication.
+   const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pass.value));
+   const code=Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,"0")).join("");
+   if(code!=="ac7daf28fd6bfc7a5c3e4b83c7fc9fd51f92ddff10bdc848f99417eca6fafc7c"){
+    pass.value="";pass.focus();error.hidden=false;error.textContent="Incorrect passcode. Try again.";chime("failure");return;
+   }
+   pass.value="";gate.hidden=true;error.hidden=true;tools.hidden=false;
+   reset();chime("finish");jump($("gm-title"));
+  }catch{
+   error.hidden=false;error.textContent="Open the dashboard over HTTPS to unlock the preview.";
+  }finally{submit.disabled=false;}
+ };
+ pass.oninput=()=>{error.hidden=true;};
+ $("gm-reset").onclick=reset;
+ $("gm-lock").onclick=()=>{lock();pass.focus();};
+ $("gm-end").onclick=reset;
+ $("gm-back").onclick=()=>jump($("gm-title"));
+ $("gm-view").onclick=()=>{window.scrollTo({top:0,behavior:reduceMotion.matches?"instant":"smooth"});$("mountain-title").focus({preventScroll:true});};
+ document.addEventListener("mountain-air",describe);
+ if(window.IntersectionObserver)new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;describe();}).observe(panel);
+ window.addEventListener("pagehide",()=>{if(!tools.hidden)lock();pass.value="";});
+}
+setupGodmode();
+
 cameraSetup();
 pixelRidge();
 if(window.ResizeObserver&&window.IntersectionObserver)startIllustrations();
