@@ -1,11 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="on-mountain">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101d2b">
-<title>Palisades Powder Portal</title>
-<!-- Version 13.0: self-contained frontend, no separate JavaScript asset required. -->
+<title>Papa's Palisades Powder Portal</title>
+<style>html.on-mountain{background:#10112a}html.on-mountain #mountain,html.on-mountain #weather-snow{visibility:hidden}</style>
+<script>
+function setPortalTheme(name){
+ document.documentElement.dataset.theme=name==="hokie"?"hokie":"alpine";
+ document.querySelector('meta[name="theme-color"]').content=name==="hokie"?"#861f41":"#10112a";
+}
+try{setPortalTheme(localStorage.getItem("papa-portal-theme"));}catch{setPortalTheme("alpine");}
+</script>
+<!-- Version 14.0: self-contained frontend, no separate JavaScript asset required. -->
 <style>
 :root{
   color-scheme:light dark;
@@ -665,8 +673,6 @@ html{scroll-padding-bottom:84px}
 #portal .scene canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #portal .scene.developed{background-image:none}
 body[data-weather] #portal .scene{filter:none}
-#portal .key-replay{background:#0d123676;border:1px solid #c1c9ef55;font:600 .74rem/1.4 var(--mono);color:#f5f4ff;border-radius:6px;margin-top:17px;padding:6px 11px}
-#portal .key-replay:hover{background:#211c49}
 @media(min-width:651px){#mountain .hero .scene-name{top:auto;bottom:4%;right:1.4%}}
 /* Score cards keep accessible text separate from the artwork. */
 #mountain .score-board{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:clamp(132px,15vw,182px);padding:14px 0 14px 4%;text-align:left}
@@ -681,24 +687,122 @@ body[data-weather] #portal .scene{filter:none}
 #gm-caption{margin-left:5%;width:50%;text-transform:uppercase;font:900 clamp(1rem,2vw,1.4rem)/1.2 var(--mono);color:#ffee9b;text-shadow:1px 2px #b1336c}
 #portal-story h2,#portal .portal-copy{text-shadow:0 2px 12px #11112a9e}
 @media(max-width:720px){#mountain .score-board{min-height:clamp(123px,31vw,190px)}#gm-gallery label{display:block;margin-top:9px}}
+/* Keep the dashboard laid out for its charts while the photo owns first paint. */
+#portal .scene.active{transition:none}
+#portal-story.welcome h2{font-size:clamp(2rem,min(11.7vh,8.2vw),7.75rem)}
+#portal-story.welcome{animation:welcome-in 1.35s ease-out both}
+@keyframes welcome-in{from{opacity:0}to{opacity:1}}
+@media(max-width:650px){#portal-story.welcome h2{font-size:min(11.4vw,10.5vh)}}
+#portal.developing{pointer-events:none;overflow:hidden}
+#portal.developing :is(#portal-story,#skip-portal,.portal-track,.shade){animation:exit-portal .6s ease-in-out both}
+#portal.developing #portal-date{position:fixed;z-index:1;top:calc(21px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);white-space:nowrap;background:#100e2280;padding:7px 12px;border-radius:6px}
+#portal.developing .portal-nav{min-height:40px}
+#portal.developing #portal-story{transform:none}
+#portal.developing .scene.active{animation-play-state:paused}
+#portal.developing .scene canvas{pointer-events:none}
+#weather-snow{mask-image:linear-gradient(#000 calc(100% - 120px),transparent calc(100% - 66px))}
+#weather-snow .snowbank{display:none}
+#mountain .hero h1{width:59%;max-width:620px}
+@media(max-width:650px){#mountain .hero h1{width:min(86%,386px);top:22%}}
+#godmode #gm-theme{grid-template-columns:1fr 1.45fr}
+#gm-theme span{gap:8px}
+#gm-theme span:before{content:"";width:20px;height:16px;border:1px solid #ffffff9e;border-radius:3px;background:linear-gradient(118deg,#29235b 50%,#83e9fa 50%);flex:none}
+#gm-theme input[value=hokie]+span:before{background:linear-gradient(118deg,#861f41 50%,#e5751f 50%)}
+#gm-theme-note{margin:10px 0 0}
+html.on-mountain #portal.developing~#mountain{visibility:visible}
+#portal-shell{padding-bottom:calc(clamp(68px,11vh,116px) + env(safe-area-inset-bottom))}
+@media(max-width:650px){#portal-shell{padding-bottom:calc(74px + env(safe-area-inset-bottom))}}
+/* Chicago maroon and burnt orange. Keep traffic, lift status, trail
+   difficulty and score scales independent from the decorative palette. */
+:root[data-theme=hokie]{
+ --maroon:#861f41;--orange:#e5751f;--cream:#fff6e9;--peach:#ffb87a;
+ --bg:#260f1c;--card:#3c1527;--ink:#fffbf7;--muted:#ebcdd2;--line:#773650;
+ --accent:#ffb372;--accent-soft:#67233b;--blue:#f99d58;
+ --shadow:0 4px #1b0812,0 10px 22px #10020944;
+ background:#210c19;accent-color:var(--orange)
+}
+[data-theme=hokie] body{background-color:#200d18;background-image:radial-gradient(ellipse 80% 34% at 42% 0,#861f4185,transparent),radial-gradient(#ffba8225 1px,transparent 1px)}
+[data-theme=hokie] #portal{--gold:#ffab62;--frost:#ffdfbc;background:#33121f}
+html[data-theme=hokie] body #portal .shade{background:linear-gradient(#220913af,#390b1c70 46%,#200913d4)}
+[data-theme=hokie] #portal :is(.portal-kicker,.location-type,.portal-source,.portal-copy,.portal-nav time){color:var(--cream)}
+[data-theme=hokie] #portal :is(#skip-portal,.portal-track,.ladder),[data-theme=hokie] #portal .portal-dial:before{background:#300c1fea;border-color:#ffc59788}
+[data-theme=hokie] #portal .rung:not(.now),[data-theme=hokie] #portal .rung:not(.now) small{color:#ffe1cc}
+[data-theme=hokie] #portal .rung.now{box-shadow:0 3px #300817,0 0 14px #f8954466}
+[data-theme=hokie] #portal .proceed,[data-theme=hokie] #mountain :is(#jerry-button,#powder-button,#godmode button.gm-primary){
+ background:var(--orange);color:#210a12;border-color:#ffd1a2;box-shadow:0 4px #942f24,0 7px #1c0611
+}
+[data-theme=hokie] #portal .proceed:hover{background:#ff983e}
+[data-theme=hokie] #mountain :is(.hero,.card,#arcade,.forecast-valley){background:var(--card);border-color:#7d2d46}
+html[data-theme=hokie] #mountain .card:not(#weather-card):not(#arcade)>.card-head:first-child,html[data-theme=hokie] #mountain #arcade .game-head,html[data-theme=hokie] #mountain #weather-card>.card-head{
+ background:var(--maroon);border-bottom-color:var(--orange)
+}
+html[data-theme=hokie] #mountain .card :is(.card-head,.game-head) h2,
+html[data-theme=hokie] #mountain #arcade h2{color:var(--cream);text-shadow:0 3px #b34e26,3px 4px #380d1b}
+[data-theme=hokie] #mountain-title use[fill="#fff398"]{fill:#ff9f4d}
+[data-theme=hokie] #mountain-title use[stroke]{stroke:#300c1a}
+[data-theme=hokie] #mountain-title use[fill="#e9536f"]{fill:var(--maroon)}
+[data-theme=hokie] #mountain :is(.eyebrow,.wx-label span,.wx-stats strong,.lead .v,.depth,#recent .v,.score-title,.road-top .route,.road details summary,.pinned h3,#season-stats strong,#gm-gallery summary,#godmode legend,#gm-gate label,#gm-caption,.game-foot){
+ color:var(--peach);text-shadow:none
+}
+[data-theme=hokie] #mountain :is(.score-title,.score-number,#gm-caption){color:#fff3d8;text-shadow:1px 2px #2b0b1c}
+[data-theme=hokie] #mountain :is(#weather-card .clock,#weather-card .note,#arcade .clock,#arcade .note,.wx-stats small,.lead .d,.snowbase-item .label,#season-stats small){color:var(--muted)}
+[data-theme=hokie] #mountain :is(#updated,.scene-name,.wx-label,#gm-now),[data-theme=hokie] #chart-tooltip{background:#2d0b19ec;color:#fff4e3;border-color:#fab073aa;box-shadow:0 2px #200611}
+[data-theme=hokie] #mountain :is(.wx-stats,.lead,.snowbase-item,.road,.side-score,.pinned,.jerry-day,.game-foot,.playfield,#labels,.score-board,#gm-print,.zone>summary,.gm-choices span,#gm-pass){background:var(--bg);border-color:var(--line)}
+[data-theme=hokie] #mountain .jerry-day{border-bottom-color:var(--tier)}
+[data-theme=hokie] #mountain :is(.jerry-day[aria-pressed=true],.jerry-day:hover,.history-col:hover,.history-col:focus-visible,.zone>summary:hover,.snowbase-item:hover){background:var(--accent-soft)}
+[data-theme=hokie] #mountain .zone[open]>summary{box-shadow:inset 3px 0 var(--orange)}
+[data-theme=hokie] #mountain :is(.bulk button,.live,#godmode button:not(.gm-primary),#arcade .game-controls button,#camera-play,#gm-float,#gm-float button,select,input[type=search]){
+ background:#561831;color:#fff5e9;border-color:#bc6777;box-shadow:0 3px #200911
+}
+[data-theme=hokie] #mountain :is(#arcade .game-controls button[aria-pressed=true],.gm-choices input:checked+span,#gm-float #gm-end){color:#2a0a17;background:var(--peach);border-color:#ffddbd;box-shadow:0 3px #9a3930}
+[data-theme=hokie] #mountain .filters input{accent-color:var(--orange)}
+[data-theme=hokie] #mountain #chart .bar{background:linear-gradient(#ffcb85,#e5751f);box-shadow:inset 0 4px #ffe6c7,inset -4px 0 #590e2430,0 0 0 2px #4e1927}
+[data-theme=hokie] #mountain #chart .grp:nth-child(2n) .bar{background:linear-gradient(#ec8390,#861f41)}
+[data-theme=hokie] #chart .num{background:#300e20e8}
+[data-theme=hokie] #mountain .legend9 span:before,[data-theme=hokie] .history-col .today{background:#ff994547;border-color:#ffb574;box-shadow:inset 0 2px #ffc281}
+[data-theme=hokie] #mountain .legend9 span:nth-child(2):before,[data-theme=hokie] .history-col .then{background:#d34d70;border-color:#eb7592;box-shadow:inset 0 2px #ff95a9}
+[data-theme=hokie] #mountain .card>canvas{border-color:#66273b}
+[data-theme=hokie] #mountain canvas{filter:url(#hokie-ink)}
+[data-theme=hokie] #season-chart{scrollbar-color:var(--orange) #321522}
+[data-theme=hokie] #arcade .plank .ski{--deck:var(--orange)!important;--edge:#461026!important;--wax:#ffedd6!important}
+[data-theme=hokie] #arcade .plank:nth-child(2n) .ski{--deck:var(--maroon)!important;--edge:var(--orange)!important}
+[data-theme=hokie] #arcade .plank:nth-child(3n) .ski{--deck:#ffebcf!important;--wax:var(--maroon)!important;--edge:#fa7c25!important}
+[data-theme=hokie] #arcade .plank:nth-child(5n) .ski{--deck:#421025!important;--edge:#fff4dd!important;--wax:#ff8a27!important}
+[data-theme=hokie] #mountain .forecast-valley:before{background:linear-gradient(#260b2066,#35122128)}
+[data-theme=hokie] #mountain #gm-now{border-color:var(--peach)}
+
 </style>
 </head>
 <body>
+<!-- Warm palette for pixel artwork only. Keep the photographs, camera
+     player, skier jacket, chart labels and status colors intact. -->
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none">
+ <defs><filter id="hokie-ink" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+  <feColorMatrix type="saturate" values="0"/>
+  <feComponentTransfer result="ink">
+   <feFuncR type="table" tableValues=".05 .20 .40 .53 .75 .90 .99 1 1"/>
+   <feFuncG type="table" tableValues=".015 .055 .10 .12 .25 .46 .70 .94 1"/>
+   <feFuncB type="table" tableValues=".04 .12 .20 .255 .20 .12 .49 .89 1"/>
+  </feComponentTransfer>
+  <feComposite in="ink" in2="SourceGraphic" operator="arithmetic" k2=".68" k3=".32"/>
+ </filter></defs>
+</svg>
+
 <canvas data-art="intro" aria-hidden="true"></canvas>
-<section id="portal" hidden aria-label="Palisades mountain briefing">
- <div class="scene" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
+<section id="portal" aria-label="Papa's Palisades Powder Portal">
+ <div class="scene active" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
  <div id="portal-shell">
   <header class="portal-nav"><time id="portal-date"></time><button type="button" id="skip-portal">Skip to dashboard</button></header>
   <div id="portal-story" tabindex="-1" role="group"></div>
   <div class="portal-track" aria-label="Briefing progress" role="group"><span>Valley</span><span>Snowfall</span><span>Stashes</span><span>Jerrys</span></div>
  </div>
 </section>
-<main id="mountain">
+<main id="mountain" inert>
   <div class="topline">
     <div class="eyebrow">Olympic Valley, CA · 39.1963° N &nbsp; 120.2336° W</div>
     <div class="tools9"><button id="refresh-all" class="live" aria-label="Auto-updating dashboard · refresh all sources"><span class="reload-icon" aria-hidden="true">↻</span><span class="refresh-label"><span>Auto-updating dashboard</span><span>Click for fresh tracks!</span></span></button><span id="refresh-note" role="status"></span></div>
   </div>
-  <div class="hero"><canvas data-art="hero" aria-hidden="true"></canvas><h1 id="mountain-title" tabindex="-1"><span class="visually-hidden">Palisades Powder Portal</span><svg aria-hidden="true" viewBox="-1 -1 79 20"><defs><path id="pp" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM6 6h1v1h-1zM10 6h1v1h-1zM12 0h1v1h-1zM12 1h1v1h-1zM12 2h1v1h-1zM12 3h1v1h-1zM12 4h1v1h-1zM12 5h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM22 0h1v1h-1zM20 1h1v1h-1zM20 2h1v1h-1zM20 3h1v1h-1zM20 4h1v1h-1zM20 5h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM24 1h1v1h-1zM24 2h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM27 3h1v1h-1zM28 4h1v1h-1zM28 5h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM33 0h1v1h-1zM30 1h1v1h-1zM34 1h1v1h-1zM30 2h1v1h-1zM34 2h1v1h-1zM30 3h1v1h-1zM31 3h1v1h-1zM32 3h1v1h-1zM33 3h1v1h-1zM34 3h1v1h-1zM30 4h1v1h-1zM34 4h1v1h-1zM30 5h1v1h-1zM34 5h1v1h-1zM30 6h1v1h-1zM34 6h1v1h-1zM36 0h1v1h-1zM37 0h1v1h-1zM38 0h1v1h-1zM39 0h1v1h-1zM36 1h1v1h-1zM40 1h1v1h-1zM36 2h1v1h-1zM40 2h1v1h-1zM36 3h1v1h-1zM40 3h1v1h-1zM36 4h1v1h-1zM40 4h1v1h-1zM36 5h1v1h-1zM40 5h1v1h-1zM36 6h1v1h-1zM37 6h1v1h-1zM38 6h1v1h-1zM39 6h1v1h-1zM42 0h1v1h-1zM43 0h1v1h-1zM44 0h1v1h-1zM45 0h1v1h-1zM46 0h1v1h-1zM42 1h1v1h-1zM42 2h1v1h-1zM42 3h1v1h-1zM43 3h1v1h-1zM44 3h1v1h-1zM45 3h1v1h-1zM42 4h1v1h-1zM42 5h1v1h-1zM42 6h1v1h-1zM43 6h1v1h-1zM44 6h1v1h-1zM45 6h1v1h-1zM46 6h1v1h-1zM49 0h1v1h-1zM50 0h1v1h-1zM51 0h1v1h-1zM52 0h1v1h-1zM48 1h1v1h-1zM48 2h1v1h-1zM49 3h1v1h-1zM50 3h1v1h-1zM51 3h1v1h-1zM52 4h1v1h-1zM52 5h1v1h-1zM48 6h1v1h-1zM49 6h1v1h-1zM50 6h1v1h-1zM51 6h1v1h-1z"/><path id="pp2" d="M0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM0 11h1v1h-1zM4 11h1v1h-1zM0 12h1v1h-1zM4 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM0 14h1v1h-1zM0 15h1v1h-1zM0 16h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM6 11h1v1h-1zM10 11h1v1h-1zM6 12h1v1h-1zM10 12h1v1h-1zM6 13h1v1h-1zM10 13h1v1h-1zM6 14h1v1h-1zM10 14h1v1h-1zM6 15h1v1h-1zM10 15h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM12 10h1v1h-1zM16 10h1v1h-1zM12 11h1v1h-1zM16 11h1v1h-1zM12 12h1v1h-1zM16 12h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM18 11h1v1h-1zM22 11h1v1h-1zM18 12h1v1h-1zM22 12h1v1h-1zM18 13h1v1h-1zM22 13h1v1h-1zM18 14h1v1h-1zM22 14h1v1h-1zM18 15h1v1h-1zM22 15h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM24 11h1v1h-1zM24 12h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM24 14h1v1h-1zM24 15h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM33 10h1v1h-1zM30 11h1v1h-1zM34 11h1v1h-1zM30 12h1v1h-1zM34 12h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM33 13h1v1h-1zM30 14h1v1h-1zM32 14h1v1h-1zM30 15h1v1h-1zM33 15h1v1h-1zM30 16h1v1h-1zM34 16h1v1h-1zM42 10h1v1h-1zM43 10h1v1h-1zM44 10h1v1h-1zM45 10h1v1h-1zM42 11h1v1h-1zM46 11h1v1h-1zM42 12h1v1h-1zM46 12h1v1h-1zM42 13h1v1h-1zM43 13h1v1h-1zM44 13h1v1h-1zM45 13h1v1h-1zM42 14h1v1h-1zM42 15h1v1h-1zM42 16h1v1h-1zM49 10h1v1h-1zM50 10h1v1h-1zM51 10h1v1h-1zM48 11h1v1h-1zM52 11h1v1h-1zM48 12h1v1h-1zM52 12h1v1h-1zM48 13h1v1h-1zM52 13h1v1h-1zM48 14h1v1h-1zM52 14h1v1h-1zM48 15h1v1h-1zM52 15h1v1h-1zM49 16h1v1h-1zM50 16h1v1h-1zM51 16h1v1h-1zM54 10h1v1h-1zM55 10h1v1h-1zM56 10h1v1h-1zM57 10h1v1h-1zM54 11h1v1h-1zM58 11h1v1h-1zM54 12h1v1h-1zM58 12h1v1h-1zM54 13h1v1h-1zM55 13h1v1h-1zM56 13h1v1h-1zM57 13h1v1h-1zM54 14h1v1h-1zM56 14h1v1h-1zM54 15h1v1h-1zM57 15h1v1h-1zM54 16h1v1h-1zM58 16h1v1h-1zM60 10h1v1h-1zM61 10h1v1h-1zM62 10h1v1h-1zM63 10h1v1h-1zM64 10h1v1h-1zM62 11h1v1h-1zM62 12h1v1h-1zM62 13h1v1h-1zM62 14h1v1h-1zM62 15h1v1h-1zM62 16h1v1h-1zM67 10h1v1h-1zM68 10h1v1h-1zM69 10h1v1h-1zM66 11h1v1h-1zM70 11h1v1h-1zM66 12h1v1h-1zM70 12h1v1h-1zM66 13h1v1h-1zM67 13h1v1h-1zM68 13h1v1h-1zM69 13h1v1h-1zM70 13h1v1h-1zM66 14h1v1h-1zM70 14h1v1h-1zM66 15h1v1h-1zM70 15h1v1h-1zM66 16h1v1h-1zM70 16h1v1h-1zM72 10h1v1h-1zM72 11h1v1h-1zM72 12h1v1h-1zM72 13h1v1h-1zM72 14h1v1h-1zM72 15h1v1h-1zM72 16h1v1h-1zM73 16h1v1h-1zM74 16h1v1h-1zM75 16h1v1h-1zM76 16h1v1h-1z"/></defs><use href="#pp" stroke="#201636" stroke-width="1.2" y="1"/><use href="#pp" stroke="#201636" stroke-width="1.2"/><use href="#pp" fill="#e9536f" y=".65"/><use href="#pp" fill="#ffffff"/><use href="#pp2" stroke="#201636" stroke-width="1.2" y="1"/><use href="#pp2" stroke="#201636" stroke-width="1.2"/><use href="#pp2" fill="#e9536f" y=".65"/><use href="#pp2" fill="#fff398"/></svg></h1><p id="updated">Loading mountain data…</p></div>
+  <div class="hero"><canvas data-art="hero" aria-hidden="true"></canvas><h1 id="mountain-title" tabindex="-1"><span class="visually-hidden">Papa's Palisades Powder Portal</span><svg aria-hidden="true" viewBox="-1 -1 91 20"><defs><path id="pp" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM6 6h1v1h-1zM10 6h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM12 1h1v1h-1zM16 1h1v1h-1zM12 2h1v1h-1zM16 2h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM12 4h1v1h-1zM12 5h1v1h-1zM12 6h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM18 1h1v1h-1zM22 1h1v1h-1zM18 2h1v1h-1zM22 2h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM18 4h1v1h-1zM22 4h1v1h-1zM18 5h1v1h-1zM22 5h1v1h-1zM18 6h1v1h-1zM22 6h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM24 1h1v1h-1zM25 1h1v1h-1zM24 2h1v1h-1zM28 0h1v1h-1zM29 0h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM27 1h1v1h-1zM27 2h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM31 4h1v1h-1zM31 5h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM36 0h1v1h-1zM37 0h1v1h-1zM38 0h1v1h-1zM39 0h1v1h-1zM36 1h1v1h-1zM40 1h1v1h-1zM36 2h1v1h-1zM40 2h1v1h-1zM36 3h1v1h-1zM37 3h1v1h-1zM38 3h1v1h-1zM39 3h1v1h-1zM36 4h1v1h-1zM36 5h1v1h-1zM36 6h1v1h-1zM43 0h1v1h-1zM44 0h1v1h-1zM45 0h1v1h-1zM42 1h1v1h-1zM46 1h1v1h-1zM42 2h1v1h-1zM46 2h1v1h-1zM42 3h1v1h-1zM43 3h1v1h-1zM44 3h1v1h-1zM45 3h1v1h-1zM46 3h1v1h-1zM42 4h1v1h-1zM46 4h1v1h-1zM42 5h1v1h-1zM46 5h1v1h-1zM42 6h1v1h-1zM46 6h1v1h-1zM48 0h1v1h-1zM48 1h1v1h-1zM48 2h1v1h-1zM48 3h1v1h-1zM48 4h1v1h-1zM48 5h1v1h-1zM48 6h1v1h-1zM49 6h1v1h-1zM50 6h1v1h-1zM51 6h1v1h-1zM52 6h1v1h-1zM54 0h1v1h-1zM55 0h1v1h-1zM56 0h1v1h-1zM57 0h1v1h-1zM58 0h1v1h-1zM56 1h1v1h-1zM56 2h1v1h-1zM56 3h1v1h-1zM56 4h1v1h-1zM56 5h1v1h-1zM54 6h1v1h-1zM55 6h1v1h-1zM56 6h1v1h-1zM57 6h1v1h-1zM58 6h1v1h-1zM61 0h1v1h-1zM62 0h1v1h-1zM63 0h1v1h-1zM64 0h1v1h-1zM60 1h1v1h-1zM60 2h1v1h-1zM61 3h1v1h-1zM62 3h1v1h-1zM63 3h1v1h-1zM64 4h1v1h-1zM64 5h1v1h-1zM60 6h1v1h-1zM61 6h1v1h-1zM62 6h1v1h-1zM63 6h1v1h-1zM67 0h1v1h-1zM68 0h1v1h-1zM69 0h1v1h-1zM66 1h1v1h-1zM70 1h1v1h-1zM66 2h1v1h-1zM70 2h1v1h-1zM66 3h1v1h-1zM67 3h1v1h-1zM68 3h1v1h-1zM69 3h1v1h-1zM70 3h1v1h-1zM66 4h1v1h-1zM70 4h1v1h-1zM66 5h1v1h-1zM70 5h1v1h-1zM66 6h1v1h-1zM70 6h1v1h-1zM72 0h1v1h-1zM73 0h1v1h-1zM74 0h1v1h-1zM75 0h1v1h-1zM72 1h1v1h-1zM76 1h1v1h-1zM72 2h1v1h-1zM76 2h1v1h-1zM72 3h1v1h-1zM76 3h1v1h-1zM72 4h1v1h-1zM76 4h1v1h-1zM72 5h1v1h-1zM76 5h1v1h-1zM72 6h1v1h-1zM73 6h1v1h-1zM74 6h1v1h-1zM75 6h1v1h-1zM78 0h1v1h-1zM79 0h1v1h-1zM80 0h1v1h-1zM81 0h1v1h-1zM82 0h1v1h-1zM78 1h1v1h-1zM78 2h1v1h-1zM78 3h1v1h-1zM79 3h1v1h-1zM80 3h1v1h-1zM81 3h1v1h-1zM78 4h1v1h-1zM78 5h1v1h-1zM78 6h1v1h-1zM79 6h1v1h-1zM80 6h1v1h-1zM81 6h1v1h-1zM82 6h1v1h-1zM85 0h1v1h-1zM86 0h1v1h-1zM87 0h1v1h-1zM88 0h1v1h-1zM84 1h1v1h-1zM84 2h1v1h-1zM85 3h1v1h-1zM86 3h1v1h-1zM87 3h1v1h-1zM88 4h1v1h-1zM88 5h1v1h-1zM84 6h1v1h-1zM85 6h1v1h-1zM86 6h1v1h-1zM87 6h1v1h-1z"/><path id="pp2" transform="translate(6 0)" d="M0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM0 11h1v1h-1zM4 11h1v1h-1zM0 12h1v1h-1zM4 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM0 14h1v1h-1zM0 15h1v1h-1zM0 16h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM6 11h1v1h-1zM10 11h1v1h-1zM6 12h1v1h-1zM10 12h1v1h-1zM6 13h1v1h-1zM10 13h1v1h-1zM6 14h1v1h-1zM10 14h1v1h-1zM6 15h1v1h-1zM10 15h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM12 10h1v1h-1zM16 10h1v1h-1zM12 11h1v1h-1zM16 11h1v1h-1zM12 12h1v1h-1zM16 12h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM18 11h1v1h-1zM22 11h1v1h-1zM18 12h1v1h-1zM22 12h1v1h-1zM18 13h1v1h-1zM22 13h1v1h-1zM18 14h1v1h-1zM22 14h1v1h-1zM18 15h1v1h-1zM22 15h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM24 11h1v1h-1zM24 12h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM24 14h1v1h-1zM24 15h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM33 10h1v1h-1zM30 11h1v1h-1zM34 11h1v1h-1zM30 12h1v1h-1zM34 12h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM33 13h1v1h-1zM30 14h1v1h-1zM32 14h1v1h-1zM30 15h1v1h-1zM33 15h1v1h-1zM30 16h1v1h-1zM34 16h1v1h-1zM42 10h1v1h-1zM43 10h1v1h-1zM44 10h1v1h-1zM45 10h1v1h-1zM42 11h1v1h-1zM46 11h1v1h-1zM42 12h1v1h-1zM46 12h1v1h-1zM42 13h1v1h-1zM43 13h1v1h-1zM44 13h1v1h-1zM45 13h1v1h-1zM42 14h1v1h-1zM42 15h1v1h-1zM42 16h1v1h-1zM49 10h1v1h-1zM50 10h1v1h-1zM51 10h1v1h-1zM48 11h1v1h-1zM52 11h1v1h-1zM48 12h1v1h-1zM52 12h1v1h-1zM48 13h1v1h-1zM52 13h1v1h-1zM48 14h1v1h-1zM52 14h1v1h-1zM48 15h1v1h-1zM52 15h1v1h-1zM49 16h1v1h-1zM50 16h1v1h-1zM51 16h1v1h-1zM54 10h1v1h-1zM55 10h1v1h-1zM56 10h1v1h-1zM57 10h1v1h-1zM54 11h1v1h-1zM58 11h1v1h-1zM54 12h1v1h-1zM58 12h1v1h-1zM54 13h1v1h-1zM55 13h1v1h-1zM56 13h1v1h-1zM57 13h1v1h-1zM54 14h1v1h-1zM56 14h1v1h-1zM54 15h1v1h-1zM57 15h1v1h-1zM54 16h1v1h-1zM58 16h1v1h-1zM60 10h1v1h-1zM61 10h1v1h-1zM62 10h1v1h-1zM63 10h1v1h-1zM64 10h1v1h-1zM62 11h1v1h-1zM62 12h1v1h-1zM62 13h1v1h-1zM62 14h1v1h-1zM62 15h1v1h-1zM62 16h1v1h-1zM67 10h1v1h-1zM68 10h1v1h-1zM69 10h1v1h-1zM66 11h1v1h-1zM70 11h1v1h-1zM66 12h1v1h-1zM70 12h1v1h-1zM66 13h1v1h-1zM67 13h1v1h-1zM68 13h1v1h-1zM69 13h1v1h-1zM70 13h1v1h-1zM66 14h1v1h-1zM70 14h1v1h-1zM66 15h1v1h-1zM70 15h1v1h-1zM66 16h1v1h-1zM70 16h1v1h-1zM72 10h1v1h-1zM72 11h1v1h-1zM72 12h1v1h-1zM72 13h1v1h-1zM72 14h1v1h-1zM72 15h1v1h-1zM72 16h1v1h-1zM73 16h1v1h-1zM74 16h1v1h-1zM75 16h1v1h-1zM76 16h1v1h-1z"/></defs><use href="#pp" stroke="#201636" stroke-width="1.2" y="1"/><use href="#pp" stroke="#201636" stroke-width="1.2"/><use href="#pp" fill="#e9536f" y=".65"/><use href="#pp" fill="#ffffff"/><use href="#pp2" stroke="#201636" stroke-width="1.2" y="1"/><use href="#pp2" stroke="#201636" stroke-width="1.2"/><use href="#pp2" fill="#e9536f" y=".65"/><use href="#pp2" fill="#fff398"/></svg></h1><p id="updated">Loading mountain data…</p></div>
   <div class="two">
   <section class="card" id="weather-card"><div class="card-head"><h2>Mountain weather</h2><span class="clock" data-clock="weather"></span></div><div id="weather"></div><p class="note" id="weather-note"></p></section>
   <section class="card"><div class="card-head"><h2>Recent snowfall</h2><div class="actions"><span class="clock" data-clock="recent"></span></div></div><canvas data-art="recent" aria-hidden="true"></canvas><div id="recent" class="row"></div><p class="note" id="recent-note">Resort observations · 8,000 ft.</p></section>
@@ -797,6 +901,9 @@ body[data-weather] #portal .scene{filter:none}
         <output id="gm-now" aria-live="polite"></output>
       </div>
       <p class="note">Preview the artwork across the dashboard. Readings, scores and lift operations stay live.</p>
+      <fieldset><legend>Color scheme</legend><div class="gm-choices" id="gm-theme"></div>
+       <p class="note" id="gm-theme-note">Saved on this device, including the opening sequence.</p>
+      </fieldset>
       <fieldset><legend>Time of day</legend><div class="gm-choices" id="gm-time"></div></fieldset>
       <fieldset><legend>Weather</legend><div class="gm-choices" id="gm-wx"></div></fieldset>
       <fieldset><legend>Header ride</legend><div class="gm-choices" id="gm-ride"></div></fieldset>
@@ -1353,12 +1460,12 @@ function updateSnow(){
  for(let i=0;i<flakes;i++){const f=el("span","weather-flake");f.style.setProperty("--left",Math.random()*100+"%");f.style.setProperty("--size",(2+Math.random()*3)+"px");f.style.setProperty("--fall",(12+Math.random()*16)+"s");f.style.setProperty("--delay",(-Math.random()*24)+"s");f.style.setProperty("--drift",(Math.random()*64-32)+"px");snow.append(f);}
  snow.append(el("div","snowbank"));
 }
-let audioCtx;
+let audioCtx,audioStarted=false;
 function chime(event,index=0){
- if(document.hidden)return;
+ if(document.hidden||!audioStarted)return;
  try{
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
-  audioCtx??=new C();if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
+  audioCtx??=new C();if(audioCtx.state==="suspended"||audioCtx.state==="interrupted")audioCtx.resume().catch(()=>{});
   const notes={frost:[1046.5,1568,2093],tap:[530,790],star:[784,1175,1568],reveal:[330,495,660],finish:[523,659,784,1047],refresh:[440,659,880],tier:[392*Math.pow(2,index/12)],unstar:[880,587,392],failure:[440,330]}[event];
   const light=["tap","tier"].includes(event);
   notes.forEach((hz,i)=>{
@@ -1375,6 +1482,7 @@ function chime(event,index=0){
 document.addEventListener("click",event=>{
  const b=event.target.closest("button,summary");
  if(!b||!event.isTrusted)return;
+ audioStarted=true;
  if(b.matches(".plank"))return;
  if(b.matches(".favorite"))chime(b.getAttribute("aria-pressed")==="true"?"unstar":"star");
  else if(b.matches(".proceed,#powder-button,#jerry-button"))chime("reveal");
@@ -2258,7 +2366,8 @@ function mountainIllustration(canvas,kind,score){
  canvas.width=W;canvas.height=H;
  const backdrop=document.createElement("canvas");backdrop.width=W;backdrop.height=H;
  let g=backdrop.getContext("2d");
- const ink="#17163a",snow="#fffaff",ice="#c1dcff",blue="#759ce1",sun="#fff19b",red="#f74469",mint="#40e4c5",orange="#ff8f3f";
+ const warm=transparent&&document.documentElement.dataset.theme==="hokie";
+ const ink=warm?"#320d1b":"#17163a",snow="#fffaff",ice=warm?"#ffddbe":"#c1dcff",blue=warm?"#be715e":"#759ce1",sun="#fff19b",red="#f74469",mint="#40e4c5",orange="#ff8f3f";
  const round=Math.round,sin=Math.sin,cos=Math.cos,abs=Math.abs,mod=(x,n)=>(x%n+n)%n;
  function box(x,y,w,h,color){g.fillStyle=color;g.fillRect(round(x),round(y),round(w),round(h));}
  function dot(x,y,c){box(x,y,1,1,c);}
@@ -2275,7 +2384,7 @@ function mountainIllustration(canvas,kind,score){
  }
  const sky=mountainSky();
  function tree(x,y,h,lit=false){
-  const trunk=night?"#101634":"#19224b";
+  const trunk=warm?"#49112a":night?"#101634":"#19224b";
   box(x-1,y-h,2,h,trunk);
   for(let l=0;l<3;l++){
    const n=round(h*(.34+l*.055));
@@ -2379,6 +2488,85 @@ function mountainIllustration(canvas,kind,score){
   box(x-1+k,y-13+bounce,5,4,ink);box(x+k,y-14+bounce,3,1,ink);box(x+1+k,y-12+bounce,4,2,sun);dot(x+4+k,y-12+bounce,snow);
   line(x-2+k,y-8,x-6+k,y-6,ink);line(x-6+k,y-6,x-8+k,y-1,ink);
   line(x+3+k,y-8,x+5+k,y-6,ink);line(x+5+k,y-6,x+4+k,y-2,ink);
+ }
+
+ // The two edges trace the same turns as the boots. Balance stays forward
+ // while a pole plants, knees flex and the outside ski sheds loose snow.
+ function powderLine(x){return H-12-2.1*sin(x*.034)-1.25*sin(x*.093);}
+ function powderRun(ms){
+  const speed=Math.max(22,W/15),run=W-44,length=speed*.67;
+  const travel=run*.22+ms*speed/1000,leg=mod(travel,run),dir=mod(travel,run*2)<run?1:-1;
+  const distance=Math.min(leg,run-leg),face=Math.min(1,distance/length);
+  // Ease into the tree line and turn toward the viewer before reversing.
+  const position=v=>{
+   const q=run-abs(mod(v,2*run)-run),edge=Math.min(q,run-q);
+   const bend=edge<length?(length-edge)**2/(2*length):0;
+   return 22+q+(q<run/2?bend:-bend);
+  };
+  const radius=Math.min(21,speed*.53),angle=v=>v/radius;
+  const track=v=>powderLine(position(v))+1+3.2*sin(angle(v));
+  const x=position(travel),y=track(travel),phase=angle(travel),turn=sin(phase),swing=cos(phase),load=turn*turn;
+  const lift=(1-load)*face,hip=(1+2.6*turn)*face,knee=(3+2*turn)*face,shoulder=hip+2.4*face;
+  const coat="#ffdf00",bright="#fff774",shadow="#e68a08",boot="#32335b";
+  for(let j=2;j<54;j++){
+   const v=travel-j,xx=position(v),yy=track(v);
+   g.globalAlpha=.85*(1-j/54);
+   line(xx,yy,position(v+1),track(v+1),blue);line(xx,yy+2,position(v+1),track(v+1)+2,ice);
+  }
+  g.globalAlpha=1;
+  g.save();g.translate(x,y);g.scale(dir,1);
+  // Block-built limbs with dark edges for small screens.
+  function limb(a,b,c,d,w,tone){
+   const n=Math.max(1,Math.ceil(Math.max(abs(c-a),abs(d-b))));
+   for(let i=0;i<=n;i++)box(a+(c-a)*i/n-(w>>1),b+(d-b)*i/n-(w>>1),w,w,tone);
+  }
+  function pole(hand,h,beat){
+   const reach=hand+(-9+beat*8)*face+Math.sign(hand)*4*(1-face),end=-1-2*(1-beat);
+   line(hand,h,reach,end,ink);box(reach-1,end,3,1,ink);dot(reach,end+1,ink);
+   box(hand-1,h-1,3,3,ink);dot(hand+1,h,ice);
+  }
+  const rise=-2.6*lift,waist=-8+rise,top=waist-7;
+  const fore=shoulder+7+(2*swing-1)*face,back=hip-9.5+(5.5-2*swing)*face;
+  pole(fore,top+3-swing,(1+swing)/2);
+  // Two visible rockered tips, with offset boots and independent legs.
+  for(let i=0;i<2;i++){
+   const dx=(i?-1:1)*(3-face),dy=(i?1:-1.5)*face;
+   g.save();g.translate(dx,dy);g.rotate((.12*swing-.03)*face);
+   const tip=11*face,tail=-9*face,rise=3*(1-face);
+   limb(tail,-rise,tip,rise,2,ink);line(tail,-rise,tip,rise,i?"#ff623c":"#33b8dc");
+   box(tip-1,rise-2,3,2,ink);dot(tip,rise-1,orange);
+   g.restore();
+   const ax=dx-face,ay=dy-1,kx=knee+(i?-2:2),ky=waist*.52+dy*.48;
+   limb(hip,waist,kx,ky,4,ink);limb(kx,ky,ax,ay,3,ink);
+   limb(hip,waist,kx,ky,2,i?"#475681":boot);limb(kx,ky,ax,ay,1,blue);
+   box(ax-1,ay-1,5,2,ink);box(ax,ay-1,3,1,orange);
+  }
+  limb(shoulder,top,shoulder+2,top+4,4,ink);
+  limb(shoulder+2,top+4,fore-1,top+3-swing,3,shadow);
+  limb(hip,waist-2,shoulder,top,8,ink);
+  limb(hip,waist-2,shoulder,top,6,coat);
+  box(hip-3,waist-1,7,2,shadow);box(shoulder-2,top-3,5,2,bright);
+  // Helmet, goggle strap, mirrored lens and neck gaiter.
+  const head=shoulder+face,brow=top-6;
+  box(head-3,brow-2,7,6,ink);box(head-2,brow-3,5,2,ink);box(head-1,brow+3,4,2,ink);
+  box(head-2,brow-2,4,1,"#6075a1");box(head-3,brow,3,1,ice);
+  const lens=head-3*(1-face);
+  box(lens,brow,7-2*face,3,ink);box(lens,brow,6-2*face,2,"#00bce0");box(lens+2,brow,2,1,"#b5ffff");
+  box(head+1,brow+2,3,1,"#ffd2a4");
+  const elbow=back-1,grip=back+2.5,handY=top+4+swing;
+  limb(shoulder-2,top,elbow,top+4,4,ink);limb(elbow,top+4,grip,handY,4,ink);
+  limb(shoulder-2,top,elbow,top+4,3,coat);limb(elbow,top+4,grip,handY,2,bright);
+  pole(grip,handY,(1-swing)/2);
+  // Ballistic spray follows the tails, strengthening through each turn.
+  for(let j=0;j<31;j++){
+   const u=mod(ms*.00165+j*.618,1),at=phase-u*1.12;
+   const strength=.32+.68*sin(at)**2;
+   const dx=(-4-u*(10+j%17))*face+(1-face)*((j%2?1:-1)*(4+u*13)),dy=track(travel-u*speed*.6)-y+1-(4+j%11)*strength*4*u*(1-u);
+   const size=1+round((1-u)*(j%4)*strength);
+   g.globalAlpha=Math.min(1,2.5*(1-u));box(dx,dy,size,size,j%5?snow:"#a6e3ff");
+  }
+  g.globalAlpha=1;box(-8,-1,5,2,snow);box(1,1,5,1,snow);
+  g.restore();
  }
 
  function fox(x,y,t){
@@ -2524,7 +2712,7 @@ function mountainIllustration(canvas,kind,score){
   for(let i=0;i<5;i++)tree(W-i*4,H+1,29+i*5,true);
  }
  // A small, reusable supersampled sprite keeps sharp corners at fractional positions.
- const moving=hero||kind==="lifts";
+ const moving=hero||kind==="lifts"||transparent;
  const sprite=moving?document.createElement("canvas"):null;
  const raw=moving?document.createElement("canvas"):null;
  let pen,zoom;
@@ -2655,7 +2843,7 @@ function mountainIllustration(canvas,kind,score){
    for(let i=0;i<5;i++){tree(i*7,H,10+i*5,true);tree(W-i*6,H,12+i*4,true);}
   }
  }else{
-  for(let x=0;x<W;x++){const y=H-6-3*sin(x*.034);box(x,y,1,13,night?"#829dd8":"#c7dcff");box(x,y,1,2,snow);}
+  for(let x=0;x<W;x++){const y=powderLine(x);box(x,y,1,21,warm?(night?"#9c5867":"#edb096"):night?"#829dd8":"#c7dcff");box(x,y,1,3,snow);}
   for(let i=0;i<6;i++){tree(i*8,H,42-i*6,true);tree(W-i*9,H,39-i*5,true);}
  }
  if(moving)movingSurface(canvas,W,H);
@@ -2682,19 +2870,17 @@ function mountainIllustration(canvas,kind,score){
    smoke(W*.29+10,H-39,t);fox(W*.74,H-8,t);
    for(let i=0;i<9;i++){const x=(i*61+11)%W;gleam(x,H-4-(i*7%9),t*.14+i*11);}
   }
-  if(kind==="base"||ski||transparent){
+  if(kind==="base"||ski){
    for(let i=0;i<W/15;i++)gleam((i*61+7)%W,H-3-i*11%8,t*.14+i*19);
   }
   if(kind==="base")for(const [i,p] of [.16,.5,.835].entries()){
    const x=p*W,y=H*(.85-.56*p)+2*sin(x*.1)+sin(x*.31);pennant(x,y,t+i,[mint,sun,red][i]);
   }
-  if(ski||transparent){
-   const q=mod((transparent ? .22:.53)+t/(transparent?235:123),1);
-   const x=round(transparent?11+(W-22)*q:-19+(W+38)*q);
-   const track=z=>transparent?H-7-3*sin(z*.034):slope(z)+5;
+  if(transparent)powderRun(ms);
+  if(ski){
+   const x=round(-19+(W+38)*mod(.53+t/123,1)),track=z=>slope(z)+5;
    const y=track(x);
-   if(ski)for(let a=0;a<35;a++)dot(x-a,track(x-a)+1,blue);
-   if(ski){
+   for(let a=0;a<35;a++)dot(x-a,track(x-a)+1,blue);
     g.save();g.translate(x,y);g.rotate(.22+.18*cos(x*.078));g.scale(1.48,1.48);skier(0,0,t,red,cos(x*.095));g.restore();
     for(let i=0;i<38;i++){
      const p=mod(t*.073+i*.523,1),z=x-(18+i%17)*p;
@@ -2702,10 +2888,6 @@ function mountainIllustration(canvas,kind,score){
      box(z,track(z)-h,1+i%4,1+i%3,i%5?snow:"#9cd3ff");
     }
     disc(x-5,y-2,4,snow);disc(x+1,y,3,snow);
-   }else{
-    box(x-4,y-9,9,6,"#fff6e4");skier(x,y,t,red,cos(x*.095));
-    box(x-1+round(cos(x*.095)*3),y-15,5,1,snow);
-   }
    for(let i=0;i<7+(points||0)*.13;i++){
     const s=mod(t*.09+i*.37,1),z=x-18*s;
     box(z,track(z)-(i%7+2)*sin(s*3.14),i%2+1,1,snow);
@@ -2764,7 +2946,7 @@ function mountainIllustration(canvas,kind,score){
    dot(x+5,H-18,t%16<8?red:sun);
    for(let i=0;i<6;i++)box(mod(t*.31+i*61,W),H-3-i%4,6,1,snow);
   }
-  atmosphere(ctx,W,H,t,transparent);
+  if(!transparent)atmosphere(ctx,W,H,t);
  };
 }
 
@@ -2781,7 +2963,7 @@ function startIllustrations(){
   for(const [canvas,entry] of strips){
    if(!entry.visible||intro&&canvas.dataset.art!=="intro")continue;
    active=true;
-   if(now-last>=72||canvas.dataset.art==="hero"||canvas.dataset.art==="lifts"&&liftSince!==null)entry.draw(now);
+   if(now-last>=72||canvas.dataset.art==="intro"||canvas.dataset.art==="hero"||canvas.dataset.art==="lifts"&&liftSince!==null)entry.draw(now);
   }
   if(now-last>=72)last=now;
   if(active)frame=requestAnimationFrame(loop);
@@ -2797,6 +2979,7 @@ function startIllustrations(){
   if(entry.draw)entry.draw(motion.matches?0:performance.now());else entry.draw=()=>{};
   start();
  }
+ document.addEventListener("portal-theme",()=>render(document.querySelector("canvas[data-art=intro]")));
  const resize=new ResizeObserver(entries=>entries.forEach(e=>render(e.target)));
  const visible=new IntersectionObserver(entries=>{
   for(const e of entries){const item=strips.get(e.target);item.visible=e.isIntersecting;if(item.visible)render(e.target);}
@@ -2819,6 +3002,20 @@ document.querySelector(".hero").append(rideName);
 // Godmode is a page-local visual override. Never write into snapshot or storage.
 function setupGodmode(){
  const panel=$("godmode"),gate=$("gm-gate"),pass=$("gm-pass"),error=$("gm-error"),tools=$("gm-tools"),dock=$("gm-float");
+ // Color is a local preference, separate from temporary weather overrides.
+ const themeGroup=$("gm-theme");
+ for(const [key,name] of [["alpine","Alpine"],["hokie","Hokie · Virginia Tech"]]){
+  const label=el("label"),input=el("input");
+  input.type="radio";input.name="gm-theme";input.value=key;input.autocomplete="off";
+  input.checked=document.documentElement.dataset.theme===key;
+  input.onchange=()=>{
+   if(!input.checked||tools.hidden)return;
+   setPortalTheme(key);document.dispatchEvent(new Event("portal-theme"));chime("tap");
+   try{localStorage.setItem("papa-portal-theme",key);}
+   catch{$("gm-theme-note").textContent="Storage is unavailable. Colors apply to this visit only.";}
+  };
+  label.append(input,el("span","",name));themeGroup.append(label);
+ }
  const choices={
   time:{live:"Live",dawn:"Dawn",day:"Day",dusk:"Dusk",night:"Night"},
   wx:{live:"Live",clear:"Clear",part:"Partly cloudy",cloud:"Overcast",fog:"Fog",rain:"Rain",mix:"Rain + snow",light:"Light snow",snow:"Snow",heavy:"Heavy snow",blizzard:"Blizzard"},
@@ -2987,12 +3184,12 @@ matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change",updateS
 </script>
 <script>
 // The briefing uses the same snow evidence, scoring functions and tier thresholds as the dashboard.
-// Sample the exact cover crop of the supplied photo. A single timeline runs
-// through all four pages so no score reveal restarts the pixel transition.
-function developPhoto(layer){
+// Start the five-second pixel pass only after the final briefing fades.
+function developPhoto(layer,onComplete){
  const img=new Image(),art=document.createElement("canvas");
- const ctx=art.getContext("2d");if(!ctx)return ()=>{};
- const start=performance.now(),duration=20000;
+ const ctx=art.getContext("2d");if(!ctx){onComplete();return ()=>{};}
+ let start;
+ const duration=5000;
  let output,arrival,colors,frame=0,last=-100,done=false,disposed=false;
  const reduce=matchMedia("(prefers-reduced-motion: reduce)");
  layer.append(art);
@@ -3007,8 +3204,9 @@ function developPhoto(layer){
   ctx.drawImage(img,(img.naturalWidth-sw)/2,(img.naturalHeight-sh)*.44,sw,sh,0,0,w,h);
   const raw=ctx.getImageData(0,0,w,h).data;
   output=ctx.createImageData(w,h);colors=new Uint8ClampedArray(w*h*3);arrival=new Float32Array(w*h);
-  const ice=[0x0d112e,0x17183c,0x272455,0x383879,0x494691,0x635cb2,0x7a81ce,0x9ba6eb,0xbacdfa,0xe2efff,0xfff9ed];
-  const blue=[0x161948,0x222766,0x283d93,0x385cb7,0x377dcc,0x59afe3,0x7edcec,0xa3e3fb,0xeafaff];
+  const hokie=document.documentElement.dataset.theme==="hokie";
+  const ice=hokie?[0x240e1e,0x3a132b,0x52182f,0x681b36,0x861f41,0xb74d50,0xd57868,0xe6a28b,0xf7c8ae,0xffebdb,0xfffcf5]:[0x0d112e,0x17183c,0x272455,0x383879,0x494691,0x635cb2,0x7a81ce,0x9ba6eb,0xbacdfa,0xe2efff,0xfff9ed];
+  const blue=hokie?[0x391326,0x591b2e,0x861f41,0xb73838,0xe5751f,0xf49744,0xfeb572,0xffd4a0,0xfff9ed]:[0x161948,0x222766,0x283d93,0x385cb7,0x377dcc,0x59afe3,0x7edcec,0xa3e3fb,0xeafaff];
   const bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
    const i=y*w+x,k=i*4,r=raw[k],g=raw[k+1],b=raw[k+2],l=.28*r+.58*g+.14*b;
@@ -3027,8 +3225,8 @@ function developPhoto(layer){
  }
  function paint(now,force){
   if(disposed||!output)return;
-  const f=done||reduce.matches?1:Math.min(1,(now-start)/duration);
-  if(!force&&now-last<60&&f<1)return;
+  const f=done||reduce.matches?1:clamp((now-start)/duration,0,1);
+  if(!force&&now-last<28&&f<1)return;
   last=now;
   const pixels=output.data;
   for(let i=0;i<arrival.length;i++){
@@ -3039,10 +3237,11 @@ function developPhoto(layer){
   }
   ctx.putImageData(output,0,0);
   layer.style.setProperty("--develop",String(f));
-  layer.nextElementSibling.style.opacity=String(1-.24*f);
+
   if(f===1&&!done){
    done=true;layer.classList.add("developed");
    if(!reduce.matches&&audioCtx?.state==="running")chime("frost");
+   onComplete();
   }
  }
  function tick(now){
@@ -3050,16 +3249,17 @@ function developPhoto(layer){
   if(!disposed&&!done)frame=requestAnimationFrame(tick);
  }
  const resize=window.ResizeObserver?new ResizeObserver(()=>{if(img.complete)prepare();}):null;
- img.onload=()=>{if(disposed)return;prepare();resize?.observe(layer);if(!done)frame=requestAnimationFrame(tick);};
+ img.onerror=()=>{if(!disposed)onComplete();};
+ img.onload=()=>{if(disposed)return;start=performance.now();prepare();resize?.observe(layer);if(!done)frame=requestAnimationFrame(tick);};
  const src=getComputedStyle(layer).getPropertyValue("--vista").trim();
  img.src=src.slice(src.indexOf("data:image"),src.lastIndexOf(")")).replace(/["']$/,"");
- return ()=>{disposed=true;resize?.disconnect();cancelAnimationFrame(frame);img.onload=null;};
+ return ()=>{disposed=true;resize?.disconnect();cancelAnimationFrame(frame);img.onload=img.onerror=null;};
 }
 // Felt key clicks with a short, pitched wooden resonance. Discard missed
 // characters while audio is blocked instead of replaying them all on a tap.
 let lastKey=-100,clickBuffer=null;
 function typeKey(c){
- if(document.hidden||!c||/\s/.test(c)||reduceMotion.matches)return;
+ if(!audioStarted||document.hidden||!c||/\s/.test(c)||reduceMotion.matches)return;
  try{
   const C=window.AudioContext||window.webkitAudioContext;
   if(!C)return;
@@ -3090,18 +3290,62 @@ function startPortal(){
  let generation=0,closed=false,frame=0;
  const here="Olympic Valley, CA · 39.1963° N  120.2336° W";
  const localTime=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
- function finish(){
-  if(closed)return;
-  stopPhoto();closed=true;generation++;cancelAnimationFrame(frame);overlay.classList.add("leaving");
+ let exiting=false,stopPhoto=()=>{},timer=0,iris=0;
+ function uncover(){
+  if(overlay.hidden)return;
+  closed=true;
+  clearTimeout(timer);cancelAnimationFrame(iris);cancelAnimationFrame(frame);stopPhoto();
   document.removeEventListener("keydown",escape);
-  function uncover(){
-   overlay.hidden=true;main.inert=false;document.documentElement.classList.remove("on-mountain");
-   window.scrollTo(0,0);$("mountain-title").focus({preventScroll:true});
-  }
-  if(reduced())uncover();else setTimeout(uncover,550);
+  overlay.hidden=true;main.inert=false;document.documentElement.classList.remove("on-mountain");
+  window.scrollTo(0,0);$("mountain-title").focus({preventScroll:true});
  }
- function escape(event){if(event.key==="Escape")finish();}
- skip.onclick=finish;document.addEventListener("keydown",escape);
+ // A stepped diamond opens from the middle of the finished photograph.
+ // The fixed skier is a sibling of the overlay and never gets clipped.
+ function openIris(){
+  if(overlay.hidden)return;
+  if(reduced()||!CSS.supports("clip-path","polygon(evenodd,0 0,100% 0,50% 100%)")){
+   overlay.classList.add("leaving");timer=setTimeout(uncover,reduced()?0:540);return;
+  }
+  const start=performance.now();
+  function draw(now){
+   const f=clamp((now-start)/1080,0,1),r=105*f*f*(3-2*f);
+   const pts=["0% 0%","100% 0%","100% 100%","0% 100%","0% 0%"];
+   let x=50,y=50-r;
+   const point=()=>pts.push(x.toFixed(3)+"% "+y.toFixed(3)+"%");
+   point();
+   for(const [dx,dy] of [[1,1],[-1,1],[-1,-1],[1,-1]]){
+    for(let i=0;i<24;i++){
+     y+=dy*r/48;point();x+=dx*r/24;point();y+=dy*r/48;
+    }
+   }
+   point();
+   overlay.style.clipPath="polygon(evenodd,"+pts.join(",")+")";
+   if(f<1)iris=requestAnimationFrame(draw);else uncover();
+  }
+  iris=requestAnimationFrame(draw);
+  timer=setTimeout(uncover,1350);
+ }
+ function finish(){
+  if(exiting||closed)return;
+  if(reduced()){uncover();return;}
+  exiting=closed=true;generation++;cancelAnimationFrame(frame);
+  overlay.querySelectorAll(".flake").forEach(n=>n.remove());
+  const clock=$("portal-date"),from=clock.getBoundingClientRect();
+  overlay.classList.add("developing");overlay.inert=true;
+  const to=clock.getBoundingClientRect();
+  if(clock.animate&&from.bottom>0)clock.animate([{transform:"translateX(calc(-50% + "+(from.left-to.left)+"px))"},{transform:"translateX(-50%)"}],{duration:600,easing:"ease-in-out"});
+  clock.textContent=localTime.format(new Date());
+  timer=setTimeout(()=>{
+   overlay.scrollTop=0;
+   // Bound the wait even if the browser cannot decode or draw the image.
+   timer=setTimeout(uncover,7400);
+   try{stopPhoto=developPhoto(photos[0],()=>{
+    clearTimeout(timer);timer=setTimeout(openIris,300);
+   });}catch{clearTimeout(timer);openIris();}
+  },640);
+ }
+ function escape(event){if(event.key==="Escape")uncover();}
+ skip.onclick=uncover;document.addEventListener("keydown",escape);
  function animate(ms,paint,done){
   const id=generation,t0=performance.now();
   function draw(now){
@@ -3143,25 +3387,12 @@ function startPortal(){
   btn.type="button";btn.onclick=fn;row.append(btn);story.append(row);return row;
  }
  function intro(){
-  scene(0);story.setAttribute("aria-label",here+" · Palisades Powder Portal");
-  const loc=el("p","location-type"),heading=el("h2"),a=el("span","type-line"),b=el("em");
-  heading.append(a,b);story.append(loc,heading);
-  loc.setAttribute("aria-hidden","true");heading.setAttribute("aria-label","Palisades Powder Portal");
-  const rows=[[loc,here,0,1150],[a,"Palisades",1230,1980],[b,"Powder Portal",2040,3120]];
-  animate(3120,f=>{
-   for(const [node,word,from,to] of rows){
-    const amount=clamp((f*3120-from)/(to-from),0,1);
-    const visible=word.slice(0,Math.floor(amount*word.length));
-    if(visible.length>node.textContent.length)typeKey(visible.at(-1));
-    node.textContent=visible;
-    node.classList.toggle("typing",amount>0&&amount<1);
-   }
-  });
+  scene(0);story.className="welcome";
+  story.setAttribute("aria-label",here+" · Papa’s Palisades Powder Portal");
+  const heading=el("h2");
+  heading.append(el("span","type-line","Papa’s Palisades"),el("em","","Powder Portal"));
+  story.append(el("p","location-type",here),heading);
   action("Check the snowfall",snow);
-  if(!reduced()){
-   const replay=el("button","key-replay","↻ Replay title with sound");
-   replay.type="button";replay.onclick=intro;story.append(replay);
-  }
  }
  async function snow(){
   scene(1);const id=generation;title("Snowfall · Olympic Valley","What fell?");
@@ -3272,7 +3503,7 @@ function startPortal(){
   });
  }
  overlay.hidden=false;main.inert=true;document.documentElement.classList.add("on-mountain");
- const stopPhoto=developPhoto(photos[0]);
+
  intro();
 }
 startPortal();
