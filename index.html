@@ -7,13 +7,15 @@
 <title>Papa's Palisades Powder Portal</title>
 <style>html.on-mountain{background:#10112a}html.on-mountain #mountain,html.on-mountain #weather-snow{visibility:hidden}</style>
 <script>
+// Every fresh visit starts with the briefing, including reloads from the bottom.
+if("scrollRestoration" in history)history.scrollRestoration="manual";
 function setPortalTheme(name){
  document.documentElement.dataset.theme=name==="hokie"?"hokie":"alpine";
  document.querySelector('meta[name="theme-color"]').content=name==="hokie"?"#861f41":"#10112a";
 }
 try{setPortalTheme(localStorage.getItem("papa-portal-theme"));}catch{setPortalTheme("alpine");}
 </script>
-<!-- Version 14.0: self-contained frontend, no separate JavaScript asset required. -->
+<!-- Version 15.0: self-contained frontend, no separate JavaScript asset required. -->
 <style>
 :root{
   color-scheme:light dark;
@@ -190,7 +192,8 @@ html.on-mountain,html.on-mountain body{overflow:hidden}
 #portal-story h2 em{display:block;font-weight:400;color:var(--frost);min-height:1em}
 #portal-story .type-line{display:block;min-height:1em}
 .location-type,.portal-kicker{color:var(--frost);margin:0 0 clamp(16px,3vh,32px);min-height:1.5em}
-.typing:after{content:"";display:inline-block;height:.87em;width:2px;background:var(--gold);margin-left:.06em;vertical-align:-.04em;animation:blink .7s steps(2) infinite}
+#portal-story .typing{position:relative}
+#portal-story .typing:after{content:"";position:absolute;left:100%;bottom:.12em;margin-left:.055em;height:.84em;width:clamp(2px,.047em,5px);background:#ffdc55;box-shadow:0 0 6px #ffca4344;animation:blink .72s steps(2) infinite;pointer-events:none}
 .portal-copy{font-size:clamp(1rem,1.5vw,1.25rem);line-height:1.45;color:#eff7ff;max-width:48ch;margin:16px 0 12px;text-shadow:0 1px 6px #001525}
 .portal-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:clamp(22px,4vh,44px)}
 #portal .proceed{display:inline-flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,28px);padding:16px 25px;color:#0a2031;background:var(--gold);border:0;border-radius:50px;box-shadow:0 6px 24px #02132133;font-size:clamp(.95rem,1.35vw,1.18rem);font-weight:750;transition:transform .25s,background .25s;animation:story-in .55s ease-out both}
@@ -709,7 +712,13 @@ body[data-weather] #portal .scene{filter:none}
 #gm-theme span:before{content:"";width:20px;height:16px;border:1px solid #ffffff9e;border-radius:3px;background:linear-gradient(118deg,#29235b 50%,#83e9fa 50%);flex:none}
 #gm-theme input[value=hokie]+span:before{background:linear-gradient(118deg,#861f41 50%,#e5751f 50%)}
 #gm-theme-note{margin:10px 0 0}
-html.on-mountain #portal.developing~#mountain{visibility:visible}
+/* Once the dashboard is staged, keep its geometry unchanged through the iris. */
+#portal.developing{touch-action:none}
+#portal.photo-only :is(#portal-story,#skip-portal,.portal-track,.shade){display:none}
+#weather-snow{z-index:55}
+#skier-hit{position:fixed;z-index:69;top:100%;left:0;width:clamp(46px,5.8vh,64px);height:clamp(46px,6.2vh,68px);padding:0;border:none;background:transparent;box-shadow:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#skier-hit:focus-visible{outline:2px dashed #ffde4d;outline-offset:0}
+#skier-hit[disabled]{pointer-events:none}
 #portal-shell{padding-bottom:calc(clamp(68px,11vh,116px) + env(safe-area-inset-bottom))}
 @media(max-width:650px){#portal-shell{padding-bottom:calc(74px + env(safe-area-inset-bottom))}}
 /* Chicago maroon and burnt orange. Keep traffic, lift status, trail
@@ -789,6 +798,7 @@ html[data-theme=hokie] #mountain #arcade h2{color:var(--cream);text-shadow:0 3px
 </svg>
 
 <canvas data-art="intro" aria-hidden="true"></canvas>
+<button type="button" id="skier-hit" aria-label="Make the yellow skier take a tumble" hidden></button>
 <section id="portal" aria-label="Papa's Palisades Powder Portal">
  <div class="scene active" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
  <div id="portal-shell">
@@ -1481,7 +1491,7 @@ function chime(event,index=0){
 }
 document.addEventListener("click",event=>{
  const b=event.target.closest("button,summary");
- if(!b||!event.isTrusted)return;
+ if(!b||!event.isTrusted||b.id==="skier-hit")return;
  audioStarted=true;
  if(b.matches(".plank"))return;
  if(b.matches(".favorite"))chime(b.getAttribute("aria-pressed")==="true"?"unstar":"star");
@@ -1520,15 +1530,19 @@ function liftTime(ms){
 }
 function mountainState(){
  const op=snapshot.operations,now=performance.now();
- const running=fresh(snapshot,"operations",12)&&timely(op?.reportStamp,30)&&op?.lifts?.some(l=>/^(open|running)$/i.test(l.status.trim()));
+ const openLifts=fresh(snapshot,"operations",12)&&timely(op?.reportStamp,30)
+  ? (op.lifts||[]).filter(l=>/^(open|running)$/i.test(l.status?.trim())) : [];
+ const running=openLifts.length>0;
+ const occupied=!reduceMotion.matches&&openLifts.some(l=>headerRide==="tram"
+  ? /^(?:aerial )?tram$/i.test(l.name?.trim()) : /^granite chief(?: express)?$/i.test(l.name?.trim()));
  if(running&&liftSince===null)liftSince=now;
  if(!running&&liftSince!==null){liftClock=liftTime(now);liftSince=null;}
  const w=snapshot.weather,wx=preview.wx!=="live"?preview.wx:fresh(snapshot,"weather",45)&&timely(w?.valid_utc,90)?weatherKind(w?.condition):"unknown";
  const light=preview.time==="live"?valleyLight():{phase:preview.time,night:preview.time==="night"};
  const wind=wx==="unknown"?0:Math.round((w?.current?.wind_speed_10m||0)/5)*5;
- const key=[light.phase,light.night,wx,wind,headerRide,preview.time,preview.wx,reduceMotion.matches].join("/");
+ const key=[light.phase,light.night,wx,wind,headerRide,preview.time,preview.wx,running,occupied,reduceMotion.matches].join("/");
  if(air?.key===key)return;
- air={key,...light,wx,wind,clear:wx==="clear"||wx==="part",storm:!["clear","part","unknown"].includes(wx)};
+ air={key,...light,wx,wind,occupied,clear:wx==="clear"||wx==="part",storm:!["clear","part","unknown"].includes(wx)};
  document.body.dataset.light=air.phase;document.body.dataset.weather=wx;
  document.dispatchEvent(new Event("mountain-air"));
 }
@@ -1766,7 +1780,7 @@ function pixelRidge(){
     const x=(k+t/3)%(Math.ceil(w/50)*50+50)-10,y=12+x*23/w;
     ctx.fillStyle="#211b4a";ctx.fillRect(x,y,1,6);ctx.fillRect(x-4,y+5,9,7);
     ctx.fillStyle=k%100?"#ff4579":"#ffc653";ctx.fillRect(x-3,y+6,7,5);
-    ctx.fillStyle="#302664";ctx.fillRect(x-2,y+6,2,3);ctx.fillRect(x+1,y+6,2,3);
+    ctx.fillStyle=liftSince!==null&&!reduceMotion.matches?"#302664":"#bcdeed";ctx.fillRect(x-2,y+6,2,3);ctx.fillRect(x+1,y+6,2,3);
    }
    atmosphere(ctx,w,126,reduceMotion.matches?0:now/80);
   }
@@ -2357,6 +2371,20 @@ function setupPostcards(){
 }
 setupPostcards();
 
+// Keep one pose for the whole visit, even when a theme, weather or size
+// change rebuilds the canvas. Reloading starts a new run.
+const skierHit=$("skier-hit");
+let skierPose=null,tumble=null;
+skierHit.addEventListener("pointerdown",event=>{
+ if(event.isPrimary&&event.button===0)skierHit.setPointerCapture(event.pointerId);
+});
+skierHit.addEventListener("click",()=>{
+ if(!skierPose||tumble)return;
+ tumble={...skierPose,start:performance.now(),settled:false};
+ skierHit.disabled=true;skierHit.hidden=true;
+ document.dispatchEvent(new Event("skier-fall"));
+});
+
 function mountainIllustration(canvas,kind,score){
  const ctx=canvas.getContext("2d",{alpha:true});
  if(!ctx)return;
@@ -2430,7 +2458,11 @@ function mountainIllustration(canvas,kind,score){
  function six(x,y,t,id){
   box(x-2,y-1,5,2,ink);box(x,y,1,6,ink);
   for(const a of [-1,1])line(x,y+3,x+16*a,y+6,ink);
-  for(let j=0;j<6;j++){
+  // Empty six-pack backrest remains on the cable when the lift stops.
+  if(liftSince===null||reduceMotion.matches){
+   box(x-16,y+10,33,4,ink);box(x-15,y+10,31,1,ice);
+   for(let j=1;j<6;j++)box(x-15+j*5,y+11,1,3,"#525475");
+  }else for(let j=0;j<6;j++){
    const k=x-12+j*5;
    box(k-2,y+10,4,6,ink);box(k-2,y+10,4,5,jacket(id,j));
    box(k-1,y+6,3,4,ink);box(k-1,y+8,3,1,j%2?sun:ice);box(k-2,y+13,4,1,"#fff8");
@@ -2493,7 +2525,9 @@ function mountainIllustration(canvas,kind,score){
  // The two edges trace the same turns as the boots. Balance stays forward
  // while a pole plants, knees flex and the outside ski sheds loose snow.
  function powderLine(x){return H-12-2.1*sin(x*.034)-1.25*sin(x*.093);}
+ const stripWidth=canvas.clientWidth,stripHeight=canvas.clientHeight;
  function powderRun(ms){
+  if(tumble){drawTumble(ms);return;}
   const speed=Math.max(22,W/15),run=W-44,length=speed*.67;
   const travel=run*.22+ms*speed/1000,leg=mod(travel,run),dir=mod(travel,run*2)<run?1:-1;
   const distance=Math.min(leg,run-leg),face=Math.min(1,distance/length);
@@ -2506,6 +2540,10 @@ function mountainIllustration(canvas,kind,score){
   const radius=Math.min(21,speed*.53),angle=v=>v/radius;
   const track=v=>powderLine(position(v))+1+3.2*sin(angle(v));
   const x=position(travel),y=track(travel),phase=angle(travel),turn=sin(phase),swing=cos(phase),load=turn*turn;
+  skierPose={x:x/W,offset:y-powderLine(x),dir,face,turn,swing};
+  const tx=(x+dir*3)*stripWidth/W,ty=(y-12-H)*stripHeight/H;
+  skierHit.style.transform="translate3d("+tx.toFixed(1)+"px,"+ty.toFixed(1)+"px,0) translate(-50%,-50%)";
+  skierHit.hidden=false;
   const lift=(1-load)*face,hip=(1+2.6*turn)*face,knee=(3+2*turn)*face,shoulder=hip+2.4*face;
   const coat="#ffdf00",bright="#fff774",shadow="#e68a08",boot="#32335b";
   for(let j=2;j<54;j++){
@@ -2567,6 +2605,68 @@ function mountainIllustration(canvas,kind,score){
   }
   g.globalAlpha=1;box(-8,-1,5,2,snow);box(1,1,5,1,snow);
   g.restore();
+ }
+
+ function drawTumble(ms){
+  const {dir,offset,face,turn,swing}=tumble;
+  const x=clamp(tumble.x*W,21,W-21),y=powderLine(x)+offset;
+  const age=reduceMotion.matches||tumble.settled?1100:Math.max(0,ms-tumble.start);
+  const f=clamp(age/450,0,1),land=clamp((age-450)/590,0,1);
+  const pitch=f*f*(2-f),tilt=pitch*Math.PI/2;
+  const bounce=sin(land*2*Math.PI)*(1-land)**3;
+  const sink=1.25*land*(2-land);
+  const startHip=(1+2.6*turn)*face;
+  const hip=startHip*(1-pitch)-2*pitch,h=(-8-2.6*(1-turn*turn)*face)*(1-pitch)-4*pitch-4*bounce+sink;
+  g.save();g.translate(x,y);g.scale(dir,1);
+  function stroke(x1,y1,x2,y2,n,c){
+   const steps=Math.ceil(Math.max(abs(x2-x1),abs(y2-y1)))||1;
+   for(let j=0;j<=steps;j++)box(x1+(x2-x1)*j/steps-n/2,y1+(y2-y1)*j/steps-n/2,n,n,c);
+  }
+  // The tips catch. Knees fold, then the tails kick up behind him.
+  for(const s of [-1,1]){
+   const kick=sin(f*Math.PI)*3;
+   const foot=(s*2-1)*(1-pitch)-(9+s*1.5)*pitch;
+   const fy=-1-(6+s*1.6)*pitch-kick-5*bounce+sink;
+   const knee=(3+2*turn+s*2)*face*(1-pitch)-6*pitch;
+   const ky=h*.52-1+pitch*(s-1);
+   stroke(hip,h,knee,ky,4,ink);stroke(knee,ky,foot,fy,3,ink);
+   line(knee,ky,foot,fy,blue);
+   g.save();g.translate(foot,fy);g.rotate((.12*swing-.03)*(1-pitch)+pitch*(.96+s*.21)+.3*bounce);
+   box(-11,0,19,2,ink);box(-10,0,17,1,s===1?"#ff623c":"#33b8dc");
+   box(7,-1,3,2,ink);dot(8,-1,orange);box(-2,-2,5,2,ink);box(-1,-2,3,1,orange);
+   g.restore();
+  }
+  const bx=hip+2.4*face*(1-pitch),by=h;
+  g.save();g.translate(bx,by);g.rotate(tilt-.24*bounce);
+  box(-4,-10,9,11,ink);box(-3,-9,7,9,"#ffdf00");box(-3,-2,7,2,"#e68a08");
+  box(-2,-9,5,2,"#fff875");
+  box(-3,-15,7,6,ink);box(-2,-16,5,2,ink);box(-2,-15,4,1,"#6075a1");
+  box(0,-13,5,3,ink);box(0,-13,4,2,"#00bce0");box(2,-13,2,1,ice);
+  g.restore();
+  for(const s of [-1,1]){
+   const handX=(s*6+2)*(1-pitch)+(s>0?13:-5)*pitch,handY=h-4+pitch*(s>0?3:1)-5*sin(f*Math.PI);
+   const shoulder=bx+5*sin(tilt),sy=by-6*cos(tilt);
+   stroke(shoulder,sy,handX,handY,4,ink);stroke(shoulder,sy,handX,handY,2,"#ffdf00");
+   const tipX=handX-6+pitch*(s*5+6),tipY=-1-13*pitch*(s<0?1:.16)-4*sin(tilt*2);
+   line(handX,handY,tipX,tipY,ink);box(tipX-1,tipY,3,1,ink);box(handX-1,handY-1,3,3,ink);
+  }
+  // A single powder puff settles over the face-down skier.
+  if(age>=390&&age<1040)for(let j=0;j<37;j++){
+   const u=clamp((age-390-(j%5)*19)/550,0,1);
+   const dx=4+(j%2?1:-1)*(3+u*(7+j%13));
+   const dy=-(6+j%12)*4*u*(1-u);
+   g.globalAlpha=1-u*u;box(dx,dy,1+j%3,1+j%3,j%4?snow:ice);
+  }
+  g.globalAlpha=1;
+  if(land>0){
+   for(let j=-11;j<=16;j++){
+    const d=land*(1.15+.8*sin(j*.61)+(j>12?.55:0));
+    box(j,1-d,1,Math.ceil(d)+2,snow);
+   }
+   if(land>.64){box(8,-7,4,2,snow);box(10,-8,3,2,snow);box(-2,-7,3,1,ice);}
+  }
+  g.restore();
+  if(age>=1040)tumble.settled=true;
  }
 
  function fox(x,y,t){
@@ -2738,7 +2838,7 @@ function mountainIllustration(canvas,kind,score){
    box(-14,8,29,15,"#fff");box(-16,10,33,11,"#fff");box(-15,10,31,7,"#182639");
    for(let i=-14;i<=13;i+=5){
     box(i,11,4,5,night?"#f6b672":"#56bde3");box(i,11,4,2,night?"#ffdfa7":"#c6eff9");
-    box(i+1,14,2,2,ink);
+    if(air.occupied)box(i+1,14,2,2,ink);
    }
    box(-2,10,1,12,"#7383a1");box(3,10,1,12,"#7383a1");
    box(-13,22,27,1,"#bdcee5");box(-10,24,5,1,ink);box(6,24,5,1,ink);
@@ -2762,7 +2862,7 @@ function mountainIllustration(canvas,kind,score){
     if(p<.024||p>1.22)continue;
     const id=j-Math.floor(distance),scale=(.2+p*1.58)*(narrow ? .73:1);
     place(trackX(p,side),trackY(p),scale,()=>{
-     if(side<0){
+     if(side<0||!air.occupied){
       box(0,0,1,10,ink);box(-8,9,17,2,ink);box(-8,10,1,7,ink);box(8,10,1,7,ink);
       box(-8,15,17,2,ink);box(-7,14,15,1,"#757e99");
      }else seat(0,0,t*10+id,id);
@@ -2958,10 +3058,11 @@ function startIllustrations(){
  function loop(now){
   frame=0;
   if(document.hidden||motion.matches)return;
-  const intro=!$("portal").hidden;
+  const intro=document.documentElement.classList.contains("on-mountain");
   let active=false;
   for(const [canvas,entry] of strips){
    if(!entry.visible||intro&&canvas.dataset.art!=="intro")continue;
+   if(canvas.dataset.art==="intro"&&tumble?.settled)continue;
    active=true;
    if(now-last>=72||canvas.dataset.art==="intro"||canvas.dataset.art==="hero"||canvas.dataset.art==="lifts"&&liftSince!==null)entry.draw(now);
   }
@@ -2980,6 +3081,10 @@ function startIllustrations(){
   start();
  }
  document.addEventListener("portal-theme",()=>render(document.querySelector("canvas[data-art=intro]")));
+ document.addEventListener("skier-fall",()=>{
+  const strip=document.querySelector("canvas[data-art=intro]");
+  strips.get(strip)?.draw(performance.now());start();
+ });
  const resize=new ResizeObserver(entries=>entries.forEach(e=>render(e.target)));
  const visible=new IntersectionObserver(entries=>{
   for(const e of entries){const item=strips.get(e.target);item.visible=e.isIntersecting;if(item.visible)render(e.target);}
@@ -2993,7 +3098,11 @@ function startIllustrations(){
   }
  }
  document.addEventListener("mountain-air",()=>{for(const canvas of strips.keys())render(canvas);});
- new MutationObserver(()=>{if($("portal").hidden)rideStart=performance.now();start();}).observe($("portal"),{attributes:true,attributeFilter:["hidden"]});
+ document.addEventListener("dashboard-ready",()=>{
+  rideStart=performance.now();
+  for(const [canvas,entry] of strips)if(entry.visible&&canvas.dataset.art!=="intro")render(canvas);
+  start();
+ });
  document.addEventListener("visibilitychange",start);motion.addEventListener("change",()=>{for(const [canvas,entry] of strips)if(entry.visible)render(canvas);start();});
 }
 
@@ -3291,18 +3400,33 @@ function startPortal(){
  const here="Olympic Valley, CA · 39.1963° N  120.2336° W";
  const localTime=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
  let exiting=false,stopPhoto=()=>{},timer=0,iris=0;
+ function holdScroll(event){
+  if(event.type!=="keydown"||["ArrowDown","ArrowUp","PageDown","PageUp","Home","End"," "].includes(event.key))event.preventDefault();
+ }
+ function stageDashboard(){
+  const root=document.documentElement;
+  if(!root.classList.contains("on-mountain"))return;
+  // Finalize scrollbar width, canvas sizes and the ride clock under the photo.
+  for(const name of ["wheel","touchmove","keydown"])window.addEventListener(name,holdScroll,{passive:false});
+  root.classList.remove("on-mountain");
+  window.scrollTo({left:0,top:0,behavior:"instant"});
+  document.dispatchEvent(new Event("dashboard-ready"));
+ }
  function uncover(){
   if(overlay.hidden)return;
+  stageDashboard();
+  for(const name of ["wheel","touchmove","keydown"])window.removeEventListener(name,holdScroll);
   closed=true;
   clearTimeout(timer);cancelAnimationFrame(iris);cancelAnimationFrame(frame);stopPhoto();
   document.removeEventListener("keydown",escape);
-  overlay.hidden=true;main.inert=false;document.documentElement.classList.remove("on-mountain");
-  window.scrollTo(0,0);$("mountain-title").focus({preventScroll:true});
+  overlay.hidden=true;main.inert=false;
+  $("mountain-title").focus({preventScroll:true});
  }
  // A stepped diamond opens from the middle of the finished photograph.
  // The fixed skier is a sibling of the overlay and never gets clipped.
  function openIris(){
   if(overlay.hidden)return;
+  if(scrollY||scrollX)window.scrollTo({left:0,top:0,behavior:"instant"});
   if(reduced()||!CSS.supports("clip-path","polygon(evenodd,0 0,100% 0,50% 100%)")){
    overlay.classList.add("leaving");timer=setTimeout(uncover,reduced()?0:540);return;
   }
@@ -3320,7 +3444,7 @@ function startPortal(){
    }
    point();
    overlay.style.clipPath="polygon(evenodd,"+pts.join(",")+")";
-   if(f<1)iris=requestAnimationFrame(draw);else uncover();
+   iris=requestAnimationFrame(f<1?draw:uncover);
   }
   iris=requestAnimationFrame(draw);
   timer=setTimeout(uncover,1350);
@@ -3335,14 +3459,22 @@ function startPortal(){
   const to=clock.getBoundingClientRect();
   if(clock.animate&&from.bottom>0)clock.animate([{transform:"translateX(calc(-50% + "+(from.left-to.left)+"px))"},{transform:"translateX(-50%)"}],{duration:600,easing:"ease-in-out"});
   clock.textContent=localTime.format(new Date());
-  timer=setTimeout(()=>{
+  // Wait for the actual fade on slow frames before preparing the dashboard.
+  function showPhoto(){
+   if(overlay.hidden||overlay.classList.contains("photo-only"))return;
+   clearTimeout(timer);
+   overlay.classList.add("photo-only");
    overlay.scrollTop=0;
+   stageDashboard();
    // Bound the wait even if the browser cannot decode or draw the image.
    timer=setTimeout(uncover,7400);
    try{stopPhoto=developPhoto(photos[0],()=>{
     clearTimeout(timer);timer=setTimeout(openIris,300);
    });}catch{clearTimeout(timer);openIris();}
-  },640);
+  }
+  const fade=story.getAnimations?.().find(a=>a.animationName==="exit-portal");
+  timer=setTimeout(showPhoto,fade?1400:640);
+  if(fade)fade.finished.then(showPhoto,showPhoto);
  }
  function escape(event){if(event.key==="Escape")uncover();}
  skip.onclick=uncover;document.addEventListener("keydown",escape);
@@ -3373,10 +3505,15 @@ function startPortal(){
    let count=0;
    function type(now){
     if(id!==generation||closed)return;
-    const end=Math.min(chars.length,Math.floor((now-begin)/56)+1);
-    if(end>count)typeKey(heading[end-1]);
-    while(count<end)chars[count++].style.visibility="visible";
+    const end=Math.min(chars.length,Math.floor((now-begin)/66)+1);
+    if(end>count){
+     if(count)chars[count-1].classList.remove("typing");
+     typeKey(heading[end-1]);
+     while(count<end)chars[count++].style.visibility="visible";
+     chars[count-1].classList.add("typing");
+    }
     if(count<chars.length)requestAnimationFrame(type);
+    else setTimeout(()=>chars.at(-1).classList.remove("typing"),320);
    }
    requestAnimationFrame(type);
   }
