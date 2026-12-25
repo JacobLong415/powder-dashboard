@@ -90,7 +90,7 @@ def open_meteo() -> dict[str, Any]:
         "latitude": CFG["latitude"],
         "longitude": CFG["longitude"],
         "elevation": CFG["elevation_m"],
-        "hourly": "snowfall,temperature_2m,apparent_temperature,cloud_cover,wind_speed_10m,wind_gusts_10m,weather_code,visibility",
+        "hourly": "snowfall,temperature_2m,apparent_temperature,cloud_cover,wind_speed_10m,wind_gusts_10m,weather_code,visibility,shortwave_radiation",
         "temperature_unit": "fahrenheit", "wind_speed_unit": "mph",
         "precipitation_unit": "inch",
         "timezone": "GMT",
@@ -102,8 +102,12 @@ def open_meteo() -> dict[str, Any]:
         data = get_json(base + urlencode(params))
     except Exception:
         # Keep the existing snowfall service usable if an optional weather field fails.
-        params["hourly"] = "snowfall"
-        data = get_json(base + urlencode(params))
+        params["hourly"] = params["hourly"].split(",shortwave_radiation")[0]
+        try:
+            data = get_json(base + urlencode(params))
+        except Exception:
+            params["hourly"] = "snowfall"
+            data = get_json(base + urlencode(params))
     return parse_open_meteo(data, datetime.now(TZ))
 
 
@@ -548,7 +552,7 @@ def previous_snapshot_url():
             base += "/" + name
         return base + "/data.json"
     return None
-CADENCE = {"forecast": 60, "snowbase": 60, "operations": 5, "roads": 5,
+CADENCE = {"forecast": 30, "snowbase": 60, "operations": 5, "roads": 5,
            "weather": 15, "season": 1440}
 
 def rounded(value):
@@ -670,25 +674,42 @@ def parse_snotel_csv(body, start, end):
             rows.append({"date": key, "inches": val})
     return sorted(rows, key=lambda x: x["date"])
 
+def station_history(today, rows):
+    # One station, one element, one calendar date. Never interpolate missed days.
+    key = today.isoformat()
+    samples = {r["date"]:r["inches"] for r in rows if r["date"][4:]==key[4:]}
+    return {"date":key, "depth":samples.get(key), "years":[
+        {"year":year,"inches":samples.get(str(year)+key[4:])}
+        for year in range(today.year-1,today.year-11,-1)]}
+
 def collect_season():
     today = datetime.now(TZ).date()
-    start = date(today.year if today.month >= 10 else today.year-1, 10, 1).isoformat()
+    start = date(today.year if today.month >= 10 else today.year-1,10,1).isoformat()
     end = today.isoformat()
-    url = f"https://wcc.sc.egov.usda.gov/reportGenerator/view_csv/customSingleStationReport/daily/784:CA:SNTL/{start},{end}/SNWD::value"
-    with urlopen(Request(url, headers={"User-Agent": UA}), timeout=35) as resp:
-        rows = parse_snotel_csv(resp.read().decode("utf-8-sig"), start, end)
-    if not rows:
-        raise ValueError("No daily snow depth observations returned by USDA SNOTEL")
+    for since in (str(today.year-10)+"-01-01",start):
+        url = f"https://wcc.sc.egov.usda.gov/reportGenerator/view_csv/customSingleStationReport/daily/784:CA:SNTL/{since},{end}/SNWD::value"
+        try:
+            with urlopen(Request(url, headers={"User-Agent": UA}), timeout=35) as resp:
+                all_rows = parse_snotel_csv(resp.read().decode("utf-8-sig"), since, end)
+            rows = [r for r in all_rows if r["date"]>=start]
+            if not rows:
+                raise ValueError("No daily snow depth observations returned by USDA SNOTEL")
+            break
+        except Exception:
+            if since == start:
+                raise
     peak = max(rows, key=lambda r:r["inches"])
-    return {"season": {"station":"Palisades Tahoe SNOTEL (8,010 ft)", "source_url":url,
+    return {"season": {"station":"Palisades Tahoe SNOTEL · 784", "source_url":url,
                        "series":rows,"current":rows[-1],"peak":peak,
-                       "start":start}}, {}
+                       "history":station_history(today,all_rows), "start":start}}, {}
 
 def due(meta, key, now, force=False):
     if force or not meta.get(key, {}).get("collected_at") or meta.get(key, {}).get("error"):
         return True
     try:
         previous = datetime.fromisoformat(meta[key]["collected_at"].replace("Z", "+00:00"))
+        if key=="season" and now.astimezone(TZ).date()!=previous.astimezone(TZ).date():
+            return True
         return (now-previous).total_seconds() >= (CADENCE[key]-1)*60
     except (ValueError, TypeError):
         return True
@@ -771,6 +792,11 @@ def day_outlooks(data, now):
         vals=h.get(key) or []
         val=vals[i] if i<len(vals) else None
         return val if type(val) in (int,float) and math.isfinite(val) else None
+    def visibility_m(j):
+        value=at('visibility',j)
+        if not valid_amount(value): return None
+        if units.get('visibility')=='ft': return round(value*0.3048,1)
+        return value if units.get('visibility')=='m' else None
     snow={t:at('snowfall',i)*factor for i,t in enumerate(times) if valid_amount(at('snowfall',i))}
     weather_units=all(units.get(k) in v for k,v in {
         'temperature_2m':('°F',),'apparent_temperature':('°F',),'wind_speed_10m':('mp/h','mph'),
@@ -786,14 +812,31 @@ def day_outlooks(data, now):
         if weather_units and len(rows)>=6:
             def avg(k): return round(sum(at(k,j) for j in rows)/len(rows),1)
             codes=[at('weather_code',j) for j in rows]
-            vis=[at('visibility',j) for j in rows if at('visibility',j) is not None]
+            vis=[visibility_m(j) for j in rows if visibility_m(j) is not None]
             r.update(temp=avg('temperature_2m'),feels=avg('apparent_temperature'),
                      wind=avg('wind_speed_10m'),gust=max(at('wind_gusts_10m',j) for j in rows),
                      cloud=avg('cloud_cover'), hours=len(rows),
-                     visibility=min(vis) if len(vis)>=6 and units.get('visibility')=='m' else None,
+                     visibility=min(vis) if len(vis)>=6 else None,
                      wet=sum(51<=c<=67 or 80<=c<=82 for c in codes),
                      storm=any(c>=95 or c in (65,67,82) for c in codes),
                      snowy=sum(c in (71,73,75,77,85,86) for c in codes))
+        if weather_units:
+            def point(j):
+                code = at('weather_code',j)
+                return dict(hour=times[j].astimezone(TZ).hour, temp=at('temperature_2m',j),
+                            wind=at('wind_speed_10m',j), gust=at('wind_gusts_10m',j),
+                            visibility=visibility_m(j),
+                            sun=at('shortwave_radiation',j) if units.get('shortwave_radiation') in ('W/m²','W/m2') else None,
+                            cloud=at('cloud_cover',j), code=code,
+                            wet=int(51<=code<=67 or 80<=code<=82))
+            # Keep the original 9–3 Jerry aggregation intact. Stash uses a separate 4 PM endpoint.
+            points=[point(j) for j,t in enumerate(times) if nine<=t<=nine+timedelta(hours=7)
+                    and all(at(k,j) is not None for k in keys)]
+            midnight=datetime(day.year,day.month,day.day,tzinfo=TZ).astimezone(UTC)
+            night=[at('temperature_2m',j) for j,t in enumerate(times) if midnight<=t<nine]
+            r['timeline']=points
+            if len(night)==(nine-midnight).total_seconds()/3600 and None not in night:
+                r.update(low=min(night),freeze_hours=sum(v<=32 for v in night))
         result[day.isoformat()]=r
     return result
 
@@ -893,6 +936,11 @@ def build_jerry(out, instant):
             if detail: sides[side]=detail
     yesterday=memory.get((today-timedelta(days=1)).isoformat(),{})
     reopened=(set(yesterday.get('held',[]))-set(yesterday.get('ran',[]))) & {r[0] for r in rows if r[3]=='open'}
+    # Separate access data for Stash. A missing sample must not become zero access.
+    out["stash_access"]=dict(date=key,asof=stamp,overall=cap,sides=sides,
+        none_open=bool(live and len(rows)>=8 and all(r[3] in ('closed','hold') for r in rows)),
+        major_open=sum(r[2]>=2 and r[3]=='open' for r in rows) if live else None,
+        reopened=len(reopened) if live else None)
     def estimate(offset):
         day=today+timedelta(days=offset)
         iso=day.isoformat()
@@ -1007,7 +1055,9 @@ def main(out_path: str) -> None:
     with ThreadPoolExecutor(max_workers=6) as pool:
         futures = {}
         for key, fn in jobs:
-            if key not in {"operations","roads"} and not due(meta, key, now, force):
+            retry_station = (key=="season" and (out.get("season",{}).get("history") or {}).get("depth") is None
+                             and not jerry_fresh(out,"season",now,180))
+            if key not in {"operations","roads"} and not due(meta, key, now, force or retry_station):
                 continue
             info = meta.setdefault(key, {})
             info["attempted_at"] = datetime.now(UTC).isoformat()
@@ -1029,6 +1079,7 @@ def main(out_path: str) -> None:
                workflow={"run_id":os.environ.get("GITHUB_RUN_ID"),
                          "event":os.environ.get("GITHUB_EVENT_NAME"),
                          "started_at":now.isoformat()})
+    out.pop("stash_access",None)
     try:
         out["jerry"] = build_jerry(out, datetime.now(UTC))
     except Exception as exc:
