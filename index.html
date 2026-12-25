@@ -358,11 +358,11 @@ html.on-mountain,html.on-mountain body{overflow:hidden}
 #ridge{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
 .game-controls{position:relative;padding:12px;gap:6px}
 #arcade .game-controls button{font-size:.75rem;font-weight:800;color:#fff;border:2px solid #9795c4;background:#1b1c43;border-radius:3px;box-shadow:0 3px #0e1031;padding:6px 8px}
-#arcade .game-controls button[aria-pressed=true]:not(#arcade-motion){color:#121636;background:#ffe174;border-color:#fff3ac}
+#arcade .game-controls button[aria-pressed=true]{color:#121636;background:#ffe174;border-color:#fff3ac}
 .game-controls div{display:flex;gap:6px}
 #season-chart{display:flex;align-items:stretch;position:relative;overflow-x:auto;padding:0 12px;gap:2px;height:clamp(266px,33vw,357px);scrollbar-color:#8c85e2 #201d4d;scrollbar-width:thin;overscroll-behavior-inline:contain}
 #arcade .plank{border:0;background:transparent;padding:0 2px;min-width:26px;display:flex;align-items:center;flex-direction:column;flex:1;gap:4px;justify-content:flex-end;color:#201b47;box-shadow:none;border-radius:0;cursor:pointer}
-#arcade .plank:hover,#arcade .plank[aria-pressed=true],#arcade .plank:focus-visible{background:linear-gradient(transparent,#fff7baad);outline:2px dashed white;outline-offset:-2px}
+
 #arcade .plank small{font-size:.68rem;padding-bottom:7px;font-weight:900;line-height:1.4}
 .rack{height:82%;width:100%;display:flex;justify-content:center;align-items:flex-end}
 .ski{width:min(95%,27px);display:block;position:relative;background:linear-gradient(144deg,var(--wax) 0 9%,var(--edge) 9% 13%,var(--deck) 13% 19%,var(--wax) 19% 22%,var(--deck) 22% 79%,var(--edge) 79% 85%,var(--wax) 85% 91%,var(--deck) 91%);border-radius:80% 80% 13% 13%/15px 15px 4px 4px;box-shadow:inset 2px 0 #ffffff9c,inset -3px 0 #11144350,inset 0 2px #fff,0 0 0 2px #1c1641,3px 4px #45336777;transform-origin:bottom;animation:boot-up .6s cubic-bezier(.22,.77,.14,1);overflow:hidden}
@@ -377,13 +377,57 @@ html.on-mountain,html.on-mountain body{overflow:hidden}
 #arcade .clock,#arcade .note{color:#d8d7fc}
 #arcade .note{margin:0;padding:12px 16px;font-size:.76rem}
 @media(max-width:520px){.game-head{padding:12px}.game-controls{padding:9px 5px}#arcade .game-controls button{font-size:.65rem;padding:6px 4px}.game-controls div{gap:4px}#season-stats{justify-content:space-between;width:100%}}
+.topline{flex-wrap:wrap;gap:9px}
+.tools9{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools9 .live{background:var(--card);font-size:.77rem;color:var(--ink);padding:8px 12px}
+.tools9 .live:before{display:none}
+.tools9 .reload-icon{font-size:1rem;color:var(--accent)}
+#refresh-all.refreshing .reload-icon{animation:spin .85s linear infinite}
+.sound-toggle{font:600 .73rem system-ui;color:var(--muted);background:transparent;border-color:var(--line);padding:7px 10px;border-radius:30px}
+#portal .sound-toggle{color:white;background:#00182c80;border:1px solid #ffffff6b}
+#refresh-note{color:var(--muted);font-size:.73rem;min-height:1.25em}
+#weather-card{padding:0;overflow:hidden;background:#1c193e;border:3px solid #161331;color:#fff;box-shadow:0 4px #0e0c26}
+#weather-card .card-head{margin:0;padding:13px 14px;background:#251f4b;gap:5px;flex-wrap:wrap}
+#weather-card h2{font:1000 clamp(1rem,1.65vw,1.28rem)/1.2 ui-monospace,monospace;color:#fff298;text-transform:uppercase;letter-spacing:-.045em;text-shadow:1px 2px #d44172,2px 3px #161331}
+#weather-card .clock,#weather-card .note{color:#d2cef5}
+#weather-card .note{margin:0;padding:9px 12px;font-size:.73rem}
+.wx-scene{position:relative}
+.wx-scene canvas{display:block;width:100%;height:clamp(152px,16vw,208px);image-rendering:pixelated}
+.wx-label{position:absolute;left:12px;top:12px;padding:8px 12px;border:2px solid #b9b5ec;background:#141332e6;box-shadow:3px 3px #19132e;font-family:ui-monospace,monospace;max-width:57%}
+.wx-label span{font-weight:800;font-size:.9rem;color:#ffe88b}
+.wx-label strong{display:block;font-size:clamp(1.6rem,3vw,2.3rem);line-height:1.15;color:#fff;text-shadow:2px 2px #6556a2;letter-spacing:-.07em}
+.wx-stats{display:grid;grid-template-columns:repeat(4,1fr);background:#28254c;padding:10px 5px;gap:3px;font-family:ui-monospace,monospace;text-align:center}
+.wx-stats small{font-size:.67rem;text-transform:uppercase;color:#e1dbff;font-weight:bold}
+.wx-stats strong{display:block;color:#8fffe5;font-size:clamp(.84rem,1.55vw,1.13rem)}
+#recent .lead{display:grid;align-content:center;min-height:160px}
+#recent .v{font-size:clamp(2rem,4vw,3.2rem);color:var(--accent)}
+#forecast-links,.compare-head,.legend9{display:flex;gap:9px 16px;flex-wrap:wrap;align-items:center;font-size:.77rem}
+#forecast-links{margin-top:16px;padding-top:10px;border-top:1px solid var(--line)}
+#forecast-links a{font-weight:600}
+.compare-head{justify-content:space-between}
+.legend9 span{display:flex;align-items:center;gap:6px}
+.legend9 span:before{content:"";width:15px;height:10px;background:#35abdf66;border:1px solid #219ad1;border-radius:3px}
+.legend9 span:nth-child(2):before{background:#8661d8;border-color:#7641d1}
+.legend9 span:nth-child(3):before{height:0;border:0;border-top:3px dashed #ed9224;background:none}
+.years9{display:flex;overflow-x:auto;padding:5px 1px;gap:0}
+.history-col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:58px;gap:5px;color:var(--ink);font-size:.82rem;border:0;background:none;padding:8px 0;font-variant-numeric:tabular-nums}
+.history-col small{font-size:.76rem}
+.history-col[aria-pressed=true]{background:var(--accent-soft);outline:2px solid var(--accent);outline-offset:-2px}
+.depth-track{position:relative;width:100%;height:148px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,transparent 0 36px,var(--line) 36px 37px)}
+.depth-track i{display:block;position:absolute;bottom:0;border-radius:6px 6px 0 0}
+.depth-track .today{width:78%;left:11%;background:#35abdf47;box-shadow:inset 0 2px #209cd6}
+.depth-track .then{background:#7951cace;width:40%;left:30%;box-shadow:inset 0 2px #5a39b2}
+.depth-track .mid-line{width:100%;border-top:2px dashed #ed9224}
+.lift-type.express{color:#089c91}.lift-type.fixed{color:var(--muted)}
+#arcade .plank:focus-visible .ski{outline:2px solid #fff;outline-offset:1px}
+@media(max-width:620px){.history-col{min-width:52px}.years9 .history-col:first-child{position:sticky;left:0;background:var(--card);z-index:2}.tools9{gap:5px}.tools9 .live{font-size:.7rem}.tools9 #refresh-note{width:100%}#recent .lead{min-height:95px}#portal .portal-nav time{width:100%}}
 </style>
 </head>
 <body>
 <section id="portal" hidden aria-label="Palisades mountain briefing">
- <div class="scene" aria-hidden="true"></div><div class="scene" aria-hidden="true"></div><div class="scene" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
+ <div class="scene" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
  <div id="portal-shell">
-  <header class="portal-nav"><time id="portal-date"></time><button type="button" id="skip-portal">Skip to dashboard</button></header>
+  <header class="portal-nav"><time id="portal-date"></time><button class="sound-toggle">♪ Sound on</button><button type="button" id="skip-portal">Skip to dashboard</button></header>
   <div id="portal-story" tabindex="-1" role="group"></div>
   <div class="portal-track" aria-label="Briefing progress" role="group"><span>Valley</span><span>Snowfall</span><span>Stashes</span><span>Jerrys</span></div>
  </div>
@@ -391,15 +435,15 @@ html.on-mountain,html.on-mountain body{overflow:hidden}
 <main id="mountain">
   <div class="topline">
     <div class="eyebrow">Olympic Valley, CA · 39.1963° N &nbsp; 120.2336° W</div>
-    <span class="live">Auto-updating dashboard</span>
+    <div class="tools9"><button id="refresh-all" class="live" title="Refresh all sources" aria-label="Auto-updating dashboard · refresh all sources"><span class="reload-icon" aria-hidden="true">↻</span>Auto-updating dashboard</button><button class="sound-toggle">♪ Sound on</button><span id="refresh-note" role="status"></span></div>
   </div>
   <div class="hero"><h1 id="mountain-title" tabindex="-1">Palisades Powder Portal</h1><p id="updated">Loading mountain data…</p></div>
   <div class="two">
-  <section class="card"><div class="card-head"><h2>Mountain day weather</h2><div class="actions"><span class="clock" data-clock="weather"></span><span class="live-refresh-slot"><button id="weather-reload" class="refresh-small" hidden type="button"><span class="reload-icon" aria-hidden="true">↻</span><span>Live refresh</span></button><span id="weather-refresh-feedback" class="weather-refresh-feedback" role="status" aria-live="polite" hidden></span></span></div></div><div id="weather"></div><p class="note" id="weather-note"></p></section>
-  <section class="card"><div class="card-head"><h2>Recent snowfall</h2><div class="actions"><span class="clock" data-clock="recent"></span></div></div><div id="recent" class="row"></div><p class="note" id="recent-note">Resort observations preferred; modeled values separately labeled.</p></section>
+  <section class="card" id="weather-card"><div class="card-head"><h2>Mountain day weather</h2><span class="clock" data-clock="weather"></span></div><div id="weather"></div><p class="note" id="weather-note"></p></section>
+  <section class="card"><div class="card-head"><h2>Recent snowfall</h2><div class="actions"><span class="clock" data-clock="recent"></span></div></div><div id="recent" class="row"></div><p class="note" id="recent-note">Resort observations · 8,000 ft.</p></section>
   </div>
   <div class="two">
-  <section class="card"><div class="card-head"><h2>The Stash Report</h2><button id="powder-button">Reveal the Stash Report</button></div><p class="note">An independent ski-day estimate using resort observations and modeled weather. For recreation only. Check the Mountain Report for current access.</p><div id="powder-result" aria-live="polite"></div></section>
+  <section class="card"><div class="card-head"><h2>The Stash Report</h2><button id="powder-button">Reveal the Stash Report</button></div><p class="note">Powder potential · Today uses resort readings. Upcoming days use forecasts.</p><div id="powder-result" aria-live="polite"></div></section>
   <section class="card"><div class="card-head"><h2>Jerry Index</h2><button id="jerry-button">Calculate Jerry score</button></div><p class="note">Estimated crowd pressure · Pacific time. No measured wait times.</p><div id="jerry-result" aria-live="polite"></div></section>
   </div>
 
@@ -409,14 +453,14 @@ html.on-mountain,html.on-mountain body{overflow:hidden}
       <div class="actions"><span class="clock" data-clock="forecast"></span></div>
     </div>
     <div class="row" id="leads" aria-live="polite"></div>
-    <p class="note">Forecast snowfall is the average of available Open-Meteo and National Weather Service estimates. Forecasts are guidance, not measured snowfall. Today’s bar covers the remaining forecast hours.</p>
+
     <div class="card-head">
       <h2 id="daily-heading">Next 7 days</h2>
       <span class="meta">Anticipated snowfall · inches/day</span>
     </div>
     <div class="chart" id="chart" role="group" aria-label="Daily snowfall forecast bar chart"></div>
     <div class="labels" id="labels"></div>
-    <p class="note">Each bar scales to the forecast amount for that day. Hover or tap a bar for its exact value.</p>
+    <div id="forecast-links"></div>
   </section>
 
   <section class="card" aria-labelledby="snowbase-heading">
@@ -463,18 +507,18 @@ html.on-mountain,html.on-mountain body{overflow:hidden}
     <p class="note">This meter uses nearby chain controls and reported active full roadway closures; it is not a complete road-safety forecast. It does not capture every crash, closure, traffic delay, or rapidly changing weather condition. Check <a class="source-link" href="https://quickmap.dot.ca.gov/" target="_blank" rel="noopener">Caltrans QuickMap</a> before driving.</p>
   </section>
 
-  <section class="card"><div class="card-head"><h2>Mountain webcams</h2><div class="actions"><select id="camera-select" aria-label="Select webcam"></select><button id="camera-play" class="refresh-small">Reload camera</button></div></div><div id="camera" class="camera-placeholder">Select a camera and open the official player.</div><p class="note" id="camera-status">Alpine Peak loads automatically; embedded playback depends on the provider.</p><p class="note"><a class="source-link" href="https://www.palisadestahoe.com/mountain-information/webcams" target="_blank" rel="noopener">View all official Palisades Tahoe webcams</a>.</p></section>
+  <section class="card"><div class="card-head"><h2>Mountain webcams</h2><div class="actions"><select id="camera-select" aria-label="Select webcam"></select><button id="camera-play" class="refresh-small">Reload camera</button></div></div><div id="camera" class="camera-placeholder">Select a camera and open the official player.</div><p class="note"><a class="source-link" href="https://www.palisadestahoe.com/mountain-information/webcams" target="_blank" rel="noopener">View all official Palisades Tahoe webcams</a>.</p></section>
   <section class="card" id="arcade" aria-labelledby="arcade-title">
-    <div class="game-head"><div><small>✦ OLYMPIC VALLEY / SNOW ARCADE</small><h2 id="arcade-title">Season snowpack</h2></div><div id="season-stats"></div></div>
+    <div class="game-head"><div><h2 id="arcade-title">Season snowpack</h2></div><div id="season-stats"></div></div>
     <div class="playfield">
       <canvas id="ridge" aria-hidden="true"></canvas>
-      <div class="game-controls"><div aria-label="Depth history" role="group"><button id="span-14">14 DAYS</button><button id="span-30" aria-pressed="true">30 DAYS</button><button id="span-366">SEASON</button></div><button id="arcade-motion" aria-label="Animate mountain scene">Pause</button></div>
+      <div class="game-controls"><div aria-label="Depth history" role="group"><button id="span-14">14 DAYS</button><button id="span-30" aria-pressed="true">30 DAYS</button><button id="span-366">SEASON</button></div></div>
       <div id="season-chart" role="group" aria-label="Station snow depth by day in inches"></div>
     </div>
     <div class="game-foot"><output id="ski-readout">LOADING SNOW DEPTH…</output><span class="clock" data-clock="season"></span></div>
     <p class="note" id="season-note">USDA daily snow depth · select a ski to inspect its date.</p>
   </section>
-  <p class="note">Published resort and road data updates automatically; only the live weather button requests the source directly. The weather model may return the same valid time until its next update. Targets: lifts, trails and roads every 5 minutes; weather every 15; forecast every 30 minutes, base hourly and station history daily. GitHub can delay or drop scheduled runs. <a class="source-link" href="https://github.com/jacoblong415/powder-dashboard/actions/workflows/powder.yml" target="_blank" rel="noopener">View runs / manually collect now</a>.</p>
+
   <div class="topline">
     <span class="note" id="status"></span>
     
@@ -539,7 +583,13 @@ function attachChartTooltip(target,lines){
 document.addEventListener("pointerdown",e=>{if(tooltipOwner&&!tooltipOwner.contains(e.target))closeChartTooltip();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeChartTooltip();});
 window.addEventListener("scroll",closeChartTooltip,{passive:true});window.addEventListener("resize",closeChartTooltip);
+function forecastList(r){return Object.entries(forecastRefs).map(([key,[name]])=>name+" · "+(num(r[key])?inches(r[key]):"Unavailable"));}
 function renderForecast(data) {
+ const links=$("forecast-links");links.replaceChildren(el("strong","","Sources"));
+ for(const [k,[label,url]] of Object.entries(forecastRefs))addLink(links,label+(data.sourceKeys.includes(k)?"":" (unavailable)"),url);
+ addLink(links,"Open-Meteo","https://open-meteo.com/");
+ links.title="Median of complete snowfall forecasts. Today covers the remaining hours.";
+
  if(tooltipOwner&&($("chart").contains(tooltipOwner)||$("labels").contains(tooltipOwner)))closeChartTooltip();
   const leads = $("leads"); leads.textContent = "";
   WINDOWS.forEach(([key, label]) => {
@@ -547,11 +597,7 @@ function renderForecast(data) {
     const card = el("div", "lead");
     const d = el("div", "d", label);
     const v = el("div", "v", inches(w.inches));
-    const a = w.open_meteo, b = w.nws;
-    const s = (a !== null && a !== undefined && b !== null && b !== undefined && Math.abs(Number(a) - Number(b)) >= 1)
-      ? "Forecast sources differ" : "Open-Meteo + NWS where available";
-    card.title = `Open-Meteo: ${inches(a)} · NWS: ${inches(b)}`;
-    card.append(d, v, el("div", "s", s));
+    card.title=forecastList(w).join("\n");card.append(d,v);
     leads.append(card);
   });
 
@@ -569,7 +615,7 @@ function renderForecast(data) {
     const bar = el("div", "bar");
     const height = value === null || !Number.isFinite(value) || value <= 0 ? 0 : Math.max(2, value / max * 100);
     bar.style.height = `${height}%`;
-    const detail=[formatChartDate(d.date), "Forecast: "+(num(value)?inches(value):"Not reported"), "Open-Meteo: "+inches(d.open_meteo), "NWS: "+inches(d.nws)];
+    const detail=[formatChartDate(d.date), "Forecast: "+(num(value)?inches(value):"Not reported"), ...forecastList(d)];
     attachChartTooltip(group,detail);
     if (height === 0) bar.style.opacity = ".18";
     track.append(bar); group.append(track); chart.append(group);
@@ -652,21 +698,24 @@ function liftIcon(type){
  const host=el("span","lift-type");host.setAttribute("aria-label",type||"Lift type not reported");host.title=type||"Lift type not reported";
  const kind=String(type||"").toLowerCase();
  const svg={
+ express:'<path d="M2 5h20M15 5l-3 5M11 10v7h10v-7M11 14h10M13 17v3m6-3v3M2 11h5m-6 3h5m-3 3h4"/><path d="m6 2 3 3-3 3"/>',
  chair:'<path d="M3 4h18M12 4v5l-4 3M6 11v7h12v-7M6 15h12M8 18v3m8-3v3"/>',
  gondola:'<path d="M3 4h18M12 4v4"/><rect x="5" y="8" width="14" height="12" rx="4"/><path d="M5 14h14M12 8v6"/>',
  tram:'<path d="M2 3h20M12 3v4"/><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M7 10v5m5-5v5m5-5v5M3 16h18"/>',
  funitel:'<path d="M2 3h20M7 3v5m10-5v5"/><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M3 15h18m-9-7v7"/>',
  carpet:'<path d="M3 20 20 5M7 21 22 8M3 20l4 1M20 5l2 3M7 16l4 1m2-7 4 1"/>'
  };
- const k=kind.includes("chair")||kind.includes("quad")||kind.includes("six-pack")?"chair":kind.includes("tram")?"tram":kind.includes("funitel")?"funitel":kind.includes("gondola")?"gondola":kind.includes("carpet")?"carpet":null;
- if(k)host.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+svg[k]+'</svg>';else host.textContent="—";
- if(k==="chair")host.append(el("span","",kind.includes("six")?"6":kind.includes("quad")?"4":kind.includes("triple")?"3":kind.includes("double")?"2":""));
+ const k=kind.includes("chair")||kind==="double"||kind.includes("quad")||kind.includes("six-pack")?"chair":kind.includes("tram")?"tram":kind.includes("funitel")?"funitel":kind.includes("gondola")?"gondola":kind.includes("carpet")?"carpet":null;
+ const express=k==="chair"&&/high.speed|express/i.test(kind);
+ if(k==="chair"){host.classList.add(express?"express":"fixed");host.title=(express?"Express":"Fixed grip")+" · "+type;host.setAttribute("aria-label",host.title);}
+ if(k)host.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+svg[express?'express':k]+'</svg>';else host.textContent="—";
+ if(k==="chair")host.append(el("span","",kind.includes("six")||kind.includes("6")?"6":kind.includes("quad")?"4":kind.includes("triple")?"3":kind.includes("double")?"2":""));
  return host;
 }
 function makeLiftRow(lift) {
   const row = el("div", "lift-row");
   const star=el("button","favorite",favorites.has(liftKey(lift))?"★":"☆");star.type="button";star.setAttribute("aria-label","Toggle favorite "+lift.name);star.setAttribute("aria-pressed",String(favorites.has(liftKey(lift))));star.onclick=()=>{const k=liftKey(lift);favorites.has(k)?favorites.delete(k):favorites.add(k);try{localStorage.setItem("palisades-lifts",JSON.stringify([...favorites]));}catch{}renderLifts(snapshot.operations);};const name=el("span","lift-name",lift.name||"Unnamed lift");
-  name.append(el("span","lift-type-label",lift.type||"Type not reported"));
+  name.append(el("span","lift-type-label",lift.type?(/high.speed|express/i.test(lift.type)?"Express · ":/chair|double|triple|quad/i.test(lift.type)?"Fixed grip · ":"")+lift.type:"Type not reported"));
   row.append(star,liftIcon(lift.type),name);
   row.append(el("span", `status ${statusKind(lift.status)}`, lift.status || "Unknown"));
   if (lift.hours) row.title = lift.hours;
@@ -686,7 +735,7 @@ function renderZones(operations) {
     $("trail-note").textContent = "Try clearing the filters. If no trails appear, the official report may be unavailable.";
     return;
   }
-  $("trail-note").textContent = "Official mountain zones · " + operationAge(operations) + ". Groomed indicates the resort’s grooming icon. No grooming mark means the report did not show that icon.";
+  $("trail-note").textContent = "Official mountain zones · " + operationAge(operations) + ". Grooming status comes directly from the resort feed.";
   zones.forEach(zone => {
     const details = el("details", "zone");
     details.dataset.zone=zone.name;details.open=zoneViewFiltered||unfilteredOpenZones.has(zone.name);
@@ -748,83 +797,352 @@ const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
 const safe = (v,unit="") => num(v) ? Math.round(v*10)/10 + unit : "—";
 const sectionStamp = (d,k) => d.sections?.[k]?.collected_at;
 const fresh = (d,k,max) => { const t = Date.parse(sectionStamp(d,k)); return Number.isFinite(t) && Date.now()-t >= -60000 && Date.now()-t < max*60000 && (!d.sections?.[k]?.error || (k==="forecast" && d.sections[k].error.startsWith("nws:") && d.sections[k].attempted_at<=d.sections[k].collected_at)); };
-let directWeather=null;
-function modelValidMs(w){
- const t=w?.current?.time;if(!t)return NaN;
- if(w.valid_utc)return Date.parse(w.valid_utc);
- // The collector's timestamp is Tahoe local time, not the viewer's time zone.
- const local=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
- const map=Object.fromEntries(local.map(p=>[p.type,p.value]));
- const nowLocal=Date.parse(map.year+"-"+map.month+"-"+map.day+"T"+map.hour+":"+map.minute+"Z");
- return Date.now()+(Date.parse(t+"Z")-nowLocal);
+// Direct public feeds. All dates are ski-area dates, all interval math is UTC.
+const HOUR=3600000, ZONE="America/Los_Angeles";
+const fmtPT=new Intl.DateTimeFormat("en-US",{timeZone:ZONE,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"});
+function localParts(ms){
+ const v=Object.fromEntries(fmtPT.formatToParts(ms).map(p=>[p.type,p.value]));
+ return [v.year+"-"+v.month+"-"+v.day,+v.hour];
+}
+const pacificHour=()=>localParts(Date.now())[1];
+const datesFrom=(date,i)=>new Date(Date.parse(date+"T12:00Z")+24*HOUR*i).toISOString().slice(0,10);
+function ptHour(date,h){
+ const utc=Date.parse(date+"T00:00Z")+h*HOUR;
+ return [utc+7*HOUR,utc+8*HOUR].find(t=>{const [key,hr]=localParts(t);return key===date&&hr===h;});
+}
+const val=x=>num(x)?x:typeof x==="string"&&/^-?\d+(\.\d+)?$/.test(x.trim())?Number(x):null;
+const depth=x=>num(val(x))&&val(x)>=0?val(x):null;
+const clean=x=>typeof x==="string"&&x.trim()&&x.trim()!=="--"?x.trim():null;
+const iso=x=>{const t=Date.parse(String(x||"").replace(/([+-]\d\d)(\d\d)$/,"$1:$2"));return Number.isFinite(t)?new Date(t).toISOString():null;};
+const timely=(stamp,minutes)=>!!stamp&&Date.now()-Date.parse(stamp)>=-5*60000&&Date.now()-Date.parse(stamp)<=minutes*60000;
+const median=values=>{const a=values.filter(num).sort((a,b)=>a-b);return a.length?(a[(a.length-1)>>1]+a[a.length>>1])/2:null;};
+const threshold=(n,pairs,fallback=0)=>num(n)?pairs.find(([low])=>n>=low)?.[1]??fallback:null;
+const asStamp=()=>new Date().toISOString();
+async function source(url,csv=false){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
+ try{
+  const response=await fetch(url,{cache:"no-store",credentials:"omit",signal:controller.signal});
+  if(!response.ok)throw Error("HTTP "+response.status);
+  return csv?await response.text():await response.json();
+ }finally{clearTimeout(timer);}
+}
+function parseMountain(feed){
+ const r=feed?.Resorts?.find(r=>r.Name?.trim().toLowerCase()==="palisades tahoe");
+ if(!r)throw Error("Resort missing");
+ const now=asStamp(),s=r.SnowReport||{},upper=s.MidMountainArea||{},stamp=iso(s.LastUpdate);
+ const current=r.CurrentConditions?.MidMountain||{};
+ const condition=clean(current.Skies)||clean(current.Conditions)?.replaceAll("_"," ");
+ const weather=timely(iso(current.FeedSavedTime),90)&&current.Name&&[current.TemperatureF,current.WindStrengthMph,current.WindGustsMph].some(x=>num(val(x)))?{
+  station:current.Name,valid_utc:iso(current.FeedSavedTime),condition,
+  current:{temperature_2m:val(current.TemperatureF),apparent_temperature:val(current.WindChillF),wind_speed_10m:depth(current.WindStrengthMph),wind_gusts_10m:depth(current.WindGustsMph),humidity:depth(current.Humidity)}}:null;
+ const freshSnow=timely(stamp,24*60);
+ const snowbase={updated:stamp,readings:freshSnow?[["lower","Lower mountain","BaseArea",6200],["upper","Upper mountain","MidMountainArea",8000],["summit","Peak / Siberia Crest","SummitArea",8700]].map(([key,label,field,elevation_ft])=>({key,label,elevation_ft,inches:depth(s[field]?.BaseIn)})):[]};
+ const reported_snow=freshSnow&&upper.Name?{station:upper.Name,last24:depth(upper.Last24HoursIn),last48:depth(upper.Last48HoursIn),last72:depth(upper.Last72HoursIn),surface:clean(s.BaseConditions),stamp}:null;
+ const weekday=new Intl.DateTimeFormat("en-US",{timeZone:ZONE,weekday:"long"}).format(new Date());
+ const lifts=[],zones=[];
+ const icons={GreenCircle:"green",BlueSquare:"blue",BlackDiamond:"black",DoubleBlackDiamond:"double-black",Park:"terrain-park"};
+ if(timely(iso(r.LastUpdate),180))for(const a of r.MountainAreas||[]){
+  if(!clean(a.Name))continue;
+  for(const l of a.Lifts||[]){
+   if(!clean(l.Name))continue;
+   const hours=l.Hours?.[weekday];
+   lifts.push({area:a.Name,name:l.Name,status:clean(l.Status)||"Unknown",type:clean(l.LiftType),
+     hours:clean(hours?.Open)&&clean(hours?.Close)?hours.Open+" – "+hours.Close:null});
+  }
+  const trails=(a.Trails||[]).filter(t=>clean(t.Name)).map(t=>({name:t.Name,status:clean(t.Status)||"Unknown",difficulty:icons[t.TrailIcon]||null,
+    grooming:t.Grooming==="Yes"?"Groomed":t.Grooming==="No"?"Not groomed":"Unknown"}));
+  if(trails.length)zones.push({name:a.Name,trails});
+ }
+ return {weather,snowbase,operations:{lifts,zones,reported_snow,lift_source:"Palisades Tahoe via MtnPowder",trail_source:"Palisades Tahoe via MtnPowder",collected_at:now,report_update:iso(r.LastUpdate)?shortPT(iso(r.LastUpdate)):null}};
+}
+function readStation(csv,today){
+ const values=new Map(),year=+today.slice(0,4);
+ for(const line of csv.split(/\r?\n/)){
+  const [date,v]=line.replaceAll('"','').split(",");if(/^\d{4}-\d\d-\d\d$/.test(date)&&date<=today&&num(depth(v)))values.set(date,depth(v));
+ }
+ const start=(year-(+today.slice(5,7)<10?1:0))+"-10-01";
+ const series=[...values].filter(([date])=>date>=start).sort(([a],[b])=>a.localeCompare(b)).map(([date,inches])=>({date,inches}));
+ if(!series.length)throw Error("Station readings unavailable");
+ const years=Array.from({length:10},(_,i)=>({year:year-i-1,inches:values.get((year-i-1)+today.slice(4))??null}));
+ return {start,series,peak:series.reduce((a,b)=>a.inches>b.inches?a:b),current:series.at(-1),history:{date:today,depth:values.get(today)??null,years}};
+}
+const forecastRefs={
+ gfs:["NOAA GFS","https://open-meteo.com/en/docs/gfs-api"],ecmwf:["ECMWF IFS","https://open-meteo.com/en/docs/ecmwf-api"],
+ gem:["Canada GEM","https://open-meteo.com/en/docs/gem-api"],nws:["NWS Reno","https://forecast.weather.gov/MapClick.php?lat=39.19&lon=-120.25"]
+};
+const fcURL="https://api.open-meteo.com/v1/forecast?latitude=39.19&longitude=-120.25&elevation=2440&timezone=GMT&precipitation_unit=inch&temperature_unit=fahrenheit&wind_speed_unit=mph&forecast_days=9&hourly=";
+function hourlyForecast(raw){
+ const h=raw.hourly,u=raw.hourly_units;
+ if(!h?.time?.length||!["inch","in","cm"].includes(u?.snowfall)||raw.utc_offset_seconds!==0)throw Error("Incomplete snowfall");
+ const snow=new Map(),wx=new Map(),factor=u.snowfall==="cm"?1/2.54:1;
+ h.time.forEach((time,i)=>{
+  const end=Date.parse(time+"Z"),v=h.snowfall?.[i];
+  if(num(v)&&v>=0)snow.set(end-HOUR,v*factor);
+  if(u.temperature_2m!=="°F"||u.apparent_temperature!=="°F"||!["mp/h","mph"].includes(u.wind_gusts_10m)||!["mp/h","mph"].includes(u.wind_speed_10m)||u.cloud_cover!=="%")return;
+  const [temp,feels,gust,wind,cloud,code]=["temperature_2m","apparent_temperature","wind_gusts_10m","wind_speed_10m","cloud_cover","weather_code"].map(k=>h[k]?.[i]);
+  if(![temp,feels,gust,wind,cloud,code].every(num))return;
+  const vis=h.visibility?.[i];
+  wx.set(end,{temp,feels,gust,wind,cloud,code,visibility:num(vis)?u.visibility==="ft"?vis*.3048:u.visibility==="m"?vis:null:null});
+ });
+ if(!snow.size)throw Error("No snowfall intervals");
+ return {snow,wx,isDay:timely(iso(raw.current?.time+"Z"),60)?raw.current?.is_day:null};
+}
+function nwsForecast(raw){
+ const p=raw?.properties,s=p?.snowfallAmount,snow=new Map();
+ if(!timely(p?.updateTime,24*60)||!["wmoUnit:mm","wmoUnit:in"].includes(s?.uom))throw Error("NWS data unavailable");
+ for(const {validTime,value} of s.values||[]){
+  const [start,span]=validTime.split("/"),m=/^P(?:(\d+)D)?(?:T(?:(\d+)H)?)?$/.exec(span);
+  if(!m||!num(value)||value<0)continue;
+  const hours=24*Number(m[1]||0)+Number(m[2]||0);
+  if(!hours||hours>240)continue;
+  for(let i=0;i<hours;i++)snow.set(Date.parse(start)+i*HOUR,value/(hours*(s.uom.endsWith("mm")?25.4:1)));
+ }
+ if(!snow.size)throw Error("No NWS intervals");
+ return {snow};
+}
+function forecastData(sources,date,now){
+ const start=Math.floor(now/HOUR)*HOUR;
+ function totals(a,b){
+  const result={};
+  for(const [key,f] of Object.entries(sources)){
+   let sum=0;
+   for(let t=a;t<b;t+=HOUR){if(!num(f.snow.get(t))){sum=null;break;}sum+=f.snow.get(t);}
+   result[key]=num(sum)&&b>a?Math.round(sum*100)/100:null;
+  }
+  return {...result,inches:median(Object.values(result))};
+ }
+ const windows={},daily=[],ski_weather={};
+ for(const n of [24,72,120])windows["next"+n]=totals(start,start+n*HOUR);
+ for(let i=0;i<7;i++){
+  const day=datesFrom(date,i),nine=ptHour(day,9);
+  daily.push({date:day,...totals(Math.max(start,ptHour(day,0)),ptHour(datesFrom(day,1),0))});
+  const end=i?nine:null,from=i?Math.max(start,nine-24*HOUR):null;
+  const morning=i?totals(from,end):{};
+  const w={snow9:morning.inches,count:Object.values(morning).filter(num).length-1,hoursToNine:i?(end-from)/HOUR:0};
+  const rows=Array.from({length:7},(_,j)=>sources.gfs?.wx?.get(nine+j*HOUR)).filter(Boolean);
+  if(rows.length===7){
+   const avg=k=>Math.round(rows.reduce((s,r)=>s+r[k],0)*10/rows.length)/10;
+   Object.assign(w,{temp:avg("temp"),feels:avg("feels"),wind:avg("wind"),cloud:avg("cloud"),gust:Math.max(...rows.map(r=>r.gust)),
+    visibility:rows.every(r=>num(r.visibility))?Math.round(Math.min(...rows.map(r=>r.visibility))):null,
+    snowy:rows.filter(r=>[71,73,75,77,85,86].includes(r.code)).length,storm:rows.some(r=>r.code>=95||[65,67,82].includes(r.code)),
+    wet:rows.filter(r=>r.code>=51&&r.code<=67||r.code>=80&&r.code<=82).length});
+  }
+  ski_weather[day]=w;
+ }
+ return {daily,windows,ski_weather,isDay:sources.gfs?.isDay,sourceKeys:Object.keys(sources)};
+}
+function parseRoads(chain,lanes){
+ const routes={},names=["I-80","SR-89"],levels=["","Smooth Sailing","Snow Globe","Chain Reaction","White-Knuckle Rodeo","ABORT MISSION"];
+ const codes={"R-0":1,W:2,"R-1 MODIFIED":2,"R-1":3,"R-2":4,TS:4,TH:4,TTA:4,TTS:4,TTSD:4,VM:4,MIN:4,MAX:4,"R-3":5,RC:5,"ROAD CLOSED":5,HT:5,ESC:5};
+ function corridor(route,lat,lon){
+  const a=val(lat),b=val(lon);if(!num(a)||!num(b))return null;
+  if(/^(I-?)?0*80$/i.test(route)&&a>=39.25&&a<=39.43&&b>=-120.43&&b<=-120.07)return names[0];
+  if(/^(SR-?)?0*89$/i.test(route)&&a>=39.13&&a<=39.36&&b>=-120.32&&b<=-120.1)return names[1];
+ }
+ for(const route of names)routes[route]={records:[],closures:Array.isArray(lanes?.data)?[]:null};
+ for(const row of chain?.data||[]){
+  const c=row.cc||row,l=c.location||{},s=c.statusData||{},r=routes[corridor(l.route,l.latitude,l.longitude)],code=s.status?.trim().toUpperCase();
+  const ts=c.recordTimestamp||{},wall=ts.recordDate+"T"+ts.recordTime;
+  const stamp=[7,8].map(n=>Date.parse(wall+"Z")+n*HOUR).filter(num).filter(t=>localParts(t)[0]===ts.recordDate&&localParts(t)[1]===Number(ts.recordTime.slice(0,2))).sort((a,b)=>Math.abs(Date.now()-a)-Math.abs(Date.now()-b)).map(t=>new Date(t).toISOString())[0];
+  if(!r||String(c.inService)!=="true"||!num(codes[code])||!timely(stamp,60))continue;
+  r.records.push({location:l.locationName,nearby_place:l.nearbyPlace,description:s.statusDescription||code,severity:codes[code],code,stamp});
+ }
+ for(const {lcs:l} of lanes?.data||[]){
+  const c=l?.closure;if(!c||String(c.code1097?.isCode1097)!=="true"||String(c.code1098?.isCode1098)!=="false"||String(c.code1022?.isCode1022)==="true")continue;
+  for(const k of ["begin","end"]){
+   const p=l.location?.[k]||{},r=routes[corridor(p[k+"Route"],p[k+"Latitude"],p[k+"Longitude"])];
+   if(r&&!r.closures.some(v=>v.id===l.index))r.closures.push({id:l.index,type:c.typeOfClosure,facility:c.facility,direction:l.location.travelFlowDirection,location:p[k+"LocationName"]||p[k+"NearbyPlace"]});
+  }
+ }
+ for(const r of Object.values(routes)){
+  const worst=r.records.sort((a,b)=>b.severity-a.severity)[0];
+  if(worst)Object.assign(r,{code:worst.code,level:worst.severity,status:worst.description,updated:worst.stamp});
+  if(r.closures?.some(v=>/^full$/i.test(v.type)&&/^(mainline|conventional hwy)$/i.test(v.facility)))Object.assign(r,{level:5,status:"Active full roadway closure reported in corridor",blocked:true});
+  if(!r.closures&&num(r.level)&&r.level<5){r.level=null;r.status="Closure feed unavailable. "+(r.status||"");}
+  r.title=levels[r.level]||"Conditions Unverified";
+ }
+ return {routes};
 }
 function updateSnow(){
- const snow=$("weather-snow"), w=snapshot.weather, age=Date.now()-modelValidMs(w);
- const active=fresh(snapshot,"weather",45)&&age>=-20*60000&&age<=45*60000&&[71,73,75,77,85,86].includes(w?.current?.weather_code)&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const snow=$("weather-snow"), w=snapshot.weather, age=Date.now()-Date.parse(w?.valid_utc);
+ const active=fresh(snapshot,"weather",45)&&age>=-5*60000&&age<=90*60000&&["light","snow","heavy","blizzard"].includes(weatherKind(w?.condition))&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(!active){snow.hidden=true;snow.replaceChildren();return;}
  if(!snow.hidden)return;
  snow.hidden=false;
  for(let i=0;i<27;i++){const f=el("span","weather-flake");f.style.setProperty("--left",Math.random()*100+"%");f.style.setProperty("--size",(2+Math.random()*3)+"px");f.style.setProperty("--fall",(12+Math.random()*16)+"s");f.style.setProperty("--delay",(-Math.random()*24)+"s");f.style.setProperty("--drift",(Math.random()*64-32)+"px");snow.append(f);}
  snow.append(el("div","snowbank"));
 }
-const weatherNames = {0:"Clear",1:"Mostly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Freezing fog",51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",56:"Freezing drizzle",57:"Freezing drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",66:"Freezing rain",67:"Freezing rain",71:"Light snow",73:"Snow",75:"Heavy snow",77:"Snow grains",80:"Rain showers",81:"Rain showers",82:"Heavy rain showers",85:"Snow showers",86:"Heavy snow showers",95:"Thunderstorm",96:"Thunderstorm",99:"Thunderstorm"};
-function renderWeather(data) {
- const w=data.weather?.current||{}, host=$("weather"); host.replaceChildren();
- const code=weatherNames[w.weather_code]||"Conditions unavailable";
- const main=el("div","weather-main"); main.append(el("span","weather-icon",[71,73,75,77,85,86].includes(w.weather_code)?"❄":w.weather_code===0?"☀": "☁"),el("div","weather-temp",safe(w.temperature_2m,"°")),el("div","weather-desc",code));host.append(main);
- const metrics=el("div","weather-metrics");
- [["Feels like",safe(w.apparent_temperature,"°F")],["Wind",safe(w.wind_speed_10m," mph")],["Gusts",safe(w.wind_gusts_10m," mph")]].forEach(([a,b])=>{const n=el("div","metric");n.append(el("small","",a),el("strong","",b)); metrics.append(n);});host.append(metrics);
- $("weather-note").textContent=data.weather ? `Model estimate at ${Number.isFinite(data.weather.elevation_ft)?data.weather.elevation_ft.toLocaleString():"unknown elevation"} ft · valid ${(data.weather.valid_utc?new Date(data.weather.valid_utc).toLocaleString("en-US",{timeZone:"America/Los_Angeles",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):String(w.time||"").replace("T"," "))} PT · Open-Meteo` : "Mountain weather unavailable.";
+let audioCtx,soundOn=true;
+try{soundOn=localStorage.getItem("portal-audio")!=="off";}catch{}
+function chime(event,index=0){
+ if(!soundOn||document.hidden)return;
+ try{
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  audioCtx??=new C();if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
+  const notes={tap:[530,790],star:[784,1175,1568],reveal:[330,495,660],finish:[523,659,784,1047],refresh:[440,659,880],tier:[392*Math.pow(2,index/12)],ski:[523,587,659,784,880,1047,1175,1319].slice(index%8,index%8+1),failure:[440,330]}[event];
+  const light=["tap","tier","ski"].includes(event);
+  notes.forEach((hz,i)=>{
+   const time=audioCtx.currentTime+i*(light ? .031 : .078),duration=light ? .105 : .46;
+   for(const [ratio,level] of [[1,light ? .034 : .048],[2.01,light ? .006 : .009]]){
+    const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+    osc.frequency.setValueAtTime(hz*ratio,time);osc.type="sine";
+    gain.gain.setValueAtTime(.0001,time);gain.gain.exponentialRampToValueAtTime(level,time+.008);gain.gain.exponentialRampToValueAtTime(.0001,time+duration);
+    osc.connect(gain);gain.connect(audioCtx.destination);osc.start(time);osc.stop(time+duration+.02);
+   }
+  });
+ }catch{}
 }
-function recentEvidence(data){
- const r=data.operations?.reported_snow||{};
- const available=fresh(data,"operations",30);
- const modeled=fresh(data,"forecast",150);
- return (available&&num(r.last48)?[24,48,72]:[24,72]).map(h=>{
-  const v=r["last"+h];
-  if(available&&num(v))return {hours:h,value:v,source:"Resort report",station:r.station};
-  const hasModel=modeled&&num(data.recent?.[h]);
-  return {hours:h,value:hasModel?data.recent[h]:null,source:hasModel?"Model estimate":"Unavailable",station:"Upper mountain"};
- });
+function setSound(){
+ for(const b of document.querySelectorAll(".sound-toggle")){
+  b.textContent=soundOn?"♪ Sound on":"Sound off";b.setAttribute("aria-pressed",String(soundOn));
+  b.onclick=()=>{soundOn=!soundOn;try{localStorage.setItem("portal-audio",soundOn?"on":"off");}catch{}setSound();if(soundOn)chime("star");};
+ }
 }
-function renderRecent(data) {
+setSound();
+document.addEventListener("click",event=>{
+ const b=event.target.closest("button,summary");
+ if(!b||b.matches(".sound-toggle")||!event.isTrusted)return;
+ if(b.matches(".plank"))chime("ski",[...b.parentElement.children].indexOf(b));
+ else if(b.matches(".favorite"))chime("star");
+ else if(b.matches(".proceed,#powder-button,#jerry-button"))chime("reveal");
+ else chime("tap");
+},true);
+const weatherKind=label=>{
+ const text=String(label||"").toLowerCase();
+ if(/blizzard/.test(text))return "blizzard";
+ if(/sleet|mix|rain.*snow|snow.*rain/.test(text))return "mix";
+ if(/snow|flurr/.test(text))return /heavy|intense/.test(text)?"heavy":/light|flurr/.test(text)?"light":"snow";
+ if(/rain|drizzle|showers|thunder/.test(text))return "rain";
+ if(/fog|mist|haze/.test(text))return "fog";
+ if(/partly|mostly sunny|mostly clear|scattered|few cloud/.test(text))return "part";
+ if(/overcast|cloud/.test(text))return "cloud";
+ if(/clear|sunny|fair/.test(text))return "clear";
+ return "unknown";
+};
+let weatherFrame=0;
+function weatherArt(canvas,w,day){
+ const ctx=canvas.getContext("2d");if(!ctx)return;
+ const kind=weatherKind(w.condition),night=day===0;
+ const cloudy=["rain","fog","snow","heavy","light","blizzard","cloud","mix"].includes(kind),neutral=kind==="unknown"||day!==0&&day!==1;
+ const sky=neutral?["#344363","#57698b","#8298bc","#b3c8d9"]:night?["#171447","#35296d","#694b9b","#c47baf"]:cloudy?["#333565","#556098","#8c98c2","#d0c6e2"]:["#2465b4","#3d9bdb","#80daed","#ffe9a6"];
+ const W=192,H=82;canvas.width=W;canvas.height=H;
+ const rect=(x,y,a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(a),Math.round(b));};
+ const orb=(x,y,r,c)=>{for(let i=-r;i<=r;i++){const dx=Math.floor(Math.sqrt(r*r-i*i));rect(x-dx,y+i,dx*2+1,1,c);}};
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ let last=-100;
+ function paint(ms){
+  if(!canvas.isConnected)return;
+  if(!reduce)weatherFrame=requestAnimationFrame(paint);
+  if(ms-last<75)return;last=ms;
+  const t=ms/90;
+  sky.forEach((color,i)=>rect(0,i*14,W,42,color));
+  if(night&&!neutral)for(let i=0;i<50;i++)rect(i*73%W,i*19%42,1,1,Math.sin(t*.18+i)>.18?"#fff9d9":"#aaa3ed");
+  if(!neutral&&(!cloudy||kind==="part")){
+   if(night){orb(147,20,10,"#fffac8");orb(143,17,9,sky[1]);}
+   else{
+    for(let i=0;i<12;i++){const a=i*Math.PI/6+t*.012;rect(144+Math.cos(a)*16,20+Math.sin(a)*16,2,2,"#ffed9a");}
+    orb(145,21,12,"#ffb94d");orb(145,20,10,"#ffec83");rect(136,23,19,1,"#ffc765");rect(137,26,15,1,"#ffc765");
+   }
+  }
+  const n=cloudy?11:kind==="part"?4:0;
+  for(let j=0;j<n;j++){
+   const x=(j*71+18+t*(.12+j%3*.09))%264-48,y=4+j*13%26;
+   const c=night?"#71639c":cloudy?"#aabadd":"#fffaf0";
+   rect(x,y+6,49,4,c);rect(x+6,y+2,36,5,c);rect(x+16,y-2,15,5,c);rect(x+4,y+10,44,2,night?"#504779":"#769bcd");
+  }
+  function peak(x,y,r,bg,shade){
+   for(let k=-r;k<=r;k++){
+    const a=Math.abs(k)/r,h=y+Math.round((76-y)*a+1.4*Math.sin(k*.7)+.8*Math.sin(k*1.9));
+    rect(x+k,h,1,82-h,k<0?bg:shade);
+    const ice=Math.max(0,13-Math.round(a*22+Math.sin(k*.43)*3));
+    rect(x+k,h,1,ice,k<0?"#f9fbff":"#b8c9ef");
+   }
+  }
+  peak(177,30,59,"#868dc6","#515796");peak(44,32,61,"#7978bf","#4d4d98");peak(108,24,57,"#6b77b6","#343779");peak(74,43,47,"#5960a6","#2d3267");
+  for(let x=0;x<W;x++){
+   const y=63+6*Math.sin(x*.048);rect(x,y,1,30,"#b3cef6");rect(x,73+4*Math.sin(x*.061),1,20,"#eff8ff");
+  }
+  for(let i=0;i<31;i++){
+   const x=i*47%W,base=71+Math.round(4*Math.sin(x*.05)),size=6+i%11;
+   for(let j=0;j<size;j++){const d=Math.floor((j*.58+j%4)/3);rect(x-d,base-size+j,2*d+1,1,j%5===1?"#81b4e2":"#192e5d");}
+  }
+  // A ski hut, glowing windows and drifting chimney smoke.
+  rect(139,59,24,13,"#6d2b53");rect(157,51,3,9,"#3c234d");
+  for(let j=0;j<10;j++)rect(148-j,50+j,6+j*2,1,j<7?"#f4f4ff":"#4d254c");
+  for(let j=0;j<3;j++)rect(142+j*7,62,4,5,night?"#ffbf54":"#ffda84");
+  for(let j=0;j<4;j++){const h=(j*4+t*.35)%17;rect(157+h/2,49-h,2+h/6,2,"#ffffff88");}
+  if(kind==="fog"||kind==="blizzard")for(let j=0;j<7;j++)rect(0,21+j*8,192,7,"#e1edfb66");
+  const counts={mix:85,rain:85,light:36,snow:90,heavy:195,blizzard:315};
+  for(let i=0;i<(counts[kind]||0);i++){
+   const rain=kind==="rain"||kind==="mix"&&i%2,blow=kind==="blizzard";
+   const y=(i*23+t*(rain?5:1+i%3*.45))%H;
+   const drift=blow?7:clamp((w.current.wind_speed_10m||0)/35,0,2);
+   const x=(i*83+t*drift+Math.cos(i+t/8)*2+W)%W;
+   rect(x,y,blow?4:1,rain?4:1,rain?"#a3e2ff":"#fff");
+  }
+ }
+ paint(0);
+}
+function renderWeather(d){
+ cancelAnimationFrame(weatherFrame);
+ const host=$("weather"),w=d.weather,c=w?.current;host.replaceChildren();
+ if(!c){host.append(el("p","note","Current mid-mountain weather unavailable."));$("weather-note").textContent="Waiting for a recent resort reading.";return;}
+ const art=el("canvas"),scene=el("div","wx-scene"),text=el("div","wx-label");
+ art.setAttribute("aria-hidden","true");text.append(el("strong","",safe(c.temperature_2m,"°F")),el("span","",w.condition||"Sky unavailable"));
+ scene.append(art,text);host.append(scene);weatherArt(art,w,d.isDay);
+ const stats=el("div","wx-stats");
+ for(const [k,v,u] of [["Wind chill",c.apparent_temperature,"°F"],["Wind",c.wind_speed_10m," mph"],["Gusts",c.wind_gusts_10m," mph"],["Humidity",c.humidity,"%"]]){
+  const cell=el("div");cell.append(el("small","",k),el("strong","",safe(v,u)));stats.append(cell);
+ }
+ host.append(stats);$("weather-note").textContent=w.station+" · "+shortPT(w.valid_utc)+" · Resort feed";
+}
+let compared="Median";
+function renderHistory(s){
+ const host=$("history"),h=s?.history;host.replaceChildren();
+ const title=el("div","compare-head");
+ title.append(el("h3","","On this day · "+formatChartDate(todayPT())));addLink(title,"USDA SNOTEL 784 · 8,010 ft","https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=784");host.append(title);
+ if(!h||h.date!==todayPT()){host.append(el("p","note","Same-date snow depth unavailable."));return;}
+ const values=h.years.map(y=>y.inches).filter(num),mid=median(values),options=[{year:"Median",inches:mid},...h.years];
+ const headline=el("p","compare"),legend=el("div","legend9"),chart=el("div","years9");
+ headline.setAttribute("aria-live","polite");legend.append(el("span","","Today · "+inches(h.depth)),el("span","","Past depth"),el("span","","Median · "+inches(mid)));
+ const max=Math.max(h.depth||0,...values,1),scale=n=>100*n/max+"%";
+ function choose(item){
+  compared=item.year;const delta=num(h.depth)&&num(item.inches)?h.depth-item.inches:null;
+  const ref=item.year==="Median"?"the historical median":String(item.year);
+  headline.textContent=!num(h.depth)?"Today’s station reading is unavailable.":!num(delta)?"Historical readings unavailable.":(delta===0?"Same depth as "+ref:inches(Math.abs(delta))+(delta>0?" deeper":" shallower")+" than "+ref)+" · "+inches(h.depth)+" vs "+inches(item.inches);
+  [...chart.children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.year===String(compared))));
+ }
+ const sorted=[options[0],...h.years.slice().reverse()];
+ for(const item of sorted){
+  const btn=el("button","history-col"),bars=el("span","depth-track"),front=el("i","then"),back=el("i","today");
+  btn.dataset.year=String(item.year);btn.disabled=!num(item.inches);
+  if(num(h.depth)){back.style.height=scale(h.depth);bars.append(back);}
+  if(num(item.inches)){front.style.height=scale(item.inches);bars.append(front);}
+  if(num(mid)){const line=el("i","mid-line");line.style.bottom=scale(mid);bars.append(line);}
+  btn.append(el("strong","",inches(item.inches)),bars,el("small","",item.year));
+  btn.onclick=()=>choose(item);btn.addEventListener("focus",btn.onclick);chart.append(btn);
+ }
+ choose(options.find(item=>item.year===compared&&num(item.inches))||options[0]);
+ host.append(headline,legend,chart,el("p","note","Select a year to compare. All bars use the same USDA station, separate from the resort sensors above. Median based on "+values.length+" of the past 10 years."));
+}
+
+function recentEvidence(d){
+ const r=d.operations?.reported_snow;
+ return (num(r?.last48)?[24,48,72]:[24,72]).map(h=>({hours:h,value:r?.["last"+h],source:num(r?.["last"+h])?"Resort report":"Unavailable",station:r?.station}));
+}
+function renderRecent(data){
  const host=$("recent");host.replaceChildren();
  const rows=recentEvidence(data);host.style.gridTemplateColumns="repeat("+rows.length+",minmax(0,1fr))";
- rows.forEach(r=>{const n=el("div","lead");n.append(el("div","d","Past "+r.hours+" hours"),el("div","v",inches(r.value)),el("div","s",r.source));n.title=r.station||"";host.append(n);});
+ rows.forEach(r=>{const card=el("div","lead");card.append(el("div","d","Past "+r.hours+" hours"),el("div","v",inches(r.value)),el("div","s",r.source));host.append(card);});
  const r=data.operations?.reported_snow;
- const sources=[];
- if(rows.some(row=>row.source==="Resort report"))sources.push((r?.station||"Resort report")+(r?.surface?" · "+r.surface:""));
- if(rows.some(row=>row.source==="Model estimate"))sources.push("Upper mountain model · collected "+ageText(sectionStamp(data,"forecast")));
- $("recent-note").textContent=sources.join(" / ")||"Recent snowfall unavailable.";
-}
-function renderHistory(s){
- const host=$("history"),h=s?.history,now=todayPT();host.replaceChildren();
- host.append(el("h3","","On this day · "+formatChartDate(now)),el("p","note","USDA Palisades Tahoe SNOTEL 784 · 8,010 ft · one station across years. The three resort sensors above are separate."));
- addLink(host,"USDA station reports","https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=784");
- if(!h||h.date!==now){host.append(el("p","note","Waiting for today’s station history."));return;}
- const years=h.years.filter(y=>num(y.inches)),values=years.map(y=>y.inches).sort((a,b)=>a-b);
- const median=values.length?(values[Math.floor((values.length-1)/2)]+values[Math.floor(values.length/2)])/2:null;
- const summary=el("p","compare"),chart=el("div","years"),m=Math.max(...values,h.depth||0,1);
- const show=(btn,name,n)=>{
-  for(const b of chart.children)b.setAttribute("aria-pressed",String(b===btn));
-  const delta=num(h.depth)&&num(n)?h.depth-n:null;
-  summary.textContent="Today "+(num(h.depth)?inches(h.depth):"pending")+"   /   "+name+" "+inches(n)+(num(delta)?"   ·   "+(delta===0?"Even":inches(Math.abs(delta))+(delta>0?" deeper today":" shallower today")):"");
- };
- const options=[{year:"Median",inches:median},...h.years];
- for(const y of options){
-  const b=el("button"),bar=el("i");b.disabled=!num(y.inches);
-  bar.style.height=((y.inches||0)/m*58)+"px";b.append(el("strong","",inches(y.inches)),bar,el("span","",y.year));
-  b.onclick=()=>show(b,y.year,y.inches);b.addEventListener("focus",b.onclick);chart.append(b);
- }
- summary.setAttribute("aria-live","polite");show(chart.firstElementChild,"Median",median);
- host.append(summary,chart,el("p","note","Choose a year to compare. Median uses "+years.length+" available readings from the prior ten years. Dashes indicate missing observations."));
+ $("recent-note").textContent=r?[r.station,r.surface,"Report updated "+ageText(r.stamp)].filter(Boolean).join(" · "):"No recent resort measurements available.";
 }
 let spanDays=30;
 // Paint a small original pixel scene at a fixed vertical resolution, independent of data values.
 function pixelRidge(){
  const canvas=$("ridge"),ctx=canvas.getContext?.("2d");if(!ctx)return;
- let paused=matchMedia("(prefers-reduced-motion: reduce)").matches,visible=true,frame=0,t=0,last=0,back;
- const toggle=$("arcade-motion");
+ let visible=true,frame=0,t=0,last=0,back;
+
  function backdrop(){
   canvas.width=Math.max(144,Math.round(canvas.clientWidth/3));canvas.height=126;
   const w=canvas.width,c=document.createElement("canvas");c.width=w;c.height=126;const g=c.getContext("2d");
@@ -870,7 +1188,7 @@ function pixelRidge(){
  function draw(now){
   frame=0;if(!visible)return;
   if(!back)backdrop();
-  if(!last||now-last>=80||paused){
+  if(!last||now-last>=80){
    last=now;const w=canvas.width;ctx.drawImage(back,0,0);
    for(let k=0;k<w+50;k+=50){
     const x=Math.floor((k+t/3)%(Math.ceil(w/50)*50+50))-10,y=Math.floor(12+x*23/w);
@@ -879,13 +1197,11 @@ function pixelRidge(){
     ctx.fillStyle="#302664";ctx.fillRect(x-2,y+6,2,3);ctx.fillRect(x+1,y+6,2,3);
    }
    ctx.fillStyle="#ffffffbb";for(let i=0;i<w/3;i++)ctx.fillRect(Math.floor((71*i+3*Math.sin((t+i)/11)+w)%w),Math.floor((i*47+t*(1+i%3)*.25)%108),1,1);
-   if(!paused)t++;
+   t++;
   }
-  if(!paused)frame=requestAnimationFrame(draw);
+  frame=requestAnimationFrame(draw);
  }
  function reset(){cancelAnimationFrame(frame);last=0;draw(0);}
- function controls(){toggle.textContent=paused?"Play":"Pause";toggle.setAttribute("aria-pressed",String(!paused));}
- toggle.onclick=()=>{paused=!paused;controls();reset();};controls();
  if(typeof IntersectionObserver!=="undefined")new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;reset();}).observe(canvas);
  if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{back=null;reset();}).observe(canvas);
  reset();
@@ -935,8 +1251,8 @@ function renderSeason(data){
  }
 }
 const tiers={
- powder:[["Dirt Patrol",0,"Extremely thin coverage"],["Core Shot Casino",10,"Coverage is a gamble"],["Rock Ski Roulette",20,"A rough outing"],["Earning Your Turns",30,"Choose your laps carefully"],["Better Than Work",40,"A few redeeming turns"],["Worth the Wax",50,"A solid day out"],["Certified Rip Day",60,"Room for another lap"],["Call in Sick",70,"Clear the morning"],["All-Time Territory",80,"One for the scrapbook"],["Skip Your Wedding",90,"Send regrets from the lift"],["Quit Your Job",97,"Forward your mail to Olympic Valley"]],
- jerry:[["Private Mountain",0,"Did everyone else forget it snowed?"],["Local's Lap",15,"The regulars have the run of the place."],["Jerry Sightings",30,"Rental skis spotted in the wild."],["Jerry Season",40,"The migration has begun."],["Pizza Party",55,"French fries are officially optional."],["Goggle Gap Apocalypse",70,"Thousands of exposed foreheads. One mountain."],["Jerrygeddon",80,"The rental shop has run out of confidence."],["Absolute Cod Fest",90,"Peak cod density in Olympic Valley."]]
+ powder:[["Dirt Patrol",0,"Little powder potential"],["Dust on the Crust",10,"Slim odds for soft turns"],["Groomer Day",20,"Save your powder skis"],["Earning Your Turns",30,"Choose your laps carefully"],["Better Than Work",40,"A few redeeming turns"],["Worth the Wax",50,"A solid day out"],["Certified Rip Day",60,"Room for another lap"],["Call in Sick",70,"Clear the morning"],["All-Time Territory",80,"One for the scrapbook"],["Skip Your Wedding",90,"Send regrets from the lift"],["Quit Your Job",97,"Forward your mail to Olympic Valley"]],
+ jerry:[["Private Mountain",0,"Did everyone else forget it snowed?"],["Local's Lap",15,"The regulars have the run of the place."],["Jerry Sightings",30,"Rental skis spotted in the wild."],["Jerry Season",40,"The migration has begun."],["Goggle Gap Apocalypse",55,"Thousands of exposed foreheads. One mountain."],["Jerrygeddon",70,"The rental shop has run out of confidence."],["Absolute Cod Fest",80,"Peak cod density in Olympic Valley."],["Kilcarr's Hell",90,"The lift line has its own ZIP code."]]
 };
 const jerryColors=["#9bdcff","#46cec4","#8bdb8b","#ffe27a","#ffbe55","#ff9152","#ff6569","#cf2d58"];
 const jerryTier=n=>tiers.jerry.filter(t=>n>=t[1]).at(-1);
@@ -951,44 +1267,15 @@ function jerryDays(d){
 function currentJerry(d){
  const result=jerryDays(d).find(r=>r.date===todayPT());
  if(!result)return {error:"Waiting for the next Jerry Index collection."};
- const old=result.mode==="Forecast"||Date.now()-Date.parse(result.asof)>30*60000;
- if(old&&result.mode!=="Evening recap")return {...result,confidence:"Low",delayed:true};
+
  return result;
 }
 function disclosure(parent,name,id){
  const box=el("details","jerry-details");box.id=id;box.append(el("summary","",name));parent.append(box);return box;
 }
-function feedbackForm(host,r){
- const key="palisades-jerry-v2-feedback";
- const box=disclosure(host,"How close was it?","jerry-feedback");
- box.append(el("p","note","Compare today’s estimate with what you saw. Saved on this device only."));
- const select=el("select");select.setAttribute("aria-label","How accurate was the crowd estimate?");
- ["Choose a rating","Way too low","Slightly too low","Spot on","Slightly too high","Way too high"].forEach((s,i)=>{const o=el("option","",s);o.value=i?String(i):"";select.append(o);});
- const actual=el("input");actual.type="number";actual.min="0";actual.max="100";actual.step="1";actual.placeholder="0–100 (optional)";actual.setAttribute("aria-label","Your crowd score, zero to one hundred");
- const save=el("button","","Save rating"),line=el("div","jerry-form"),msg=el("p","note");msg.setAttribute("role","status");
- const read=()=>JSON.parse(localStorage.getItem(key)||"{}");
- const history=el("p","note");
- function review(log){
-  const matched=Object.values(log).filter(v=>num(v.actual)&&num(v.predicted));
-  if(!matched.length){history.textContent="Add your own 0–100 score to track the average difference over time.";return;}
-  const bias=matched.reduce((total,v)=>total+v.predicted-v.actual,0)/matched.length;
-  history.textContent="Across "+matched.length+" personal score"+(matched.length===1?"":"s")+", the average estimate was "+(Math.abs(bias)<.05?"on target.":Math.abs(bias).toFixed(1)+" points "+(bias>0?"high.":"low."))+" Feedback does not change the model.";
- }
- try{review(read());}catch{}
- try{const entry=read()[r.date];if(entry){select.value=entry.rating;actual.value=entry.actual??"";msg.textContent="Saved for this ski day · original estimate "+entry.predicted+"/100.";}}catch{}
- save.onclick=()=>{
-  const value=actual.value===""?null:Number(actual.value);
-  if(!select.value||!actual.checkValidity()||(value!==null&&!Number.isInteger(value))){msg.textContent="Choose a rating and enter a whole number from 0 to 100 or leave it blank.";return;}
-  try{
-   const log=read();log[r.date]={rating:select.value,actual:value,predicted:r.score,asof:r.asof,mode:r.mode};
-   localStorage.setItem(key,JSON.stringify(log));review(log);msg.textContent="Saved on this device · "+Object.keys(log).length+" ski day(s) logged.";
-  }catch{msg.textContent="This browser couldn’t save your rating.";}
- };
- line.append(select,actual,save);box.append(line,msg,history);
-}
-function attachWeek(host,day){
- const week=el("div","jerry-week");week.setAttribute("role","group");week.setAttribute("aria-label","Crowd outlook by ski day");
- const days=jerryDays(snapshot);
+function attachWeek(host,day,stash=false){
+ const week=el("div","jerry-week");week.setAttribute("role","group");week.setAttribute("aria-label",stash?"Powder outlook by ski day":"Crowd outlook by ski day");
+ const days=stash?snapshot.powder||[]:jerryDays(snapshot);
  days.forEach(r=>{
   const diff=daysBetween(todayPT(),r.date);
   const label=diff===0?"Today":diff===1?"Tomorrow":dayName(r.date)+" "+Number(r.date.slice(-2));
@@ -998,6 +1285,11 @@ function attachWeek(host,day){
   b.style.setProperty("--tier",available?tint(r.score):"var(--line)");
   b.append(el("span","",label),el("strong","",available?String(r.score):r.closed?"Closed":"—"));
   b.onclick=()=>{
+   if(stash){
+    if(stashDate===r.date)return;
+    stashDate=r.date;showStash(snapshot.powder[0]);
+    host.querySelector('[data-day="'+r.date+'"]')?.focus({preventScroll:true});return;
+   }
    if(chosenDay===r.date)return;
    chosenDay=r.date;showJerry(false);
    host.querySelector('[data-day="'+r.date+'"]')?.focus({preventScroll:true});
@@ -1014,7 +1306,7 @@ function showJerry(animate=false,provided=null){
  if(!r||r.date===todayPT())r=today;
  chosenDay=r.date||null;
  const isToday=chosenDay===todayPT();
- const oldFeedback=$("jerry-feedback");
+
  const focusedDay=host.contains(document.activeElement)?document.activeElement?.dataset?.day:null;
  host.replaceChildren();attachWeek(host,chosenDay);
  if(focusedDay&&/^\d{4}-\d{2}-\d{2}$/.test(focusedDay))host.querySelector('[data-day="'+focusedDay+'"]')?.focus({preventScroll:true});
@@ -1022,7 +1314,7 @@ function showJerry(animate=false,provided=null){
  const age=r.delayed?" · Delayed":"";
  host.append(el("p","jerry-date",formatChartDate(r.date)+" · "+r.mode+" · "+shortPT(r.asof)+age));
  if(r.error||r.closed||!num(r.score)){
-  host.append(el("p","note",r.closed?"All listed lifts closed · The Jerrys have been contained.":r.error||"Score unavailable."));return;
+  host.append(el("p","note",r.closed?r.why:r.error||"Score unavailable."));return;
  }
  const board=el("div","score-board");board.dataset.kind="jerry";
  const value=el("div","score-number"),desc=el("div","score-title"),picked=jerryTier(r.score);
@@ -1032,11 +1324,11 @@ function showJerry(animate=false,provided=null){
  }
  if(animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
   const start=performance.now();
-  function tick(t){if(!board.isConnected)return;const f=clamp((t-start)/1900,0,1);paint(Math.round(r.score*(1-(1-f)**3)),f===1);if(f<1)requestAnimationFrame(tick);}
+  function tick(t){if(!board.isConnected)return;const f=clamp((t-start)/1900,0,1);paint(Math.round(r.score*(1-(1-f)**3)),f===1);if(f<1)requestAnimationFrame(tick);else chime("finish");}
   paint(0,false);requestAnimationFrame(tick);
  }else paint(r.score,true);
- host.append(el("p","jerry-story",r.why),el("p","note",r.confidence+" input confidence · "+r.sky+" · "+inches(r.snow)+(isToday?" in 24h":" modeled by 9 AM")));
- if(r.delayed)host.append(el("p","note err","Showing the last published estimate. Collection is delayed."));
+ host.append(el("p","jerry-story",r.why),el("p","note",r.confidence+" input confidence · "+r.sky+" · "+inches(r.snow)+(isToday?" in 24h":" forecast by 9 AM")));
+
  const sides=Object.entries(r.sides||{});
  if(sides.length){
   const grid=el("div","side-grid");
@@ -1067,268 +1359,191 @@ function showJerry(animate=false,provided=null){
  });levels.append(list);
  const refs=disclosure(host,"Sources & method","jerry-sources");
  refs.append(el("p","note","The portal estimates demand and lift pressure. Weights are experimental. Confidence describes input coverage, not prediction accuracy. No skier counts, live parking occupancy or measured lift waits are included."));
- refs.append(el("p","note","Calendar and breaks share one 30-point allowance. Fresh snow adds up to 20. Daytime appeal uses the 9 AM–3 PM mountain model. Lift weights are 3 for major access, 2 for distribution and 1 for other lifts. They approximate access, not rider throughput."));
- refs.append(el("p","note","Forecast days omit live lift and road effects. Today’s recap uses the last saved daytime assessment through 3:30 PM Pacific. Selected district breaks, pass dates and events are manually sourced for 2026–27 only."));
- for(const [k,t] of Object.entries(r.sources||{}))refs.append(el("p","note",({forecast:"Model",operations:"Resort",roads:"Caltrans"})[k]+" · "+new Date(t).toLocaleString("en-US",{timeZone:"America/Los_Angeles"})+" PT"));
+ refs.append(el("p","note","Calendar and breaks share one 30-point allowance. Fresh snow adds up to 20. Daytime appeal uses the 9 AM–3 PM mountain forecast. Lift weights are 3 for major access, 2 for distribution and 1 for other lifts. They approximate access, not rider throughput."));
+ refs.append(el("p","note","Forecast days omit live lift and road effects. Today uses live lift access during ski hours. Selected district breaks, pass dates and events are manually sourced for 2026–27 only."));
+ for(const [k,t] of Object.entries(r.sources||{}))refs.append(el("p","note",({forecast:"Forecast",operations:"Resort",roads:"Caltrans"})[k]+" · "+new Date(t).toLocaleString("en-US",{timeZone:"America/Los_Angeles"})+" PT"));
  const links=el("div","jerry-refs");
  for(const [name,url] of Object.entries(snapshot.jerry?.refs||{})){
   if(typeof url==="string"&&url.startsWith("https://"))addLink(links,name,url);
  }
  refs.append(links);
- if(isToday){if(oldFeedback?.dataset.date===r.date&&oldFeedback.dataset.score===String(r.score))host.append(oldFeedback);else{feedbackForm(host,r);const feedback=$("jerry-feedback");feedback.dataset.date=r.date;feedback.dataset.score=String(r.score);}}
+
  open.forEach(id=>{const node=$(id);if(node)node.open=true;});
 }
-function scoreKey(kind){
- if(kind==="jerry")return JSON.stringify([snapshot.jerry?.generated,todayPT(),currentJerry(snapshot).delayed]);
- return JSON.stringify([todayPT(),pacificHour(),preference,...["operations","forecast","snowbase"].map(k=>sectionStamp(snapshot,k)),fresh(snapshot,"operations",30),fresh(snapshot,"forecast",150),fresh(snapshot,"snowbase",150),currentJerry(snapshot).delayed]);
-}
+function scoreKey(kind){return snapshot.generated||"initial";}
 function syncScores(){
  for(const kind of unsealed){
   if(animating.has(kind))continue;
   const key=scoreKey(kind);
   if(key===signatures[kind])continue;
   const wrap=$(kind+"-result");
-  if(wrap.contains(document.activeElement)&&document.activeElement.closest("#jerry-feedback, #stash-feedback"))continue;
+
   signatures[kind]=key;
   if(kind==="jerry")showJerry(false);
   else calculate(kind,scoreFor(kind,snapshot));
  }
 }
 
-// Each component is evaluated on its own scale. Omitted inputs never earn points.
-const profiles={
- "All-Mountain":{}, "Powder Hound":{fresh:2,surface:1.2},
- "Former Racer":{surface:1.6,visibility:1.4,fresh:.4},
- "Tree Skier":{base:1.6,fresh:1.4,wind:.7},
- "Spring Enthusiast":{cycle:2,temp:1.4},
- "Ski Instructor":{access:1.8,visibility:1.6,wind:1.3}
-};
-let preference="All-Mountain";
-try{const v=localStorage.getItem("stash-profile");if(Object.hasOwn(profiles,v))preference=v;}catch{}
-const stashWeights={
- Powder:[15,25,15,0,10,10,10,15],Groomer:[15,30,5,0,10,10,15,15],Spring:[15,25,0,15,10,10,10,15]
-};
-const threshold=(n,pairs,fallback=0)=>num(n)?pairs.find(([low])=>n>=low)?.[1]??fallback:null;
-function surfaceGrade(surface){
- const s=String(surface||"").toLowerCase().replace(/[-_]/g," ");
- // Mixed descriptions use the least favorable explicitly reported condition.
- const grades=[[/bare|thin cover/,0],[/\bice\b|icy/,3],[/crust/,6],[/wet|slush/,10],[/variable|mixed/,12],
-  [/hard ?pack|firm/,17],[/chalk/,20],[/packed powder|machine packed/,21],[/groom|corduroy/,23],[/corn/,24],[/\bpowder\b/,25]];
- return grades.find(([pattern])=>pattern.test(s))?.[1]??null;
+const calendarRefs={"Federal holidays": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/", "San Francisco (winter)": "https://www.sfusd.edu/announcements/2026-12-17-winter-break-2026", "Sacramento City": "https://www.scusd.edu/families/academic-calendars", "Oakland": "https://resources.finalsite.net/images/v1782757441/ousdorg/f6utnrwbugohv0jjxre4/ENGLISH-OUSD-Calendar-2026-272.pdf", "Palo Alto": "https://resources.finalsite.net/images/v1728448938/pausdorg/wrwwwr7oxxyenp7ysq7a/SchoolYearCalendar2026-27.pdf", "San José": "https://resources.finalsite.net/images/v1752527482/sjusdorg/aiso1sbnfr5n1sdq46dn/2026-2027SJUSDStudentCalendar.pdf", "Washoe (balanced)": "https://resources.finalsite.net/images/v1782862820/washoeschoolsnet/klr8ydkbz96ll9ncz8gm/2026-27SCHOOLCALENDARS.pdf", "Ikon Base": "https://www.ikonpass.com/en/help/blackout-dates/what-are-the-ikon-base-pass-blackout-dates", "Opening weekend": "https://www.palisadestahoe.com/events-and-activities/events-calendar/opening-day", "Pain McShlonkey Classic": "https://www.palisadestahoe.com/events-and-activities/events-calendar/pain-mcshlonkey-classic", "Mothership Classic": "https://www.palisadestahoe.com/events-and-activities/events-calendar/mothership-classic", "Mountain Report": "https://www.palisadestahoe.com/mountain-information/mountain-report", "Weather forecast": "https://open-meteo.com/en/docs", "Roads": "https://quickmap.dot.ca.gov/", "Parking reservations": "https://www.palisadestahoe.com/plan-your-visit/pre-arrival-guide"};
+const schoolDates={"San Francisco (winter)": [[1221, 101]], "Sacramento City": [[1123, 1127], [1221, 104], [322, 329]], "Oakland": [[1123, 1127], [1221, 104], [329, 402]], "Palo Alto": [[1123, 1127], [1221, 104], [211, 212], [405, 409]], "San José": [[1125, 1127], [1221, 101], [215, 219], [405, 409]], "Washoe (balanced)": [[1125, 1127], [1218, 104], [322, 402]]};
+const eventsByDay={"2026-11-21": ["Opening weekend", 5], "2026-11-22": ["Opening weekend", 5], "2027-03-20": ["Pain McShlonkey Classic", 4], "2027-03-21": ["Mothership Classic", 4]};
+const easterDates={"2026": "2026-04-05", "2027": "2027-03-28", "2028": "2028-04-16", "2029": "2029-04-01", "2030": "2030-04-21", "2031": "2031-04-13", "2032": "2032-03-28", "2033": "2033-04-17", "2034": "2034-04-09", "2035": "2035-03-25", "2036": "2036-04-13", "2037": "2037-04-05", "2038": "2038-04-25", "2039": "2039-04-10", "2040": "2040-04-01", "2041": "2041-04-21", "2042": "2042-04-06", "2043": "2043-03-29", "2044": "2044-04-17", "2045": "2045-04-09", "2046": "2046-03-25", "2047": "2047-04-14", "2048": "2048-04-05", "2049": "2049-04-18", "2050": "2050-04-10", "2051": "2051-04-02", "2052": "2052-04-21", "2053": "2053-04-06", "2054": "2054-03-29", "2055": "2055-04-18", "2056": "2056-04-02", "2057": "2057-04-22", "2058": "2058-04-14", "2059": "2059-03-30", "2060": "2060-04-18", "2061": "2061-04-10", "2062": "2062-03-26", "2063": "2063-04-15", "2064": "2064-04-06", "2065": "2065-03-29", "2066": "2066-04-11", "2067": "2067-04-03", "2068": "2068-04-22", "2069": "2069-04-14", "2070": "2070-03-30", "2071": "2071-04-19", "2072": "2072-04-10", "2073": "2073-03-26", "2074": "2074-04-15", "2075": "2075-04-07", "2076": "2076-04-19", "2077": "2077-04-11", "2078": "2078-04-03", "2079": "2079-04-23", "2080": "2080-04-07", "2081": "2081-03-30", "2082": "2082-04-19", "2083": "2083-04-04", "2084": "2084-03-26", "2085": "2085-04-15", "2086": "2086-03-31", "2087": "2087-04-20", "2088": "2088-04-11", "2089": "2089-04-03", "2090": "2090-04-16", "2091": "2091-04-08", "2092": "2092-03-30", "2093": "2093-04-12", "2094": "2094-04-04", "2095": "2095-04-24", "2096": "2096-04-15", "2097": "2097-03-31", "2098": "2098-04-20", "2099": "2099-04-12", "2100": "2100-03-28"};
+// Calendar inputs mirror the published 2026–27 Jerry calendar. No extrapolation of school dates.
+function calendar(date){
+ const d=new Date(date+"T12:00Z"),year=d.getUTCFullYear(),md=(d.getUTCMonth()+1)*100+d.getUTCDate();
+ const covered=date>="2026-11-01"&&date<="2027-05-31";
+ const schools=covered?Object.keys(schoolDates).filter(k=>schoolDates[k].some(([a,b])=>a<=b?md>=a&&md<=b:md>=a||md<=b)):[];
+ const since=(month,day,n)=>{const first=Date.UTC(year,month-1,1,12);return (d-first)/864e5-((day-new Date(first).getUTCDay()+7)%7)-7*(n-1);};
+ let label="Regular calendar",hp=0;
+ const prior=n=>n>=-2&&n<=0;
+ if(md>=1226)[label,hp]=["Christmas week",30];
+ else if([1223,1224].includes(md))[label,hp]=["Christmas arrivals",25];
+ else if(md===1225)[label,hp]=["Christmas Day",15];
+ else if(md<=102)[label,hp]=["New Year",24];
+ else if(md>=1219)[label,hp]=["Early holiday travel",18];
+ else if(prior(since(1,1,3)))[label,hp]=["MLK weekend",27];
+ else if(prior(since(2,1,3)))[label,hp]=["Presidents’ weekend",30];
+ else if(since(2,1,3)>0&&since(2,1,3)<=4)[label,hp]=["Presidents’ week",27];
+ else if(since(11,4,4)>=0&&since(11,4,4)<=3)[label,hp]=["Thanksgiving weekend",15];
+ else if(easterDates[year]&&prior(daysBetween(easterDates[year],date)))[label,hp]=["Easter weekend",14];
+ const schoolPoints=[0,3,7,12,18,22,22][schools.length];
+ if(schoolPoints>hp)[label,hp]=["School breaks",schoolPoints];
+ return {label,hp,schools,covered,blackout:covered&&(md>=1226&&md<=1230||[116,117,213,214].includes(md)),event:eventsByDay[date],weekday:[12,4,0,1,3,9,15][d.getUTCDay()]};
 }
-function thaw(w,day){
- if(!num(day.freeze_hours)||!num(w.temp)||!num(w.sun))return null;
- const heat=w.temp+Math.min(6,w.sun/140);
- if(day.freeze_hours<2)return {name:"Weak overnight freeze",points:4};
- const [name,points]=threshold(heat,[[52,["Industrial Slush",2]],[44,["Mashed Potatoes",6]],[35,["Prime Corn",15]],[31,["Coming Online",9]]],["Ice Rink",3]);
- return {name,points};
-}
-const hourLabel=h=>(h%12||12)+(h>=12?" PM":" AM");
-const pacificHour=()=>Number(new Intl.DateTimeFormat("en-US",{hour:"numeric",hourCycle:"h23",timeZone:"America/Los_Angeles"}).format(new Date()));
-function inputs(d,date=todayPT()){
- const today=date===todayPT(), op=today&&fresh(d,"operations",30), day=fresh(d,"forecast",150)?d.ski_weather?.[date]:null;
- const access=op&&d.stash_access?.date===date&&pacificHour()>=9&&pacificHour()<16?d.stash_access:null;
- const records=recentEvidence(d),snow=today?records[0].value:day?.snow9;
- const older=today&&num(records.at(-1).value)&&num(snow)&&records[0].source===records.at(-1).source?Math.max(0,records.at(-1).value-snow):null;
- const report=op?d.operations?.reported_snow:null;
- const upper=d.snowbase?.readings?.find(r=>r.key==="upper"),base=fresh(d,"snowbase",150)?upper?.inches:null;
- const trails=op?(d.operations?.zones||[]).flatMap(z=>z.trails||[]):[];
- const open=trails.filter(t=>statusKind(t.status)==="open"),groomed=open.filter(t=>t.grooming==="Groomed");
- const surface=report?.surface,grade=surfaceGrade(surface);
- const mode=snow>=4||grade===25?"Powder":grade===24||(day?.temp>=36&&day?.freeze_hours>=2)?"Spring":"Groomer";
- return {date,today,access,day,snow,older,base,surface,grade,mode,open,groomed,trails,
-  source:today?records[0].source:"Forecast to 9 AM",station:today?records[0].station:null};
-}
-function stashGrade(x,w,capacity=x.access?.overall){
- const {day,base,snow,older,surface,grade,mode,source,access}=x;
- if(access?.none_open)return {closed:true,why:"All counted lifts are closed or on hold right now. No ski score until access is confirmed."};
- if(!day||!num(w?.temp)||!num(w.gust)||!num(base)||base<0||!num(snow)||snow<0)
-  return {error:"Waiting for an upper mountain base reading, 24-hour snow and a complete ski-day weather forecast."};
- const cycle=thaw(w,day);
- const temp=mode==="Spring"?threshold(w.temp,[[52,4],[45,7],[34,10],[28,7]],3):threshold(w.temp,[[50,3],[40,5],[34,7],[30,9],[20,10],[10,8],[0,5]],2);
- const wind=threshold(w.gust,[[65,0],[55,1],[45,3],[35,5],[25,7],[15,9]],10);
- const visibility=threshold(w.visibility,[[10000,10],[5000,9],[2000,7],[1000,5],[500,3],[200,1]]);
- const extras=Math.min(2,(older>=6?1:0)+(snow>0&&w.temp<=28?1:0)+(older>=12&&access?.reopened>0?1:0));
- const loss=(w.wet?4:0)+(w.gust>=45?2:0)+(w.temp>=36?2:0);
- const freshPts=clamp(threshold(snow,[[18,13],[12,12],[9,10],[6,8],[4,5],[2,3],[.000001,1]])+extras-loss,0,15);
- const basePts=threshold(base,[[72,15],[48,13],[36,10],[24,7],[12,4],[6,2]]);
- const accessPct=capacity?.percent;
- const components=[
-  ["base",(x.today?"Upper":"Current upper")+" base · "+inches(base),basePts,15],
-  ["surface","Surface · "+(surface||"unreported"),grade,25],
-  ["fresh",source+" · "+inches(snow),freshPts,15],
-  ["cycle","Freeze & thaw · "+(cycle?.name||"unavailable"),cycle?.points,15],
-  ["temp","Temperature · "+safe(w.temp,"°F"),temp,10],
-  ["wind","Gusts · "+safe(w.gust," mph"),wind,10],
-  ["visibility","Visibility · "+safe(w.visibility," m"),visibility,10],
-  ["access","Weighted lift access · "+safe(accessPct,"%"),accessPct,100]
- ];
- const parts=components.map(([key,label,value,range],i)=>{
-  const max=stashWeights[mode][i]*(profiles[preference][key]??1);
-  return {key,label,max,points:max&&num(value)?max*value/range:null};
- }).filter(p=>p.max);
- const known=parts.filter(p=>num(p.points)),sum=k=>known.reduce((n,p)=>n+p[k],0);
- const coverage=Math.round(100*sum("max")/parts.reduce((n,p)=>n+p.max,0));
- if(coverage<50)return {error:"Only "+coverage+"% of the weighted inputs are available for "+preference+". Waiting for more data."};
- const raw=Math.round(100*sum("points")/sum("max"));
- const score=Math.min(raw,base<6?9:base<12?19:base<24?49:100);
- const confidence=coverage>=95&&source==="Resort report"&&capacity&&num(grade)?"High":coverage>=75&&x.today?"Moderate":"Low";
- const why=mode+" mode · "+inches(snow)+" in 24h ("+source.toLowerCase()+"), "+safe(w.temp,"°F")+" and gusts to "+safe(w.gust," mph")+". "+(capacity?capacity.open+"/"+capacity.total+" counted lifts open.":"Lift access unconfirmed.");
- return {score,raw,parts,coverage,confidence,why,mode,cycle,base,loss,extras,visibility,wind,temp,freshPts};
-}
-function skiDay(x){
- const day=x.day;
- if(!day)return null;
- const radiation=(day.timeline||[]).filter(r=>r.hour<16&&num(r.sun));
- return {...day,sun:radiation.length>=6?radiation.reduce((a,r)=>a+r.sun,0)/radiation.length:null};
-}
-function scoreFor(kind,d){
- if(kind==="jerry")return currentJerry(d);
- const x=inputs(d);return stashGrade(x,skiDay(x));
-}
-function scoreTiers(kind,r){
- if(kind==="jerry"||!(r.base>=24))return tiers[kind];
- return tiers.powder.map((t,i)=>i<3?[["Stormbound","Rough Going","Tough Sledding"][i],t[1],"Conditions are limiting the day"]:t);
-}
-function sendVerdict(r,j,x){
- if(!num(r.score)||!num(j?.score)||j.closed||j.delayed||x.access?.none_open||r.coverage<50||x.base<12||(x.access&&!x.access.overall)||Date.now()-Date.parse(j.asof)>150*60000)return null;
- const value=Math.round(.75*r.score+.25*(100-j.score));
- const unicorn=r.score>=90&&j.score<25&&r.confidence==="High"&&j.confidence==="High"&&x.access?.major_open>=3;
- const name=unicorn?"Unicorn Day":r.score>=80&&j.score>=70?"Worth the Chaos":r.score>=75&&j.score<25?"Steal of the Season":threshold(value,[[90,"Drop Everything"],[75,"Full Send"],[60,"Worth the Drive"],[45,"A Few Laps"],[30,"Stay in Bed"]],"Find Another Hobby");
- return {value,name,unicorn};
-}
-function stashFeedback(host,r){
- const form=disclosure(host,"How did it ski?","stash-feedback"),key="stash-log-v8",date=todayPT();
- let log={};try{log=JSON.parse(localStorage.getItem(key)||"{}")||{};}catch{}
- const fields=["Overall","Powder","Groomers","Visibility","Score accuracy"].map((label,i)=>{
-  const row=el("label","rating",label),menu=el("select");
-  ["Unrated",...(i===4?["Way too low","Too low","Spot on","Too high","Way too high"]:["1 · Rough","2","3","4","5 · All-time"])].forEach((v,j)=>{const opt=el("option","",v);opt.value=String(j);menu.append(opt);});
-  menu.value=log[date]?.ratings?.[label]||"0";row.append(menu);form.append(row);return [label,menu];
+function liftAccess(lifts,memory,date){
+ const rows=lifts.filter(l=>!/closed for (the )?season|seasonal closure|not scheduled|not operating today|summer only/i.test(l.status)).map(l=>{
+  const key=l.name.toLowerCase().replace(/[^a-z0-9]/g,"");
+  const side=/^(Summit Peak|Sherwood Bowl|Scott\/Lakeview Peak)$/.test(l.area)?"Alpine":/^(Palisades Peak|Emigrant Peak|High Camp|KT Peak|Granite Peak|Snow King Peak)$/.test(l.area)?"Palisades":null;
+  const weight=/^(kt22|funitel|thefunitel|aerialtram|reddog|resortchair|summit|roundhouse)/.test(key)?3:/^(sherwood|scott|headwall|siberia|granitechief|shirley|goldcoast|silverado|alpinebowl|treelinecirque|basetobase)/.test(key)?2:1;
+  const state=/wind|weather|hold|delayed|avalanche|patrol|mechanical/i.test(l.status)?"hold":/^(open|operating|running)$/i.test(l.status)?"open":/^(closed|closure|offline)\b/i.test(l.status)?"closed":"unknown";
+  return {key,side,weight,state};
  });
- const save=el("button","","Log my day"),note=el("p","note","Saved on this device only. Ratings don’t change the published inputs.");
- note.setAttribute("role","status");save.onclick=()=>{
-  log[date]={score:r.score,preference,ratings:Object.fromEntries(fields.map(([label,menu])=>[label,menu.value]))};
-  try{localStorage.setItem(key,JSON.stringify(log));note.textContent="Saved · "+Object.keys(log).length+" ski days on this device.";}catch{note.textContent="Couldn’t save on this device.";}
- };form.append(save,note);
+ if(pacificHour()<9||pacificHour()>=16||rows.length<8)return {};
+ const historical=Object.entries(memory||{}).filter(([k,v])=>daysBetween(k,date)>0&&daysBetween(k,date)<=7&&v?.observed);
+ const active=new Set(historical.flatMap(([,v])=>v.active||[]));
+ const usable=rows.filter(r=>r.state!=="closed"||historical.length<3||active.has(r.key));
+ function count(group){
+  const counted=group.filter(r=>r.state!=="unknown"),open=counted.filter(r=>r.state==="open");
+  if(counted.length<3||counted.length<group.length*.75)return null;
+  const weight=a=>a.reduce((sum,r)=>sum+r.weight,0),pct=100*weight(open)/weight(counted);
+  return {open:open.length,total:counted.length,percent:Math.round(pct*10)/10,points:threshold(pct,[[90,0],[80,2],[70,4],[60,6],[50,8],[40,10],[30,12]],15)};
+ }
+ const overall=count(usable),sides={};
+ for(const name of ["Palisades","Alpine"]){const value=count(usable.filter(r=>r.side===name));if(value)sides[name]=value;}
+ const past=memory?.[datesFrom(date,-1)];
+ return {overall,sides,none:rows.every(r=>["closed","hold"].includes(r.state)),reopened:rows.some(r=>r.state==="open"&&past?.held?.includes(r.key)&&!past.ran?.includes(r.key))};
 }
-function stashDetails(host,r,x){
- const w=skiDay(x),note=(parent,text)=>parent.append(el("p","note",text));
- const details=disclosure(host,"Why this score? · "+r.coverage+"% of inputs by weight","stash-why");
- note(details,r.mode+" mode · "+preference+". The score is the percentage earned across available points. Unreported inputs drop out. Upper depth below 6, 12 or 24 inches caps the score at 9, 19 or 49 respectively.");
- for(const p of r.parts){
-  const row=el("div","component-row"),bar=el("span","component-meter"),fill=el("i");
-  fill.style.width=(num(p.points)?100*p.points/p.max:0)+"%";bar.append(fill);
-  row.append(el("span","",p.label),bar,el("span","",num(p.points)?safe(p.points)+"/"+safe(p.max):"Omitted"));details.append(row);
- }
- note(details,"Powder mode starts at 4″ of new snow or a powder surface. Spring mode uses reported corn or warming after an overnight freeze. Other days use groomer weights. Profiles adjust weights only.");
- note(details,"24h source · "+(x.station||x.source)+". Earlier 24–72h snow · "+inches(x.older)+". Fresh snow adjustments before limits · +"+r.extras+" for earlier snow, cold or reopened lifts, −"+r.loss+" for modeled rain, warmth or wind. Snow density withheld without paired fresh snow and water measurements.");
- note(details,"Snow and weather are shared across the mountain. No resort rating is implied. The overall score uses ski-day conditions. The specialty scores are separate.");
- note(details,"Model · 9 AM–3 PM Pacific, average temperature, maximum gusts and minimum visibility. Lift weights range from 1 to 3 by lift, with major lifts weighted most. Published data can lag mountain conditions.");
- for(const [key,label,url] of [["operations","Resort snow, trails & lifts","https://www.palisadestahoe.com/mountain-information/mountain-report"],["forecast","Open-Meteo model","https://open-meteo.com/en/docs"],["snowbase","Resort base via MtnPowder","https://mtnpowder.com/feed/"]]){
-  const row=el("p","note");addLink(row,label,url);row.append(document.createTextNode(" · collected "+ageText(sectionStamp(snapshot,key))));details.append(row);
- }
- const tiersBox=disclosure(host,"All Stash categories","stash-tiers"),bands=scoreTiers("powder",r);
- const list=el("div","tier-list");
- for(const t of bands.slice().reverse()){
-  const item=el("div","tier"+(t===bands.filter(t=>r.score>=t[1]).at(-1)?" selected":""));
-  item.append(el("strong","",t[0]),el("small","",t[1]+"+ · "+t[2]));list.append(item);
- }tiersBox.append(list);
- const report=disclosure(host,"Powder, corduroy & spring snow","stash-special");
- const metric=(name,n,explanation)=>{report.append(el("h3","",name+(num(n)?" · "+n+"/100":"")));note(report,explanation);};
- const powder=Math.round(100*(r.freshPts/15)*(.7+.15*r.temp/10+.15*r.wind/10));
- metric("Powder potential",powder,"Based on recent snow, temperature and wind. "+(x.access?.reopened?"A major lift held yesterday afternoon is now open. ":"")+"Untouched terrain can’t be verified.");
- const marked=x.groomed.length,open=x.open.length,valid=open&&x.open.some(t=>["Groomed","No grooming mark"].includes(t.grooming));
- const cord=valid?Math.round(65*marked/open+2*r.temp+1.5*r.wind):null;
- const label=threshold(cord,[[90,"World Cup Warmup"],[80,"GS Heaven"],[65,"Let ’Em Run"],[50,"Cruiser Conditions"],[35,"Questionable Corduroy"],[20,"Survival Skiing"]],"Edge Funeral");
- metric("Corduroy Report",cord,valid?label+" · "+marked+" of "+open+" open trail listings marked groomed. Grooming share counts for 65%, temperature 20% and wind 15%.":"No usable open-trail grooming sample.");
- if(marked){
-  const link=el("button","refresh-small","Find open groomers ↓");link.onclick=()=>{
-   $("trail-search").value="";$("trail-difficulty").value="";$("trail-groomed").checked=true;$("trail-open").checked=true;
-   renderZones(snapshot.operations);$("trails-heading").scrollIntoView({behavior:"auto"});
-  };report.append(link);
- }
- const hours=(x.day.timeline||[]).filter(v=>thaw(v,x.day)?.name==="Prime Corn");
- metric("Corn potential",r.cycle?Math.round(r.cycle.points/15*100):null,r.cycle?r.cycle.name+" · modeled overnight low "+safe(x.day.low,"°F")+", "+x.day.freeze_hours+" hours at or below freezing. "+(hours.length?"Potential corn hours · "+hours.map(v=>hourLabel(v.hour)).join(", ")+" PT. ":"")+"A temperature and sunshine estimate. Aspect and surface texture are unverified.":"Waiting for overnight temperatures and solar radiation.");
- const sides=disclosure(host,"Palisades vs. Alpine · terrain access","stash-sides");
- for(const name of ["Palisades","Alpine"]){
-  const a=x.access?.sides?.[name];
-  note(sides,name+" · "+(!a?"No reliable daytime sample":!a.open?"No counted lifts open":stashGrade(x,w,a).score+"/100 · "+a.open+"/"+a.total+" counted lifts open · "+a.percent+"% weighted access"));
- }
- note(sides,"Only lift access varies by side. Both scores use shared snow and weather inputs. No trail-to-lift pairings are inferred.");
- if(x.trails.length)note(sides,["green","blue","black","double-black"].map(level=>{const group=x.trails.filter(t=>t.difficulty===level);return group.length?level+" · "+group.filter(t=>statusKind(t.status)==="open").length+"/"+group.length+" open":null;}).filter(Boolean).join("  /  "));
+function appeal(w){
+ if(!num(w?.cloud))return [null,"Daytime forecast unavailable"];
+ if(w.storm||w.wet>=3||w.gust>=55||w.feels<0)return [0,"Storm, heavy wind or bitter cold"];
+ if(w.gust>=38||w.feels<12||num(w.visibility)&&w.visibility<500)return [2,"Wind, cold or poor visibility"];
+ if(w.wet)return [2,"Rain or drizzle"];
+ if(w.snowy)return [3,"Snow during ski hours"];
+ if(w.cloud<=20&&w.wind<=12&&w.gust<=25&&w.feels>=15&&w.feels<=48&&w.temp<=50)return [10,"Bluebird"];
+ return w.cloud<=35?[8,"Mostly clear"]:w.cloud<=70?[6,"Partly cloudy"]:[4,"Overcast"];
 }
-function hourlyStash(host,x){
- const rows=(x.day?.timeline||[]).map(w=>({...w,r:stashGrade(x,w)})).filter(w=>num(w.r.score));
- if(!rows.length)return;
- const best=rows.reduce((a,b)=>a.r.score>=b.r.score?a:b),wrap=el("div","hourly-stash"),graph=el("div","ski-hours");
- const caption=el("p","note");
- const select=w=>{
-  caption.textContent=hourLabel(w.hour)+" PT · "+w.r.score+"/100 · "+(weatherNames[w.code]||"Weather model")+" · "+safe(w.temp,"°F")+" · gusts "+safe(w.gust," mph")+" · visibility "+safe(w.visibility," m")+(w.r.cycle&&x.mode==="Spring"?" · corn potential · "+w.r.cycle.name:"");
-  [...graph.children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.hour===String(w.hour))));
- };
- for(const w of rows){
-  const btn=el("button"),bar=el("i");bar.style.height=w.r.score*.55+"px";
-  btn.dataset.hour=String(w.hour);btn.append(el("b","",w.r.score),bar,el("small","",hourLabel(w.hour).replace(" ","")));
-  ["mouseenter","focus","click"].forEach(event=>btn.addEventListener(event,()=>select(w)));graph.append(btn);
- }
- const pairs=rows.slice(1).map((b,i)=>[rows[i],b]).filter(([a,b])=>b.hour===a.hour+1);
- const windowPair=pairs.sort(([a,b],[c,d])=>(d.r.score+c.r.score)-(a.r.score+b.r.score))[0];
- const title=windowPair?"Best modeled window · "+hourLabel(windowPair[0].hour)+"–"+hourLabel(windowPair[1].hour)+" PT":"Best modeled hour · "+hourLabel(best.hour)+" PT";
- wrap.append(el("h3","",title),graph,caption);
- wrap.append(el("small","","Hourly weather varies. Today’s base, fresh snow, surface and available lift sample stay fixed. Times include earlier hours."));
- select(windowPair?windowPair[0]:best);host.append(wrap);
+function makeJerry(data,date,i){
+ const info=calendar(date),w=data.ski_weather[date],report=data.operations?.reported_snow;
+ const snow=i?w?.snow9:report?.last24,access=i?{}:data.access||{},a=access.overall;
+ const [wx,sky]=appeal(w),asof=data.generated;
+ const base={date,asof,mode:i?"Forecast":pacificHour()<9?"Morning outlook":pacificHour()<16?"Daytime assessment":"Evening assessment"};
+ if(access.none)return {...base,closed:true,why:"All reporting lifts are closed or on hold. No crowd rating right now."};
+ if(!num(snow)||i&&wx===null)return {...base,error:i?"Forecast unavailable for this ski day.":"The resort’s 24-hour snowfall reading is unavailable."};
+ const parts=[],notes=[],sources={};
+ const add=(label,points,max)=>parts.push({label,points,max});
+ add("Baseline",10,10);add(new Date(date+"T12:00Z").toLocaleDateString("en-US",{weekday:"long",timeZone:"UTC"}),info.weekday,15);
+ add(info.label,info.hp,30);
+ const sp=threshold(snow,[[24,20],[18,19],[12,17],[9,14],[6,11],[4,7],[2,4],[.00001,1]]);
+ add((i?"Forecast to 9 AM":"Upper mountain · 24h")+" · "+inches(snow),sp,20);
+ if(access.reopened&&num(report?.last72)&&report.last72-snow>=12)add("Reopened after a reported hold",Math.min(5,20-sp),5);
+ add(sky,wx,10);add(a?"Weighted lift access · "+a.percent+"%":"Lift pressure",a?.points??null,15);
+ if(wx===10&&snow>=12)add("Bluebird powder day",5,5);
+ if(info.blackout)add("Ikon Base blackout",-4,8);
+ if(info.event)add(info.event[0],info.event[1],10);
+ const blocked=Object.entries(data.roads?.routes||{}).filter(([,v])=>v.blocked).map(([name])=>name);
+ if(!i&&blocked.length&&pacificHour()<16){add("Caltrans full closure · "+blocked.join(", "),-3*blocked.length,10);sources.roads=data.sections.roads.collected_at;}
+ const raw=parts.reduce((s,p)=>s+(p.points??0),0),sides={};
+ if(a)for(const [name,detail] of Object.entries(access.sides))sides[name]={...detail,score:detail.open?clamp(raw-a.points+detail.points,0,100):null};
+ let why=info.hp>=15&&(+date.slice(5,7)===12||date.slice(5)<="01-02")?"The holiday season is bringing the cods.":info.schools.length?"School’s out. The rental racks are on notice.":info.hp?"The holiday crowd is in play.":info.weekday>=12?"Weekend warriors are in the mix.":"A weekday gives the mountain some breathing room.";
+ if(info.blackout)why+=" Ikon Base restrictions trim four points.";
+ if(info.event)why+=" "+info.event[0]+" could bring extra visitors.";
+ if(snow>=12)why+=" A foot of fresh snow could bring out the powder hounds.";
+ else if(a?.points>=8)why+=" Limited lift access could bunch up the lines.";
+ else if(wx===10)why+=" Blue skies could tempt a few more skiers.";
+ if(info.schools.length)notes.push("Published school breaks · "+info.schools.join(", ")+".");
+ if(num(wx)){notes.push("9 AM–3 PM PT · "+w.temp+"°F · "+w.cloud+"% cloud · gusts to "+w.gust+" mph.");sources.forecast=data.sections.forecast.collected_at;}
+ if(!i)sources.operations=data.sections.operations.collected_at;
+ notes.push(a?a.open+" of "+a.total+" counted lifts open.":"No confirmed daytime lift sample used.");
+ if(!info.covered)notes.push("School and pass calendars outside the verified season are omitted.");
+ const confidence=a&&num(wx)&&Object.keys(sides).length===2&&info.covered?"High":!num(wx)||i>=3||!i&&!a?"Low":"Moderate";
+ return {...base,score:clamp(raw,0,100),parts,why,notes,sides,confidence,sources,sky,snow,raw};
 }
-function weekStash(host,r,x){
- const j=currentJerry(snapshot),send=sendVerdict(r,j,x);
- const box=disclosure(host,"Seven-day outlook & Send-O-Meter","stash-week");
- const rows=el("div","outlook"),detail=el("p","note");
- for(const name of ["Day","24h","Stash","Jerry","Send"])rows.append(el("strong","",name));
- for(let i=0;i<7;i++){
-  const date=new Date(Date.parse(todayPT()+"T12:00Z")+i*864e5).toISOString().slice(0,10);
-  const a=i?inputs(snapshot,date):x,b=i?stashGrade(a,skiDay(a)):r,c=i?jerryDays(snapshot).find(v=>v.date===date):j;
-  const s=sendVerdict(b,c,a),btn=el("button","outlook-row");
-  [i?dayName(date)+" "+Number(date.slice(-2)):"Today",inches(a.snow),safe(b.score),safe(c?.score),safe(s?.value)].forEach(t=>btn.append(el("span","",t)));
-  const choose=()=>{
-   [...rows.children].forEach(row=>{if(row.className==="outlook-row")row.setAttribute("aria-pressed",String(row===btn));});
-   detail.textContent=formatChartDate(date)+" · "+(s?s.name+" · ":"")+(b.error||b.why)+(b.confidence?" "+b.confidence+" input confidence.":"");
-  };
-  btn.onclick=choose;btn.addEventListener("focus",choose);rows.append(btn);if(!i)choose();
- }
- box.append(rows,detail,el("p","note","Future Stash scores are scenarios using today’s base and modeled snow to 9 AM. Future surfaces and lifts are unknown. Send combines 75% Stash and 25% inverse Jerry. A dash means insufficient evidence."));
- return send;
+function scoreTiers(kind){return tiers[kind];}
+function powderDay(data,date,i){
+ const report=data.operations?.reported_snow,w=data.ski_weather?.[date],weather=data.weather?.current;
+ const snow=i?w?.snow9:report?.last24,base=data.snowbase?.readings?.find(r=>r.key==="upper")?.inches;
+ const temp=i?w?.temp:weather?.temperature_2m,gust=i?w?.gust:weather?.wind_gusts_10m;
+ const access=i?null:data.access;
+ const result={date,base,snow};
+ if(access?.none)return {...result,closed:true,why:"The counted lifts are closed or on hold. Powder access is unconfirmed."};
+ if(!num(snow)||!num(base)||!num(temp)||!num(gust))return {...result,error:"Powder score unavailable. Missing "+[!num(snow)&&(i?"morning snowfall forecast":"24-hour resort snowfall"),!num(base)&&"upper base",!num(temp)&&"temperature",!num(gust)&&"gusts"].filter(Boolean).join(", ")+"."};
+ const parts=[],add=(label,points,max)=>parts.push({label,points,max});
+ const freshPoints=threshold(snow,[[24,65],[18,63],[12,59],[9,55],[6,49],[4,39],[2,25],[1,15],[.01,7]]);
+ add((i?"Forecast to 9 AM":"Resort · past 24h")+" · "+inches(snow),freshPoints,65);
+ add("Upper base · "+inches(base),threshold(base,[[72,10],[48,9],[36,8],[24,6],[12,3],[6,1]]),10);
+ add("Temperature · "+safe(temp,"°F"),threshold(temp,[[40,0],[35,3],[31,6],[26,8],[12,10],[0,8]],5),10);
+ add("Gusts · "+safe(gust," mph"),threshold(gust,[[65,0],[55,1],[45,3],[35,5],[25,7],[15,9]],10),10);
+ if(access?.overall)add("Weighted lift access · "+access.overall.percent+"%",Math.round(access.overall.percent/20),5);
+ const max=parts.reduce((s,p)=>s+p.max,0),raw=Math.round(parts.reduce((s,p)=>s+p.points,0)*100/max);
+ const snowCap=snow===0?29:snow<2?44:snow<4?54:snow<6?69:snow<9?79:snow<12?89:snow<18?96:100;
+ const depthCap=base<6?9:base<12?19:base<24?49:100;
+ const score=Math.min(raw,snowCap,depthCap);
+ const reason=score===raw?"":depthCap<=snowCap?"Thin base cap":"Fresh snow cap";
+ let why=i?inches(snow)+" forecast over "+w.hoursToNine+" hours ending at 9 AM PT.":snow===0?"No new snow at 8,000 ft in 24 hours. Save the sick day.":inches(snow)+" of new snow at 8,000 ft in 24 hours.";
+ if(snow>0)why+=" "+safe(temp,"°F")+" with gusts to "+safe(gust," mph")+".";
+ if(!i&&num(report.last72)&&report.last72>snow)why+=" The 72-hour total is "+inches(report.last72)+".";
+ return {...result,score,why,parts,reason,raw,confidence:i?w.count>=3?"Moderate":"Low":access?.overall?"High":"Moderate"};
 }
-function showStash(r,animateScore=false){
- const host=$("powder-result"),open=[...host.querySelectorAll("details[open]")].map(b=>b.id);
- host.replaceChildren();
- const x=inputs(snapshot),row=el("label","rating","Ski profile"),menu=el("select");menu.id="stash-profile";
- for(const profile of Object.keys(profiles))menu.append(el("option","",profile));
- menu.value=preference;menu.onchange=()=>{
-  preference=menu.value;try{localStorage.setItem("stash-profile",preference);}catch{}
-  calculate("powder",scoreFor("powder",snapshot));$("stash-profile").focus({preventScroll:true});
- };row.append(menu);host.append(row);
- if(!num(r.score)){
-  host.append(el("p","note",r.error||r.why));
-  weekStash(host,r,x);
-  open.forEach(id=>{if($(id))$(id).open=true;});return;
- }
- const board=el("div","score-board"),value=el("div","score-number","0"),name=el("div","score-title"),sendLine=el("div","send-line");
- board.dataset.kind="powder";board.style.animation="none";board.append(value,name,sendLine);
- const bands=scoreTiers("powder",r);
- function setValue(n){value.textContent=n+"/100";name.textContent=bands.filter(t=>n>=t[1]).at(-1)[0];}
- host.append(board,el("p","jerry-story",r.why),el("p","note",r.confidence+" input confidence · "+r.mode+" weights · "+formatChartDate(x.date)));
- hourlyStash(host,x);
- const send=weekStash(host,r,x);
- if(send){sendLine.textContent="Send-O-Meter · "+send.value+" · "+send.name;if(send.unicorn)board.classList.add("unicorn");}
- stashDetails(host,r,x);stashFeedback(host,r);
- open.forEach(id=>{if($(id))$(id).open=true;});
- if(animateScore&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+function scoreFor(kind,d){return kind==="jerry"?currentJerry(d):d.powder?.[0]||{error:"Waiting for the upper mountain report."};}
+let stashDate=null;
+function showStash(provided,animate=false){
+ const host=$("powder-result"),open=[...host.querySelectorAll("details[open]")].map(d=>d.id);
+ const day=snapshot.powder?.find(r=>r.date===stashDate),r=day&&day.date!==todayPT()?day:provided;
+ stashDate=r.date||todayPT();host.replaceChildren();attachWeek(host,stashDate,true);
+ const today=stashDate===todayPT();
+ host.append(el("p","jerry-date",formatChartDate(stashDate)+(today?" · Resort report":" · Forecast to 9 AM PT")));
+ if(!num(r.score)){host.append(el("p","note",r.error||r.why));return;}
+ const board=el("div","score-board"),value=el("div","score-number"),name=el("div","score-title");
+ board.dataset.kind="powder";board.style.animation="none";board.style.borderBottom="5px solid "+tint(r.score);
+ board.append(value,name);host.append(board);
+ const band=n=>tiers.powder.filter(t=>t[1]<=n).at(-1);
+ const paint=n=>{value.textContent=n+"/100";name.textContent=band(n)[0];};
+ if(animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
   const start=performance.now();
-  function frame(t){
-   if(!host.contains(board))return;
-   const f=clamp((t-start)/1350,0,1);setValue(Math.round(r.score*(1-(1-f)**3)));
-   if(f<1)requestAnimationFrame(frame);else if(r.score>=80)snowConfetti(board);
-  }requestAnimationFrame(frame);
- }else setValue(r.score);
+  function tick(t){if(!board.isConnected)return;const f=clamp((t-start)/1600,0,1);paint(Math.round(r.score*(1-(1-f)**3)));if(f<1)requestAnimationFrame(tick);else{chime("finish");if(r.score>=80)snowConfetti(board);}}
+  requestAnimationFrame(tick);
+ }else paint(r.score);
+ host.append(el("p","jerry-story",r.why),el("p","note",r.confidence+" input confidence · "+(today?"Palisades mid-mountain":"Uses today’s base. Future lift access is unknown.")));
+ const detail=disclosure(host,"Why this score?","stash-why");
+ for(const p of r.parts){
+  const line=el("div","component-row"),bar=el("span","component-meter"),fill=el("i");
+  fill.style.width=p.points/p.max*100+"%";bar.append(fill);line.append(el("span","",p.label),bar,el("strong","",p.points+"/"+p.max));detail.append(line);
+ }
+ detail.append(el("p","note","Fresh snow carries 65 points. A dry day tops out at 29. Call in Sick requires at least 6″, All-Time Territory 9″ and Skip Your Wedding 12″. Thin bases limit the score. Missing lift access is excluded before scaling to 100."),el("p","note","Raw score "+r.raw+(r.reason?" · "+r.reason+" at "+r.score:"")));
+ const box=disclosure(host,"All Stash categories","stash-tiers"),list=el("div","tier-list");
+ for(const t of tiers.powder.slice().reverse()){
+  const item=el("div","tier"+(band(r.score)===t?" selected":""));item.append(el("strong","",t[1]+"+ · "+t[0]),el("small","",t[2]));list.append(item);
+ }
+ box.append(list);
+ if(today&&snapshot.access?.overall){
+  const grid=el("div","side-grid");
+  for(const [side,v] of Object.entries(snapshot.access.sides)){
+   const sample=powderDay({...snapshot,access:{overall:v,none:!v.open}},r.date,0);
+   const block=el("div","side-score");block.append(el("strong","",side),el("b","",num(sample.score)?sample.score+"/100":"No open lifts"),el("small","",v.open+"/"+v.total+" lifts · "+v.percent+"% weighted access"));grid.append(block);
+  }
+  detail.append(grid,el("p","note","Side scores share snow and weather. Only lift access varies."));
+ }
+ open.forEach(id=>{if($(id))$(id).open=true;});
 }
 function snowConfetti(host){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;for(let i=0;i<48;i++){const p=el("i","flake",i%3?"❄":"✦");p.style.setProperty("--x",Math.random()*100+"%");p.style.setProperty("--delay",Math.random()*0.8+"s");p.style.setProperty("--duration",1.3+Math.random()*1.6+"s");host.append(p);setTimeout(()=>p.remove(),3900);}}
 function calculate(kind,briefingResult=null,when=new Date()){
@@ -1347,66 +1562,9 @@ function cameraSetup(){
   const id=select.value, isPanorama=id==="roundshot", url=isPanorama?"https://palisadestahoe.roundshot.com/alpine/#/":"https://relay.ozolio.com/pub.api?cmd=embed&oid="+encodeURIComponent(id)+"&autoplay=1&mute=1";
   const frame=el("iframe","camera-frame");frame.title=select.selectedOptions[0].text;frame.allow="autoplay; fullscreen; picture-in-picture";frame.allowFullscreen=true;frame.src=url;
   const host=$("camera");host.className="";host.replaceChildren(frame);
-  const status=$("camera-status");status.replaceChildren(document.createTextNode(isPanorama?"Interactive panorama · provider controls image timestamps. ":"The player loads automatically. Press Play to start the stream if prompted. "));
+
  }
  select.addEventListener("change",play);$("camera-play").addEventListener("click",play);play();
-}
-function sectionAges(weatherOnly=false){
- document.querySelectorAll("[data-clock]").forEach(n=>{
-  if(weatherOnly&&n.dataset.clock!=="weather")return;
-  const k=n.dataset.clock,key=k==="recent"?(recentEvidence(snapshot).some(r=>r.source==="Resort report")?"operations":"forecast"):k, info=snapshot.sections?.[key]||{}, stamp=info.collected_at;
-  const target=({operations:5,roads:5,weather:15,forecast:30,snowbase:60,season:1440})[key], age=(Date.now()-Date.parse(stamp))/60000;
-  const late=Number.isFinite(age)&&age>target+2;
-  n.textContent=(info.error?"Source issue · ":late?"Delayed · ":"")+"Collected "+ageText(stamp);
-  n.classList.toggle("err",!!info.error||late);
-  n.title=(info.error||"Target every "+target+" min. Last successful source collection; only successful source requests reset this clock.")+(stamp?" · "+new Date(stamp).toLocaleString():"");
- });
- updateSnow();
- if(weatherOnly)return;
- if(historyDay!==todayPT()){renderHistory(snapshot.season);historyDay=todayPT();}
- syncScores();
- if(snapshot.generated){
-  $("updated").textContent="Latest published snapshot · "+ageText(snapshot.generated);
- }
-}
-// Keep rendering independent: one malformed feed must not blank other panels.
-let historyDay=todayPT();
-const renderedKeys = new Map();
-function enhancedRender(data){
- if(!data || typeof data !== "object" || Array.isArray(data)) throw Error("Invalid dashboard data");
- if(directWeather&&Date.parse(directWeather.info.collected_at)>=(Date.parse(sectionStamp(data,"weather"))||-Infinity)){data={...data,weather:directWeather.weather,sections:{...data.sections,weather:directWeather.info}};}
- snapshot=data;
- const failures=[];
- const tasks=[
- ["weather",()=>renderWeather(data),["weather"]],
- ["forecast",()=>renderForecast(data),["leads"]],
- ["recent",()=>renderRecent(data),["recent"]],
- ["snowbase",()=>renderSnowbase(data.snowbase),["snowbase"]],
- ["operations",()=>renderLifts(data.operations),["lifts"]],
- ["trails",()=>renderZones(data.operations),["zones"]],
- ["roads",()=>renderRoads(data.roads),["roads"]],
- ["season",()=>renderSeason(data),["season-stats"]]
- ];
- for(const [key,paint,hosts] of tasks){
-   const section=key==="trails"?"operations":key;
-   const stamp=key==="recent"?[sectionStamp(data,"forecast"),sectionStamp(data,"operations"),fresh(data,"operations",30),fresh(data,"forecast",150)].join("|"):sectionStamp(data,section);
-   const version=JSON.stringify([data.schema??null,stamp??data.generated??null]);
-   if(renderedKeys.get(key)===version)continue;
-   try{paint();renderedKeys.set(key,version);}
-   catch(error){
-     failures.push(key);console.error("Dashboard panel "+key,error);
-     for(const id of hosts)$(id).replaceChildren(el("p","note err","This section could not be displayed. Will retry on a subsequent update."));
-   }
- }
- sectionAges();
- const issues=Object.entries(data.sections||{}).filter(([k,v])=>v?.error).map(([k])=>k);
- $("updated").textContent="Latest published snapshot · "+ageText(data.generated);
- const notices=[];
- if(issues.length)notices.push("Source issues: "+issues.join(", ")+". Last successful data may be shown.");
- if(failures.length)notices.push("Display issues: "+failures.join(", ")+". Will retry on a subsequent update.");
- if(!data.sections)notices.push("Older data format; run the updated workflow to refresh all sections.");
- $("status").textContent=notices.join(" ")||"Section timestamps show the last successful collection.";
- $("status").className="note"+(notices.length?" err":"");
 }
 $("powder-button").addEventListener("click",()=>calculate("powder"));
 $("jerry-button").addEventListener("click",()=>calculate("jerry"));
@@ -1416,65 +1574,88 @@ pixelRidge();
 
 </script>
 <script>
-let pending=null;
-const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function load(){
+let pending=null,lastAttempt=0,lastCheck="";
+
+function sectionAges(){
+ document.querySelectorAll("[data-clock]").forEach(node=>{
+  const key=node.dataset.clock,stamp=sectionStamp(snapshot,key),old=stamp&&!timely(stamp,12);
+  node.textContent=stamp?(old?"Late · ":"")+"Checked "+ageText(stamp):pending?"Checking…":"Unavailable";
+  node.classList.toggle("err",!!old||!stamp&&!pending);
+  node.title=stamp?"Last successful check · "+shortPT(stamp):"No verified reading";
+ });
+ if(snapshot.generated&&!pending)$("updated").textContent="Last check "+shortPT(snapshot.generated)+" · Auto-refresh every 5 min";
+ updateSnow();
+}
+function paintDashboard(data,issues){
+ snapshot=data;
+ for(const [label,fn] of [
+  ["Weather",()=>renderWeather(data)],["Snowfall",()=>renderRecent(data)],["Forecast",()=>renderForecast(data)],
+  ["Depth",()=>renderSnowbase(data.snowbase)],["Lifts",()=>renderLifts(data.operations)],["Trails",()=>renderZones(data.operations)],
+  ["Roads",()=>renderRoads(data.roads)],["Station",()=>renderSeason(data)],["Scores",syncScores]
+ ]){
+  try{fn();}catch(e){issues.push(label);console.error(label,e);}
+ }
+}
+async function load(manual=false){
  if(pending)return pending;
- pending=(async()=>{
-  try{
-   const response=await fetch("data.json?t="+Date.now(),{cache:"no-store"});
-   if(!response.ok)throw Error("HTTP "+response.status);
-   enhancedRender(await response.json());
-   return {ok:true};
-  }catch(e){
-   $("status").textContent="Could not reload latest snapshot: "+e.message;$("status").className="note err";
-   if(!snapshot.generated)$("updated").textContent="Data unavailable · check dashboard deployment";
-   return {ok:false,error:e.message};
+ const btn=$("refresh-all"),notice=$("refresh-note"),date=todayPT(),year=Number(date.slice(0,4));
+ lastAttempt=Date.now();btn.disabled=true;btn.setAttribute("aria-busy","true");btn.classList.add("refreshing");
+ notice.textContent="Checking sources…";$("updated").textContent="Checking mountain conditions…";
+ if(manual)$("camera-play").click();
+ const current=(async()=>{
+  const requests={
+   mountain:source("https://mtnpowder.com/feed/").then(parseMountain),
+   chain:source("https://cwwp2.dot.ca.gov/data/d3/cc/ccStatusD03.json"),
+   lanes:source("https://cwwp2.dot.ca.gov/data/d3/lcs/lcsStatusD03.json"),
+   station:source("https://wcc.sc.egov.usda.gov/reportGenerator/view_csv/customSingleStationReport/daily/784:CA:SNTL/"+(year-10)+"-01-01,"+date+"/SNWD::value",true).then(csv=>readStation(csv,date)),
+   gfs:source(fcURL.replace("9&hourly","9&past_days=1&hourly")+"snowfall,temperature_2m,apparent_temperature,cloud_cover,wind_speed_10m,wind_gusts_10m,weather_code,visibility&current=is_day&models=gfs_seamless").then(hourlyForecast),
+   ecmwf:source(fcURL+"snowfall&models=ecmwf_ifs").then(hourlyForecast),
+   gem:source(fcURL+"snowfall&models=gem_seamless").then(hourlyForecast),
+   nws:source("https://api.weather.gov/gridpoints/REV/27,94").then(nwsForecast),
+   // Use the published history only for past lift activity, never today's readings.
+   history:source("data.json?t="+Date.now()).then(d=>d.jerry?.memory||{})
+  };
+  const result={},times={},issues=[];
+  await Promise.all(Object.entries(requests).map(async([key,p])=>{
+   try{result[key]=await p;times[key]=asStamp();}
+   catch{result[key]=null;}
+  }));
+  const sources=Object.fromEntries(Object.keys(forecastRefs).filter(k=>result[k]).map(k=>[k,result[k]]));
+  const report=result.mountain||{},fc=forecastData(sources,date,Date.now());
+  const data={...report,...fc,sections:{},season:result.station,generated:asStamp()};
+  try{data.roads=parseRoads(result.chain,result.lanes);}catch{data.roads={routes:{}};}
+  function section(key,label,ok,stamp){
+   if(ok)data.sections[key]={collected_at:stamp};else issues.push(label);
   }
+  section("weather","Weather",data.weather&&num(data.weather.current.temperature_2m),times.mountain);
+  section("operations","Lift / trail report",data.operations?.lifts?.length&&data.operations.zones.length,times.mountain);
+  section("recent","Recent snowfall",num(data.operations?.reported_snow?.last24),times.mountain);
+  section("snowbase","Depth",data.snowbase?.readings?.some(v=>num(v.inches)),times.mountain);
+  section("roads","Roads",Array.isArray(result.chain?.data)&&Array.isArray(result.lanes?.data)&&Object.values(data.roads.routes).some(r=>r.level),[times.chain,times.lanes].sort().at(-1));
+  section("season","Station history",data.season?.series?.length,times.station);
+  section("forecast","Forecast",fc.daily.some(d=>num(d.inches)),Object.keys(sources).map(k=>times[k]).sort().at(-1));
+  data.access=liftAccess(data.operations?.lifts||[],result.history,date);
+  data.jerry={version:2,refs:calendarRefs,generated:data.generated,days:fc.daily.map((row,i)=>makeJerry(data,row.date,i))};
+  data.powder=fc.daily.map((row,i)=>powderDay(data,row.date,i));
+  paintDashboard(data,issues);
+  const partial=issues.length>0,missing=Object.keys(forecastRefs).filter(k=>!result[k]).map(k=>forecastRefs[k][0]);
+  const comparison=JSON.stringify([data.weather?.current,data.weather?.condition,data.operations?.lifts,data.operations?.zones,data.operations?.reported_snow?.last24,data.operations?.reported_snow?.last48,data.operations?.reported_snow?.last72,data.snowbase?.readings,data.season,data.daily,data.windows,data.powder.map(r=>r.score),data.jerry.days.map(r=>r.score),Object.values(data.roads.routes).map(r=>[r.code,r.status,r.closures])]);
+  notice.textContent=!Object.keys(data.sections).length?"Failed":partial?"Partial refresh":comparison===lastCheck?"Checked · unchanged":lastCheck?"Updated":"Checked";
+  lastCheck=comparison;
+  $("status").textContent=[partial?"Unavailable · "+issues.join(", "):"",missing.length?"Forecast feeds unavailable · "+missing.join(", "):""].filter(Boolean).join(" / ");
+  if(manual)chime(partial?"failure":"refresh");
  })();
- try{return await pending;}finally{pending=null;}
+ pending=current.catch(e=>{console.error(e);notice.textContent="Refresh failed";$("status").textContent="Could not complete the refresh. Check the timestamps.";if(manual)chime("failure");}).finally(()=>{
+  pending=null;btn.disabled=false;btn.classList.remove("refreshing");btn.setAttribute("aria-busy","false");sectionAges();
+ });
+ return pending;
 }
-const liveButton=$("weather-reload"), weatherFeedback=$("weather-refresh-feedback");
-let weatherPending=null, weatherFeedbackTimer=null;
-function setWeatherBusy(busy){
- liveButton.disabled=busy;liveButton.classList.toggle("refreshing",busy);liveButton.setAttribute("aria-busy",String(busy));
-}
-function showWeatherFeedback(message,ok){
- clearTimeout(weatherFeedbackTimer);weatherFeedback.className="weather-refresh-feedback "+(ok?"done":"fail");weatherFeedback.textContent=message;weatherFeedback.hidden=false;
- weatherFeedbackTimer=setTimeout(()=>weatherFeedback.hidden=true,ok?3500:5000);
-}
-async function requestLiveWeather(manual=false){
- if(manual){clearTimeout(weatherFeedbackTimer);weatherFeedback.hidden=true;setWeatherBusy(true);}
- if(!weatherPending)weatherPending=(async()=>{
-  const abort=new AbortController(), timeout=setTimeout(()=>abort.abort(),12000);
-  try{
-   const q=new URLSearchParams({latitude:"39.19",longitude:"-120.25",elevation:"2440",current:"temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,weather_code",temperature_unit:"fahrenheit",wind_speed_unit:"mph",timezone:"GMT"});
-   const res=await fetch("https://api.open-meteo.com/v1/forecast?"+q,{cache:"no-store",credentials:"omit",signal:abort.signal});
-   if(!res.ok)throw Error("HTTP "+res.status);
-   const raw=await res.json(), c=raw.current;
-   if(!c||![c.temperature_2m,c.apparent_temperature,c.wind_speed_10m,c.wind_gusts_10m,c.weather_code].every(num)||!Number.isFinite(Date.parse(c.time+"Z")))throw Error("Incomplete weather response");
-   if(Date.now()-Date.parse(c.time+"Z")>45*60000||Date.parse(c.time+"Z")-Date.now()>20*60000)throw Error("Weather model timestamp is stale");
-   const valid=c.time+"Z", collected=new Date().toISOString();
-   directWeather={weather:{current:c,valid_utc:valid,elevation_ft:Math.round(2440*3.28084),source:"Open-Meteo model",timezone:"GMT"},info:{collected_at:collected,attempted_at:collected,error:null}};
-   // A direct request updates only the weather card. Stash uses the published hourly series.
-   snapshot={...snapshot,weather:directWeather.weather,sections:{...snapshot.sections,weather:directWeather.info}};
-   renderWeather(snapshot);
-   renderedKeys.set("weather",JSON.stringify([snapshot.schema??null,collected]));
-   sectionAges(true);
-   liveButton.hidden=false;
-   return {ok:true,message:"Success"};
-  }catch(e){
-   if(!directWeather)liveButton.hidden=true;
-   return {ok:false,message:"Failed"};
-  }finally{clearTimeout(timeout);}
- })().finally(()=>{weatherPending=null;});
- const result=await weatherPending;
- if(manual){setWeatherBusy(false);showWeatherFeedback(result.message,result.ok);}
- return result;
-}
-liveButton.addEventListener("click",()=>requestLiveWeather(true));
-load().then(()=>requestLiveWeather());setInterval(load,30000);setInterval(sectionAges,15000);
-setInterval(()=>{if(!document.hidden)requestLiveWeather();},15*60000);
+$("refresh-all").onclick=()=>load(true);
+load();
+function resume(){if(!document.hidden&&Date.now()-lastAttempt>=300000&&!pending)load();}
+setInterval(()=>{sectionAges();resume();},15000);
+document.addEventListener("visibilitychange",resume);
+window.addEventListener("pageshow",e=>{if(e.persisted)load();});
 matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change",updateSnow);
 </script>
 <script>
@@ -1510,7 +1691,7 @@ function startPortal(){
  function scene(index){
   generation++;cancelAnimationFrame(frame);
   overlay.scrollTop=0;story.replaceChildren();story.className="";
-  photos.forEach((p,i)=>p.classList.toggle("active",i===[0,1,2,0][index]));
+  photos.forEach((p,i)=>p.classList.toggle("active",i===0));
   steps.forEach((s,i)=>{s.classList.toggle("passed",i<index);if(i===index)s.setAttribute("aria-current","step");else s.removeAttribute("aria-current");});
   $("portal-date").textContent=localTime.format(new Date());
   void story.offsetWidth;story.className="enter";story.focus({preventScroll:true});
@@ -1541,7 +1722,7 @@ function startPortal(){
  async function snow(){
   scene(1);const id=generation;title("Snowfall · Olympic Valley","What fell?");
   const area=el("div","portal-copy","Checking the latest snow report…");story.append(area);
-  if(!snapshot.generated&&pending)await Promise.race([pending,pause(5500)]);
+  if(pending)await pending;
   if(id!==generation||closed)return;
   const records=recentEvidence(snapshot);
   const available=records.filter(r=>num(r.value));
@@ -1555,7 +1736,7 @@ function startPortal(){
     area.append(cell);return counter;
    });
    const station=available.find(r=>r.source==="Resort report")?.station;
-   const timestamps=[...new Set(available.map(r=>r.source==="Resort report"?"operations":"forecast"))].map(k=>(k==="operations"?(station||"Resort"):"Model")+" · collected "+ageText(sectionStamp(snapshot,k)));
+   const timestamps=[(station||"Resort")+" · checked "+ageText(sectionStamp(snapshot,"recent"))];
    story.append(el("p","portal-source",timestamps.join("\n")));
    animate(2200,f=>records.forEach((r,i)=>{
     if(!num(r.value))return;
@@ -1567,7 +1748,7 @@ function startPortal(){
  }
  function beforeScore(kind){
   const powder=kind==="powder";scene(powder?2:3);
-  title(powder?"Ski-day outlook":"Crowd forecast",powder?"The Stash Report":"Jerry Index");
+  title(powder?"Powder outlook":"Crowd forecast",powder?"The Stash Report":"Jerry Index");
   story.append(el("p","portal-copy",powder?"Fresh tracks or a day on corduroy?":"How much company can you expect in the lift line?"));
   animate(1450,()=>{},()=>reveal(kind));
  }
@@ -1578,15 +1759,15 @@ function startPortal(){
   const powder=kind==="powder",when=new Date(),result=scoreFor(kind,snapshot,when),initialKey=scoreKey(kind);
   scene(powder?2:3);story.classList.add("scoring");
   story.style.setProperty("--tone",powder?"var(--frost)":"var(--gold)");
-  title(powder?"Ski-day outlook":"Estimated crowd pressure",powder?"The Stash Report":"Jerry Index");
+  title(powder?"Powder outlook":"Estimated crowd pressure",powder?"The Stash Report":"Jerry Index");
   if(result.closed){story.append(el("p","portal-copy",result.why));onward(powder);calculate(kind,result,when);return;}
   if(result.error){
    story.append(el("p","portal-copy",result.error));
    const row=onward(powder),retry=el("button","retry","Try again");
-   retry.onclick=()=>reveal(kind);row.append(retry);return;
+   retry.onclick=async()=>{retry.disabled=true;await load();if(!closed)reveal(kind);};row.append(retry);return;
   }
   const box=el("div","portal-score"),dial=el("div","portal-dial"),number=el("strong","","0"),summary=el("div","portal-verdict"),readout=el("div","portal-readout");
-  dial.append(number,el("small","","/ 100"));summary.append(readout);const column=el("div","dial-column"),ladder=el("div","ladder"),bands=scoreTiers(kind,result);
+  dial.append(number,el("small","","/ 100"));summary.append(readout);const column=el("div","dial-column"),ladder=el("div","ladder"),bands=scoreTiers(kind);
   column.append(dial,summary);box.append(column,ladder);story.append(box);
   const rungs=bands.map(([name,lo],i)=>{
    const rung=el("div","rung");rung.append(el("small","",lo+"–"+((bands[i+1]?.[1]??101)-1)),el("span","",name));
@@ -1599,6 +1780,7 @@ function startPortal(){
    const idx=bands.filter(t=>t[1]<=n).length-1;
    if(selected===idx)return;
    if(selected>=0)rungs[selected].classList.remove("now");
+   if(selected>=0&&!reduced())chime("tier",powder?idx:rungs.length-idx);
    selected=idx;rungs[idx].classList.add("now");
    ladder.style.setProperty("--tone",powder?"#a4edff":tint(n));
   }
@@ -1610,7 +1792,7 @@ function startPortal(){
   let raw=0,prior=0;
   const sequence=parts.map(p=>{
    raw+=p.points*scale;
-   const end=clamp(Math.round(raw),0,100),start=prior;
+   const end=clamp(Math.round(raw),0,powder?result.score:100),start=prior;
    prior=end;return {label:p.label+(!powder&&raw>100?" (capped)":""),start,end};
   });
   if(!sequence.length||prior!==result.score)sequence.push({label:powder?(parts.length?"Snow coverage adjustment":"All listed lifts closed"):"Score cap",start:prior,end:result.score});
@@ -1634,10 +1816,10 @@ function startPortal(){
   },()=>{
    const copy=result.why;
    summary.replaceChildren(el("h3","",target[0]),el("p","portal-copy",copy));
-   if(powder)summary.append(el("p","portal-source",preference+" · "+result.confidence+" input confidence"));
+   if(powder)summary.append(el("p","portal-source","Upper mountain · "+result.confidence+" input confidence"));
    if(!powder)summary.append(el("p","portal-source",result.mode+" · "+shortPT(result.asof)+" · "+result.confidence+" input confidence"+(result.delayed?" · Delayed":"")));
    summary.setAttribute("role","status");summary.setAttribute("aria-label",result.score+" out of 100 · "+target[0]+". "+copy);
-   if(powder&&sendVerdict(result,currentJerry(snapshot),inputs(snapshot))?.unicorn)summary.append(el("p","portal-source","✦ Unicorn Day · big turns, light crowd estimate"));
+   chime("finish");
    if((powder&&result.score>=80)||(!powder&&result.score>=90))snowConfetti(overlay);
    const actions=onward(powder);
    calculate(kind,result,when);
