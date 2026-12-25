@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101d2b">
 <title>Palisades Powder Portal</title>
-<!-- Version 6.0: self-contained frontend, no separate JavaScript asset required. -->
+<!-- Version 7.0: self-contained frontend, no separate JavaScript asset required. -->
 <style>
 :root{
   color-scheme:light dark;
@@ -267,6 +267,26 @@ html.on-mountain,html.on-mountain body{overflow:hidden}
  #portal .portal-total:only-child strong,#portal .portal-total:first-child:nth-last-child(2) strong,#portal .portal-total:first-child:nth-last-child(2)~div strong{font-size:clamp(2.5rem,14vw,4.5rem)}
 }
 
+.jerry-week{display:grid;grid-template-columns:repeat(2,1.35fr) repeat(5,1fr);gap:4px;margin-top:14px}
+.jerry-day{display:grid;min-width:0;padding:7px 1px;gap:4px;border:1px solid var(--line);border-bottom:3px solid var(--tier);border-radius:8px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.jerry-day span{font-size:.65rem;letter-spacing:-.025em}
+.jerry-day strong{font-size:.93rem;overflow-wrap:anywhere}
+.jerry-day[aria-pressed=true]{background:var(--accent-soft);outline:2px solid var(--accent);outline-offset:-1px}
+.jerry-date{margin:12px 0 0;color:var(--muted);font-size:.75rem}
+#jerry-result .score-board{box-shadow:inset 0 -5px var(--tier);margin-top:9px}
+#jerry-result .score-title{color:white;text-shadow:0 2px 5px #001b32}
+.jerry-story{font-family:Georgia,serif;font-size:1.04rem;line-height:1.38;margin:14px 0 0}
+.side-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}
+.side-score{display:grid;gap:3px;background:var(--bg);padding:10px;border-radius:10px;font-size:.81rem}
+.side-score b{font-size:1.03rem}.side-score small{color:var(--muted)}
+.jerry-details{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:.81rem}
+.jerry-details summary{font-weight:700;cursor:pointer;padding:3px 0}
+.jerry-form,.jerry-refs{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.jerry-form input{font:inherit;width:132px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.jerry-refs{font-size:.74rem;gap:6px 14px}.jerry-refs a{text-decoration:underline;text-underline-offset:2px}
+#jerry-result .component-row{grid-template-columns:minmax(0,1fr) 52px 53px}#jerry-result .component-row strong{text-align:right}
+@media(max-width:960px) and (min-width:721px),(max-width:465px){.jerry-week{grid-template-columns:repeat(10,minmax(0,1fr))}.jerry-day{grid-column:span 2}.jerry-day:nth-child(-n+2){grid-column:span 5}.jerry-day span{font-size:.7rem}}
+
 </style>
 </head>
 <body>
@@ -290,7 +310,7 @@ html.on-mountain,html.on-mountain body{overflow:hidden}
   </div>
   <div class="two">
   <section class="card"><div class="card-head"><h2>The Stash Report</h2><button id="powder-button">Reveal the Stash Report</button></div><p class="note">Resort-reported base, snow surface and fresh snow combine with weather and lift access. This is a transparent, recreational rating, not an official resort metric.</p><div id="powder-result" aria-live="polite"></div></section>
-  <section class="card"><div class="card-head"><h2>Jerry Index</h2><button id="jerry-button">Calculate Jerry score</button></div><p class="note">A playful crowd-pressure estimate, not actual lift-line measurements.</p><div id="jerry-result" aria-live="polite"></div></section>
+  <section class="card"><div class="card-head"><h2>Jerry Index</h2><button id="jerry-button">Calculate Jerry score</button></div><p class="note">Estimated crowd pressure · Pacific time. No measured wait times.</p><div id="jerry-result" aria-live="polite"></div></section>
   </div>
 
   <section class="card" aria-labelledby="forecast-heading">
@@ -687,9 +707,167 @@ function renderSeason(data) {
 }
 const tiers={
  powder:[["Dirt Patrol",0,"Little or no powder potential; verify skiable access"],["Rock Ski Roulette",20,"Rough powder prospects"],["Groomer Day",30,"Better odds on corduroy"],["Fresh Tracks",55,"Some worthwhile fresh snow"],["Face Shot Factory",80,"Excellent powder potential"],["Bottomless Bliss",93,"Exceptional powder potential"]],
- jerry:[["Ghost Town",0,"Lower estimated crowd pressure"],["Local's Lap",20,"Light expected pressure"],["Jerry Season",40,"Moderate expected pressure"],["Pizza Party",60,"High expected pressure"],["Goggle Gap Apocalypse",80,"Very high expected pressure"],["Absolute Cod Fest",93,"Extreme estimated crowd pressure"]]
+ jerry:[["Private Mountain",0,"Did everyone else forget it snowed?"],["Local's Lap",15,"The regulars have the run of the place."],["Jerry Sightings",30,"Rental skis spotted in the wild."],["Jerry Season",40,"The migration has begun."],["Pizza Party",55,"French fries are officially optional."],["Goggle Gap Apocalypse",70,"Thousands of exposed foreheads. One mountain."],["Jerrygeddon",80,"The rental shop has run out of confidence."],["Absolute Cod Fest",90,"Peak cod density in Olympic Valley."]]
 };
+const jerryColors=["#9bdcff","#46cec4","#8bdb8b","#ffe27a","#ffbe55","#ff9152","#ff6569","#cf2d58"];
+const jerryTier=n=>tiers.jerry.filter(t=>n>=t[1]).at(-1);
+const tint=n=>jerryColors[tiers.jerry.indexOf(jerryTier(n))];
+const shortPT=t=>new Date(t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/Los_Angeles"})+" PT";
+const unsealed=new Set(), animating=new Set(), signatures={};
+let chosenDay=null;
+function jerryDays(d){
+ const days=d.jerry?.version===2?d.jerry.days||[]:[];
+ return days.filter(day=>day.date>=todayPT());
+}
+function currentJerry(d){
+ const result=jerryDays(d).find(r=>r.date===todayPT());
+ if(!result)return {error:"Waiting for the next Jerry Index collection."};
+ const old=result.mode==="Forecast"||Date.now()-Date.parse(result.asof)>30*60000;
+ if(old&&result.mode!=="Evening recap")return {...result,confidence:"Low",delayed:true};
+ return result;
+}
+function disclosure(parent,name,id){
+ const box=el("details","jerry-details");box.id=id;box.append(el("summary","",name));parent.append(box);return box;
+}
+function feedbackForm(host,r){
+ const key="palisades-jerry-v2-feedback";
+ const box=disclosure(host,"How close was it?","jerry-feedback");
+ box.append(el("p","note","Compare today’s estimate with what you saw. Saved on this device only."));
+ const select=el("select");select.setAttribute("aria-label","How accurate was the crowd estimate?");
+ ["Choose a rating","Way too low","Slightly too low","Spot on","Slightly too high","Way too high"].forEach((s,i)=>{const o=el("option","",s);o.value=i?String(i):"";select.append(o);});
+ const actual=el("input");actual.type="number";actual.min="0";actual.max="100";actual.step="1";actual.placeholder="0–100 (optional)";actual.setAttribute("aria-label","Your crowd score, zero to one hundred");
+ const save=el("button","","Save rating"),line=el("div","jerry-form"),msg=el("p","note");msg.setAttribute("role","status");
+ const read=()=>JSON.parse(localStorage.getItem(key)||"{}");
+ const history=el("p","note");
+ function review(log){
+  const matched=Object.values(log).filter(v=>num(v.actual)&&num(v.predicted));
+  if(!matched.length){history.textContent="Add your own 0–100 score to track the average difference over time.";return;}
+  const bias=matched.reduce((total,v)=>total+v.predicted-v.actual,0)/matched.length;
+  history.textContent="Across "+matched.length+" personal score"+(matched.length===1?"":"s")+", the average estimate was "+(Math.abs(bias)<.05?"on target.":Math.abs(bias).toFixed(1)+" points "+(bias>0?"high.":"low."))+" Feedback does not change the model.";
+ }
+ try{review(read());}catch{}
+ try{const entry=read()[r.date];if(entry){select.value=entry.rating;actual.value=entry.actual??"";msg.textContent="Saved for this ski day · original estimate "+entry.predicted+"/100.";}}catch{}
+ save.onclick=()=>{
+  const value=actual.value===""?null:Number(actual.value);
+  if(!select.value||!actual.checkValidity()||(value!==null&&!Number.isInteger(value))){msg.textContent="Choose a rating and enter a whole number from 0 to 100 or leave it blank.";return;}
+  try{
+   const log=read();log[r.date]={rating:select.value,actual:value,predicted:r.score,asof:r.asof,mode:r.mode};
+   localStorage.setItem(key,JSON.stringify(log));review(log);msg.textContent="Saved on this device · "+Object.keys(log).length+" ski day(s) logged.";
+  }catch{msg.textContent="This browser couldn’t save your rating.";}
+ };
+ line.append(select,actual,save);box.append(line,msg,history);
+}
+function attachWeek(host,day){
+ const week=el("div","jerry-week");week.setAttribute("role","group");week.setAttribute("aria-label","Crowd outlook by ski day");
+ const days=jerryDays(snapshot);
+ days.forEach(r=>{
+  const diff=daysBetween(todayPT(),r.date);
+  const label=diff===0?"Today":diff===1?"Tomorrow":dayName(r.date)+" "+Number(r.date.slice(-2));
+  const b=el("button","jerry-day");b.type="button";b.dataset.day=r.date;
+  b.setAttribute("aria-pressed",String(day===r.date));b.title=formatChartDate(r.date);
+  const available=num(r.score);
+  b.style.setProperty("--tier",available?tint(r.score):"var(--line)");
+  b.append(el("span","",label),el("strong","",available?String(r.score):r.closed?"Closed":"—"));
+  b.onclick=()=>{
+   if(chosenDay===r.date)return;
+   chosenDay=r.date;showJerry(false);
+   host.querySelector('[data-day="'+r.date+'"]')?.focus({preventScroll:true});
+  };
+  week.append(b);
+ });
+ if(days.length)host.append(week);
+}
+function showJerry(animate=false,provided=null){
+ const host=$("jerry-result"),days=jerryDays(snapshot);
+ const open=[...host.querySelectorAll("details[open]")].map(e=>e.id);
+ const today=provided||currentJerry(snapshot);
+ let r=days.find(x=>x.date===chosenDay);
+ if(!r||r.date===todayPT())r=today;
+ chosenDay=r.date||null;
+ const isToday=chosenDay===todayPT();
+ const oldFeedback=$("jerry-feedback");
+ const focusedDay=host.contains(document.activeElement)?document.activeElement?.dataset?.day:null;
+ host.replaceChildren();attachWeek(host,chosenDay);
+ if(focusedDay&&/^\d{4}-\d{2}-\d{2}$/.test(focusedDay))host.querySelector('[data-day="'+focusedDay+'"]')?.focus({preventScroll:true});
+ if(!r.date){host.append(el("p","note err",r.error+" This panel will retry automatically."));return;}
+ const age=r.delayed?" · Delayed":"";
+ host.append(el("p","jerry-date",formatChartDate(r.date)+" · "+r.mode+" · "+shortPT(r.asof)+age));
+ if(r.error||r.closed||!num(r.score)){
+  host.append(el("p","note",r.closed?"All listed lifts closed · The Jerrys have been contained.":r.error||"Score unavailable."));return;
+ }
+ const board=el("div","score-board");board.dataset.kind="jerry";
+ const value=el("div","score-number"),desc=el("div","score-title"),picked=jerryTier(r.score);
+ board.append(value,desc);host.append(board);
+ function paint(n,final){
+  value.textContent=n+"/100";board.style.setProperty("--tier",tint(n));desc.textContent=final?picked[0]:"Counting the cods…";
+ }
+ if(animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  const start=performance.now();
+  function tick(t){if(!board.isConnected)return;const f=clamp((t-start)/1900,0,1);paint(Math.round(r.score*(1-(1-f)**3)),f===1);if(f<1)requestAnimationFrame(tick);}
+  paint(0,false);requestAnimationFrame(tick);
+ }else paint(r.score,true);
+ host.append(el("p","jerry-story",r.why),el("p","note",r.confidence+" input confidence · "+r.sky+" · "+inches(r.snow)+(isToday?" in 24h":" modeled by 9 AM")));
+ if(r.delayed)host.append(el("p","note err","Showing the last published estimate. Collection is delayed."));
+ const sides=Object.entries(r.sides||{});
+ if(sides.length){
+  const grid=el("div","side-grid");
+  for(const [name,a] of sides){
+   const item=el("div","side-score");
+   item.append(el("strong","",name),el("b","",num(a.score)?a.score+"/100":"No open lifts counted"),el("small","",a.open+"/"+a.total+" lifts · "+a.percent+"% weighted access"));grid.append(item);
+  }
+  host.append(grid);
+  if(sides.length===2&&sides.every(([,a])=>a.open)){
+   const [first,last]=sides.sort((a,b)=>a[1].score-b[1].score);
+   host.append(el("p","note",last[1].score-first[1].score>=4?first[0]+" has less lift pressure in this estimate. Both scores share the same demand inputs.":"Similar estimated pressure on both sides. Only weighted lift access differs."));
+  }
+ }
+ const why=disclosure(host,"Why this score?","jerry-why");
+ const rows=el("div","score-components");
+ for(const p of r.parts){
+  const row=el("div","component-row"),bar=el("span","component-meter"),fill=el("i");
+  fill.style.width=num(p.points)?clamp(Math.abs(p.points)/p.max*100,0,100)+"%":"0%";if(p.points<0)fill.style.background="var(--good)";
+  bar.append(fill);row.append(el("span","",p.label),bar,el("strong","",num(p.points)?(p.points>0?"+":"")+p.points:"Omitted"));rows.append(row);
+ }
+ why.append(rows,el("p","note","Total "+r.raw+" · capped at 100. Missing factors add no points."));
+ for(const note of r.notes||[])why.append(el("p","note",note));
+ const levels=disclosure(host,"All eight Jerry levels","jerry-levels");
+ const list=el("div","tier-list");
+ tiers.jerry.forEach((tier,i)=>{
+  const item=el("div","tier"+(tier===picked?" selected":""));item.style.borderLeft="4px solid "+jerryColors[i];
+  item.append(el("strong","",tier[1]+"–"+((tiers.jerry[i+1]?.[1]??101)-1)+" · "+tier[0]),el("small","",tier[2]));list.append(item);
+ });levels.append(list);
+ const refs=disclosure(host,"Sources & method","jerry-sources");
+ refs.append(el("p","note","The portal estimates demand and lift pressure. Weights are experimental. Confidence describes input coverage, not prediction accuracy. No skier counts, live parking occupancy or measured lift waits are included."));
+ refs.append(el("p","note","Calendar and breaks share one 30-point allowance. Fresh snow adds up to 20. Daytime appeal uses the 9 AM–3 PM mountain model. Lift weights are 3 for major access, 2 for distribution and 1 for other lifts. They approximate access, not rider throughput."));
+ refs.append(el("p","note","Forecast days omit live lift and road effects. Today’s recap uses the last saved daytime assessment through 3:30 PM Pacific. Selected district breaks, pass dates and events are manually sourced for 2026–27 only."));
+ for(const [k,t] of Object.entries(r.sources||{}))refs.append(el("p","note",({forecast:"Model",operations:"Resort",roads:"Caltrans"})[k]+" · "+new Date(t).toLocaleString("en-US",{timeZone:"America/Los_Angeles"})+" PT"));
+ const links=el("div","jerry-refs");
+ for(const [name,url] of Object.entries(snapshot.jerry?.refs||{})){
+  if(typeof url==="string"&&url.startsWith("https://"))addLink(links,name,url);
+ }
+ refs.append(links);
+ if(isToday){if(oldFeedback?.dataset.date===r.date&&oldFeedback.dataset.score===String(r.score))host.append(oldFeedback);else{feedbackForm(host,r);const feedback=$("jerry-feedback");feedback.dataset.date=r.date;feedback.dataset.score=String(r.score);}}
+ open.forEach(id=>{const node=$(id);if(node)node.open=true;});
+}
+function scoreKey(kind){
+ if(kind==="jerry")return JSON.stringify([snapshot.jerry?.generated,todayPT(),currentJerry(snapshot).delayed]);
+ return JSON.stringify([todayPT(),new Date().toLocaleString("en-US",{timeZone:"America/Los_Angeles",hour:"numeric",hourCycle:"h23"}),...["operations","forecast","weather","snowbase"].map(k=>sectionStamp(snapshot,k)),fresh(snapshot,"operations",30),fresh(snapshot,"forecast",150),fresh(snapshot,"weather",50),fresh(snapshot,"snowbase",150)]);
+}
+function syncScores(){
+ for(const kind of unsealed){
+  if(animating.has(kind))continue;
+  const key=scoreKey(kind);
+  if(key===signatures[kind])continue;
+  const wrap=$(kind+"-result");
+  if(wrap.contains(document.activeElement)&&document.activeElement.closest("#jerry-feedback"))continue;
+  signatures[kind]=key;
+  if(kind==="jerry")showJerry(false);
+  else calculate(kind,scoreFor(kind,snapshot));
+ }
+}
+
 function scoreFor(kind,d,now=new Date()){
+ if(kind==="jerry")return currentJerry(d);
  const w=d.weather?.current||{}, rec=recentEvidence(d), snow=rec[0].value, snow72=rec.at(-1).value, lifts=d.operations?.lifts||[];
  const pt=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",weekday:"short",month:"numeric",day:"numeric",hour:"numeric",hourCycle:"h23"}).formatToParts(now);
  const part=k=>pt.find(p=>p.type===k)?.value, hour=+part("hour"), month=+part("month"), day=+part("day");
@@ -701,7 +879,7 @@ function scoreFor(kind,d,now=new Date()){
    const upper=d.snowbase?.readings?.find(x=>x.key==="upper");
    const lower=d.snowbase?.readings?.find(x=>x.key==="lower");
    const depth=upper?.inches??lower?.inches;
-   if(!fresh(d,"snowbase",150)||!num(depth)||!num(snow)||!fresh(d,"weather",50)||!num(w.temperature_2m)||!num(w.wind_gusts_10m))return {error:"Fresh base depth, snowfall and mountain weather are required. Try again after the next successful collection."};
+   if(!fresh(d,"snowbase",150)||!num(depth)||!num(snow)||!fresh(d,"weather",50)||!num(w.temperature_2m)||!num(w.wind_gusts_10m))return {error:"Fresh base depth, snowfall and mountain weather are required. Waiting for the next successful collection."};
    if(operating&&opFresh&&lifts.length&&lifts.every(l=>statusKind(l.status)==="closed"))return {score:5,why:"All listed lifts are reported closed during typical operating hours; this is an access restriction, not a statement that the snowpack is gone."};
    const surface=opFresh?String(resort.surface||""):"";
    const surfacePoints=/packed powder|groomed|powder/i.test(surface)?10:/ice|icy|bare|thin|crust/i.test(surface)?2:/wet|spring|variable|hard pack/i.test(surface)?5:null;
@@ -721,26 +899,17 @@ function scoreFor(kind,d,now=new Date()){
    if(depth>=24&&open>0&&opFresh&&surfacePoints===10)score=Math.max(score,30);
    return {score:clamp(score,0,100),parts,why:"Resort snowfall and reported surface preferred; model weather and snowfall fallback clearly labeled. Missing optional inputs are excluded and weights renormalized. This is a custom score, not an official rating or safety forecast."};
  }
- if(!num(snow))return {error:"A recent snowfall observation or estimate is required."};
- const weekend=["Sat","Sun"].includes(part("weekday")), holiday=(month===12&&day>=24)||(month===1&&day<=2);
- const demand=clamp(snow/12,0,1)*30;
- const haveCapacity=operating&&opFresh&&lifts.length&&lifts.every(l=>["open","closed","hold","scheduled"].includes(statusKind(l.status)));
- const pressure=haveCapacity?(1-open/lifts.length)*25:null;
- const parts=[
-  {label:"Baseline crowd potential",points:15,max:15},
-  {label:weekend?"Weekend rush":"Weekday",points:weekend?25:0,max:25},
-  {label:holiday?"Holiday season":"Outside holiday window",points:holiday?20:0,max:20},
-  {label:"Fresh snow · "+inches(snow)+" ("+rec[0].source+")",points:demand,max:30},
-  {label:haveCapacity?"Lift capacity · "+open+"/"+lifts.length+" open":"Lift capacity · not used",points:pressure,max:25}
- ];
- const total=parts.reduce((n,p)=>n+(p.points??0),0);
- const reasons=[holiday?"The holiday season is bringing the cods (+20).":"No holiday-season surcharge applies.",weekend?"Weekend warriors are expected to add to the mix (+25).":"A weekday gives the mountain a little breathing room.",snow>0?"Fresh snow ("+inches(snow)+", "+rec[0].source.toLowerCase()+") could draw extra powder seekers (+"+Math.round(demand)+").":"No fresh snow in the latest 24-hour input, so no powder-day crowd bonus.",haveCapacity?"With "+open+" of "+lifts.length+" listed lifts reported open, reduced capacity adds "+Math.round(pressure)+" points.":"Lift capacity was omitted because it is outside typical operating hours or current statuses are incomplete."];
- return {score:Math.round(clamp(total,0,100)),parts,why:reasons.join(" ")+" The raw sum is capped at 100. This is a playful estimate, not measured crowd density or lift waits."};
+
 }
 function snowConfetti(host){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;for(let i=0;i<48;i++){const p=el("i","flake",i%3?"❄":"✦");p.style.setProperty("--x",Math.random()*100+"%");p.style.setProperty("--delay",Math.random()*0.8+"s");p.style.setProperty("--duration",1.3+Math.random()*1.6+"s");host.append(p);setTimeout(()=>p.remove(),3900);}}
 function calculate(kind,briefingResult=null,when=new Date()){
  const button=$(kind+"-button"), host=$(kind+"-result"), result=briefingResult||scoreFor(kind,snapshot,when);
- host.replaceChildren(); if(result.error){host.append(el("p","note err",result.error));return;}
+ button.hidden=true;
+ unsealed.add(kind);
+ signatures[kind]=scoreKey(kind);
+ if(kind==="jerry"){showJerry(!briefingResult,briefingResult);return;}
+ host.replaceChildren(); if(result.error){host.append(el("p","note err",result.error+" This panel will update automatically."));return;}
+ animating.add(kind);
  button.disabled=true;const board=el("div","score-board"), value=el("div","score-number","0"), desc=el("div","score-title","Reading mountain signals…");board.dataset.kind=kind;board.append(value,desc);host.append(board);
  const start=performance.now(), duration=briefingResult||matchMedia("(prefers-reduced-motion: reduce)").matches?0:1200;
  function frame(t){
@@ -751,7 +920,7 @@ function calculate(kind,briefingResult=null,when=new Date()){
  const list=el("div","tier-list");tiers[kind].forEach(x=>{const item=el("div","tier"+(x===picked?" selected":""));item.append(el("strong","",x[0]),el("small","",x[1]+"+ · "+x[2]));list.append(item);});host.append(list);
  host.append(el("p","note",result.why));
  if(result.parts){const breakdown=el("div","score-components");breakdown.append(el("h3","","Score breakdown"));for(const p of result.parts){const r=el("div","component-row"),bar=el("span","component-meter"),i=el("i");i.style.width=num(p.points)?(p.points/p.max*100)+"%":"0%";bar.append(i);r.append(el("span","",p.label),bar,el("span","",num(p.points)?Math.round(p.points)+"/"+p.max:"Not used"));breakdown.append(r);}host.append(breakdown);}
- host.append(el("p","note","Calculated at "+when.toLocaleTimeString()+" · recalculate for newer data."));button.disabled=false;if(!briefingResult&&kind==="powder"&&result.score>=80)snowConfetti(board);
+ host.append(el("p","note","Calculated at "+when.toLocaleTimeString()+" · Updates automatically."));animating.delete(kind);button.disabled=false;if(!briefingResult&&kind==="powder"&&result.score>=80)snowConfetti(board);
  }if(briefingResult)frame(start);else requestAnimationFrame(frame);
 }
 const cams=[["Alpine panorama · interactive","roundshot"],["Palisades Base","EMB_ZIGI00000147"],["Palisades Scope","EMB_EIFC0000015B"],["Siberia","EMB_OBCE00000ECB"],["Far East","EMB_EMST000001C4"],["Alpine Peak","EMB_VPAY0000014C"],["Alpine Race","EMB_KIYV000003C2"],["Alpine Chalet","EMB_FPOI000010AB"]];
@@ -776,6 +945,7 @@ function sectionAges(){
   n.title=(info.error||"Target every "+target+" min. Last successful source collection; only successful source requests reset this clock.")+(stamp?" · "+new Date(stamp).toLocaleString():"");
  });
  updateSnow();
+ syncScores();
  if(snapshot.generated){
   $("updated").textContent="Latest published snapshot · "+ageText(snapshot.generated);
  }
@@ -984,6 +1154,7 @@ function startPortal(){
   scene(powder?2:3);story.classList.add("scoring");
   story.style.setProperty("--tone",powder?"var(--frost)":"var(--gold)");
   title(powder?"Powder potential":"Estimated crowd pressure",powder?"The Stash Report":"Jerry Index");
+  if(result.closed){story.append(el("p","portal-copy",result.why));onward(false);calculate(kind,result,when);return;}
   if(result.error){
    story.append(el("p","portal-copy",result.error));
    const row=onward(powder),retry=el("button","retry","Try again");
@@ -993,24 +1164,27 @@ function startPortal(){
   dial.append(number,el("small","","/ 100"));summary.append(readout);box.append(dial,summary);story.append(box);
   // Compute cumulative contributions on the source scale, then apply the same final cap/floor as scoreFor.
   const parts=(result.parts||[]).filter(p=>num(p.points));
+  // Apply discounts before extra demand to avoid an intermediate reading above 100.
+  if(!powder&&parts.length>=3)parts.splice(0,parts.length,...parts.slice(0,3),...parts.slice(3).filter(p=>p.points<0),...parts.slice(3).filter(p=>p.points>=0));
   const scale=powder&&parts.length?100/parts.reduce((s,p)=>s+p.max,0):1;
   let raw=0,prior=0;
   const sequence=parts.map(p=>{
    raw+=p.points*scale;
-   const end=Math.min(100,Math.round(raw)),start=prior;
-   prior=end;return {label:p.label,start,end};
+   const end=clamp(Math.round(raw),0,100),start=prior;
+   prior=end;return {label:p.label+(!powder&&raw>100?" (capped)":""),start,end};
   });
-  if(!sequence.length||prior!==result.score)sequence.push({label:parts.length?"Snow coverage adjustment":"All listed lifts closed",start:prior,end:result.score});
+  if(!sequence.length||prior!==result.score)sequence.push({label:powder?(parts.length?"Snow coverage adjustment":"All listed lifts closed"):"Score cap",start:prior,end:result.score});
   const target=tiers[kind].filter(t=>result.score>=t[1]).at(-1);
   const progress=el("div","point-steps");
   progress.setAttribute("aria-hidden","true");
   const marks=sequence.map(()=>el("i"));
   progress.append(...marks);summary.append(progress);
   let lastIndex=-1;
-  animate(Math.max(3400,sequence.length*830),f=>{
+  animate(powder?Math.max(3400,sequence.length*830):Math.min(8000,Math.max(6200,sequence.length*950)),f=>{
    const pos=f*sequence.length,index=Math.min(sequence.length-1,Math.floor(pos)),part=sequence[index];
    const local=clamp((pos-index)/.85,0,1),n=Math.round(part.start+(part.end-part.start)*(1-(1-local)**2));
-   number.textContent=String(n);dial.style.setProperty("--pct",n+"%");
+   number.textContent=String(clamp(n,0,100));dial.style.setProperty("--pct",clamp(n,0,100)+"%");
+   if(!powder)dial.style.setProperty("--tone",tint(clamp(n,0,100)));
    const delta=part.end-part.start;
    if(lastIndex!==index){
     lastIndex=index;
@@ -1018,10 +1192,11 @@ function startPortal(){
     readout.textContent=part.label+" · "+(delta>=0?"+":"")+delta;
    }
   },()=>{
-   const copy=powder?(result.parts?target[2]+".":result.why):target[2]+". "+(parts[2]?.points?"The holiday season is bringing the cods.":parts[1]?.points?"Weekend skiers are in the mix.":"A weekday gives the mountain a little breathing room.");
+   const copy=powder?(result.parts?target[2]+".":result.why):result.why;
    summary.replaceChildren(el("h3","",target[0]),el("p","portal-copy",copy));
+   if(!powder)summary.append(el("p","portal-source",result.mode+" · "+shortPT(result.asof)+" · "+result.confidence+" input confidence"+(result.delayed?" · Delayed":"")));
    summary.setAttribute("role","status");summary.setAttribute("aria-label",result.score+" out of 100 · "+target[0]+". "+copy);
-   if(powder&&result.score>=80)snowConfetti(overlay);
+   if((powder&&result.score>=80)||(!powder&&result.score>=90))snowConfetti(overlay);
    const actions=onward(powder);
    calculate(kind,result,when);
    if(document.activeElement===story)actions.firstElementChild.focus({preventScroll:true});

@@ -90,13 +90,20 @@ def open_meteo() -> dict[str, Any]:
         "latitude": CFG["latitude"],
         "longitude": CFG["longitude"],
         "elevation": CFG["elevation_m"],
-        "hourly": "snowfall",
+        "hourly": "snowfall,temperature_2m,apparent_temperature,cloud_cover,wind_speed_10m,wind_gusts_10m,weather_code,visibility",
+        "temperature_unit": "fahrenheit", "wind_speed_unit": "mph",
         "precipitation_unit": "inch",
         "timezone": "GMT",
         "past_days": 4,
         "forecast_days": DAYS_AHEAD + 1,
     }
-    data = get_json("https://api.open-meteo.com/v1/forecast?" + urlencode(params))
+    base = "https://api.open-meteo.com/v1/forecast?"
+    try:
+        data = get_json(base + urlencode(params))
+    except Exception:
+        # Keep the existing snowfall service usable if an optional weather field fails.
+        params["hourly"] = "snowfall"
+        data = get_json(base + urlencode(params))
     return parse_open_meteo(data, datetime.now(TZ))
 
 
@@ -108,10 +115,16 @@ def parse_open_meteo(data: dict[str, Any], now: datetime) -> dict[str, Any]:
     if factor is None:
         raise ValueError(f"Unexpected snowfall unit: {unit}")
     vals = [v * factor if isinstance(v, (int, float)) else None for v in data["hourly"]["snowfall"]]
-    hourly = {hour_key(t): v for t, v in zip(times, vals) if v is not None}
+    # The model's amount at 10:00 is for 09:00–10:00. All existing window
+    # consumers use the start of the interval, including NWS grid comparisons.
+    hourly = {hour_key(t)-timedelta(hours=1): v for t, v in zip(times, vals) if v is not None}
     start = hour_key(now)
     recent = {str(h): window_sum(hourly, start - timedelta(hours=h), h) for h in (24, 48, 72)}
-    return {"past24": recent["24"], "recent": recent, "hourly": hourly}
+    try:
+        ski_weather = day_outlooks(data, now)
+    except (ValueError, KeyError, TypeError, IndexError):
+        ski_weather = {}
+    return {"past24": recent["24"], "recent": recent, "hourly": hourly, "ski_weather": ski_weather}
 
 
 # ---------- National Weather Service ----------
@@ -572,7 +585,8 @@ def collect_forecast():
     if not result:
         raise ValueError("Both snowfall forecasts unavailable")
     out = build(result, errors, datetime.now(TZ))
-    return {k: out[k] for k in ("windows", "daily", "past24", "recent", "elevation_ft_open_meteo", "elevation_ft_nws")}, errors
+    out["ski_weather"] = result.get("open_meteo", {}).get("ski_weather", {})
+    return {k: out[k] for k in ("ski_weather", "windows", "daily", "past24", "recent", "elevation_ft_open_meteo", "elevation_ft_nws")}, errors
 
 def collect_weather():
     # Modelled current conditions at the configured upper mountain point.
@@ -679,11 +693,304 @@ def due(meta, key, now, force=False):
     except (ValueError, TypeError):
         return True
 
+# Jerry Index 2.0. Dates and observations are sourced. Weights are project estimates.
+# Only use dated evidence within its publication season. Never roll a pass rule forward.
+CALENDAR_REFS = {
+    "Federal holidays": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+    "San Francisco (winter)": "https://www.sfusd.edu/announcements/2026-12-17-winter-break-2026",
+    "Sacramento City": "https://www.scusd.edu/families/academic-calendars",
+    "Oakland": "https://resources.finalsite.net/images/v1782757441/ousdorg/f6utnrwbugohv0jjxre4/ENGLISH-OUSD-Calendar-2026-272.pdf",
+    "Palo Alto": "https://resources.finalsite.net/images/v1728448938/pausdorg/wrwwwr7oxxyenp7ysq7a/SchoolYearCalendar2026-27.pdf",
+    "San José": "https://resources.finalsite.net/images/v1752527482/sjusdorg/aiso1sbnfr5n1sdq46dn/2026-2027SJUSDStudentCalendar.pdf",
+    "Washoe (balanced)": "https://resources.finalsite.net/images/v1782862820/washoeschoolsnet/klr8ydkbz96ll9ncz8gm/2026-27SCHOOLCALENDARS.pdf",
+    "Ikon Base": "https://www.ikonpass.com/en/help/blackout-dates/what-are-the-ikon-base-pass-blackout-dates",
+    "Opening weekend": "https://www.palisadestahoe.com/events-and-activities/events-calendar/opening-day",
+    "Pain McShlonkey Classic": "https://www.palisadestahoe.com/events-and-activities/events-calendar/pain-mcshlonkey-classic",
+    "Mothership Classic": "https://www.palisadestahoe.com/events-and-activities/events-calendar/mothership-classic",
+    "Mountain Report": MOUNTAIN_REPORT_URL,
+    "Weather model": "https://open-meteo.com/en/docs",
+    "Roads": "https://quickmap.dot.ca.gov/",
+    "Parking reservations": "https://www.palisadestahoe.com/plan-your-visit/pre-arrival-guide",
+}
+SCHOOL_BREAKS = {
+    "San Francisco (winter)": [(1221,101)],
+    "Sacramento City": [(1123,1127),(1221,104),(322,329)],
+    "Oakland": [(1123,1127),(1221,104),(329,402)],
+    "Palo Alto": [(1123,1127),(1221,104),(211,212),(405,409)],
+    "San José": [(1125,1127),(1221,101),(215,219),(405,409)],
+    "Washoe (balanced)": [(1125,1127),(1218,104),(322,402)],
+}
+JERRY_EVENTS = {"2026-11-21":("Opening weekend",5),"2026-11-22":("Opening weekend",5),
+                "2027-03-20":("Pain McShlonkey Classic",4),"2027-03-21":("Mothership Classic",4)}
+
+def easter_sunday(year):
+    a, b, c = year % 19, year // 100, year % 100
+    d, e, f = b // 4, b % 4, (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19*a + b - d - g + 15) % 30
+    l = (32 + 2*e + 2*(c//4) - h - c%4) % 7
+    m = (a + 11*h + 22*l) // 451
+    x = h+l-7*m+114
+    return date(year, x//31, x%31+1)
+
+def jerry_calendar(day):
+    def nth(month, weekday, n):
+        first = date(day.year, month, 1)
+        return first + timedelta(days=(weekday-first.weekday())%7 + 7*(n-1))
+    md = 100*day.month+day.day
+    covered = date(2026,11,1) <= day <= date(2027,5,31)
+    schools = [name for name, ranges in SCHOOL_BREAKS.items() if covered and
+               any((a<=md<=b if a<=b else md>=a or md<=b) for a,b in ranges)]
+    holiday, points = "Regular calendar", 0
+    if 1226<=md<=1231: holiday,points="Christmas week",30
+    elif md in (1223,1224): holiday,points="Christmas arrivals",25
+    elif md==1225: holiday,points="Christmas Day",15
+    elif md in (101,102): holiday,points="New Year",24
+    elif 1219<=md<=1222: holiday,points="Early holiday travel",18
+    elif -2<=(day-nth(1,0,3)).days<=0: holiday,points="MLK weekend",27
+    elif -2<=(day-nth(2,0,3)).days<=0: holiday,points="Presidents’ weekend",30
+    elif 1<=(day-nth(2,0,3)).days<=4: holiday,points="Presidents’ week",27
+    elif 0<=(day-nth(11,3,4)).days<=3: holiday,points="Thanksgiving weekend",15
+    elif -2<=(day-easter_sunday(day.year)).days<=0: holiday,points="Easter weekend",14
+    school_points=[0,3,7,12,18,22,22][len(schools)]
+    if school_points>points: holiday,points="School breaks",school_points
+    blackout=covered and (1226<=md<=1230 or md in (116,117,213,214))
+    return holiday, points, schools, blackout, covered
+
+def valid_amount(x):
+    return type(x) in (float,int) and math.isfinite(x) and x>=0
+
+def day_outlooks(data, now):
+    """Use GMT model hours. Snow ends at 09:00 Pacific and includes exactly 24 intervals."""
+    h,units=data['hourly'],data.get('hourly_units',{})
+    if units.get('snowfall') not in ('inch','in','cm'):
+        return {}
+    factor=1/2.54 if units['snowfall']=='cm' else 1
+    times=[datetime.fromisoformat(t).replace(tzinfo=UTC) for t in h['time']]
+    def at(key,i):
+        vals=h.get(key) or []
+        val=vals[i] if i<len(vals) else None
+        return val if type(val) in (int,float) and math.isfinite(val) else None
+    snow={t:at('snowfall',i)*factor for i,t in enumerate(times) if valid_amount(at('snowfall',i))}
+    weather_units=all(units.get(k) in v for k,v in {
+        'temperature_2m':('°F',),'apparent_temperature':('°F',),'wind_speed_10m':('mp/h','mph'),
+        'wind_gusts_10m':('mp/h','mph'),'cloud_cover':('%',)}.items())
+    result={}
+    for i in range(8):
+        day=now.astimezone(TZ).date()+timedelta(days=i)
+        nine=datetime(day.year,day.month,day.day,9,tzinfo=TZ).astimezone(UTC)
+        rows=[j for j,t in enumerate(times) if nine<=t<=nine+timedelta(hours=6)]
+        r={'snow9':window_sum(snow,nine-timedelta(hours=23),24)}
+        keys=('temperature_2m','apparent_temperature','wind_speed_10m','wind_gusts_10m','cloud_cover','weather_code')
+        rows=[j for j in rows if all(at(k,j) is not None for k in keys)]
+        if weather_units and len(rows)>=6:
+            def avg(k): return round(sum(at(k,j) for j in rows)/len(rows),1)
+            codes=[at('weather_code',j) for j in rows]
+            vis=[at('visibility',j) for j in rows if at('visibility',j) is not None]
+            r.update(temp=avg('temperature_2m'),feels=avg('apparent_temperature'),
+                     wind=avg('wind_speed_10m'),gust=max(at('wind_gusts_10m',j) for j in rows),
+                     cloud=avg('cloud_cover'), hours=len(rows),
+                     visibility=min(vis) if len(vis)>=6 and units.get('visibility')=='m' else None,
+                     wet=sum(51<=c<=67 or 80<=c<=82 for c in codes),
+                     storm=any(c>=95 or c in (65,67,82) for c in codes),
+                     snowy=sum(c in (71,73,75,77,85,86) for c in codes))
+        result[day.isoformat()]=r
+    return result
+
+def weather_appeal(w):
+    if 'cloud' not in w: return None,"Daytime weather unavailable"
+    if w['storm'] or w['wet']>=3 or w['gust']>=55 or w['feels']<0: return 0,"Storm, heavy wind or bitter cold"
+    if w['gust']>=38 or w['feels']<12 or (w.get('visibility') is not None and w['visibility']<500): return 2,"Wind, cold or poor visibility"
+    if w['wet']: return 2,"Rain or drizzle"
+    if w['snowy']: return 3,"Snow during ski hours"
+    if w['cloud']<=20 and w['wind']<=12 and w['gust']<=25 and 15<=w['feels']<=48 and w['temp']<=50: return 10,"Bluebird"
+    if w['cloud']<=35: return 8,"Mostly clear"
+    if w['cloud']<=70: return 6,"Partly cloudy"
+    return 4,"Overcast"
+
+def lift_profile(l):
+    """Only associate recognized lift names or explicit resort groups with a side."""
+    name=re.sub('[^a-z0-9]','',l['name'].lower())
+    area=l.get('area','').lower()
+    if name.startswith(('summit','roundhouse','sherwood','alpinebowl','scott','lakeview','treelinecirque','meadow','subway','kangaroo','yellow','bigcarpet','smallcarpet')):
+        side='Alpine'
+    elif name.startswith(('kt22','funitel','thefunitel','aerialtram','reddog','resortchair','headwall','siberia','granitechief','shirley','goldcoast','silverado','bigblue','fareast','olympiclady','emigrant','mountainrun','baileys','firstventure','exhibition','winner')):
+        side='Palisades'
+    elif 'palisades' in area: side='Palisades'
+    elif 'alpine' in area or 'summit peak' in area: side='Alpine'
+    else: side=None
+    weight=3 if name.startswith(('kt22','funitel','thefunitel','aerialtram','reddog','resortchair','summit','roundhouse')) else 2 if name.startswith(('sherwood','scott','headwall','siberia','granitechief','shirley','goldcoast','silverado','alpinebowl','treelinecirque','basetobase')) else 1
+    return name,side,weight
+
+def lift_state(text):
+    t=text.strip().lower()
+    if re.search(r'closed for (the )?season|seasonal closure|not scheduled|not operating today|summer only',t): return 'off'
+    if re.search(r'wind|weather|hold|delayed|avalanche|patrol|mechanical',t): return 'hold'
+    if t in ('open','running','operating'): return 'open'
+    if re.match(r'^(closed|closure|offline)\b',t): return 'closed'
+    if re.search('scheduled|expected|opening|planned',t): return 'planned'
+    return 'unknown'
+
+def lift_pressure(rows):
+    counted=[r for r in rows if r[3] in ('open','hold','closed')]
+    if len(counted)<3 or len(counted)<.75*len(rows): return None
+    opened=[r for r in counted if r[3]=='open']
+    fraction=sum(r[2] for r in opened)/sum(r[2] for r in counted)
+    points=next(p for limit,p in [(0.9,0),(.8,2),(.7,4),(.6,6),(.5,8),(.4,10),(.3,12),(0,15)] if fraction>=limit)
+    return dict(points=points,percent=round(100*fraction,1),open=len(opened),total=len(counted))
+
+def snow_points(n):
+    return next(p for threshold,p in [(24,20),(18,19),(12,17),(9,14),(6,11),(4,7),(2,4),(0.0000001,1),(0,0)] if n>=threshold)
+
+def jerry_fresh(out,key,now,minutes):
+    meta=out.get('sections',{}).get(key,{})
+    try:
+        age=(now-datetime.fromisoformat(meta['collected_at'])).total_seconds()
+        return 0<=age<=minutes*60 and (not meta.get('error') or str(meta['error']).startswith('nws:') and meta.get('attempted_at','')<=meta['collected_at'])
+    except (KeyError,ValueError,TypeError): return False
+
+def build_jerry(out, instant):
+    """Produce dated scores and a small rolling memory, independent of any viewer."""
+    now=instant.astimezone(TZ)
+    today=now.date()
+    key=today.isoformat()
+    prev=out.get('jerry') or {}
+    prior=prev.get('memory') or {}
+    memory={k:v for k,v in prior.items() if (today-timedelta(days=7)).isoformat()<=k<=key}
+    current=memory.setdefault(key,{})
+    stamp=now.isoformat()
+    live=9<=now.hour<16
+    morning=now.hour<9
+    op=out.get("operations") or {}
+    op_ok=jerry_fresh(out,'operations',now,30)
+    fc_ok=jerry_fresh(out,'forecast',now,150)
+    report=op.get('reported_snow') or {}
+    snow24=report.get('last24') if op_ok else None
+    snow72=report.get('last72') if op_ok else None
+    modeled=out.get('recent',{}).get('24') if fc_ok else None
+    rows=[(*lift_profile(l),lift_state(l['status'])) for l in op.get('lifts',[]) if op_ok]
+    rows=[r for r in rows if r[3]!='off']
+    seasonal={name for k,v in memory.items() for name in v.get('active',[])}
+    if live and rows:
+        active=set(current.get('active',[]))|{r[0] for r in rows if r[3] in ('open','hold')}
+        current['active']=sorted(active)
+        seasonal.update(active)
+        current['observed']=True
+        if now.hour>=11:
+            current['held']=sorted(set(current.get('held',[])) | {r[0] for r in rows if r[3]=='hold' and r[2]>=2})
+            current['ran']=sorted(set(current.get('ran',[])) | {r[0] for r in rows if r[3]=='open'})
+    # Until enough observations exist, exclude only explicit seasonal/non-scheduled closures.
+    learned=sum(bool(v.get('observed')) for k,v in memory.items() if k<key)>=3
+    usable=[r for r in rows if not (learned and r[3]=='closed' and r[0] not in seasonal)]
+    cap=lift_pressure(usable) if live and len(rows)>=8 else None
+    # A hold on every lift is not confirmation of a day-long closure.
+    all_held=bool(cap and not cap['open'])
+    if all_held: cap=None
+    sides={}
+    if cap:
+        for side in ('Palisades','Alpine'):
+            detail=lift_pressure([r for r in usable if r[1]==side])
+            if detail: sides[side]=detail
+    yesterday=memory.get((today-timedelta(days=1)).isoformat(),{})
+    reopened=(set(yesterday.get('held',[]))-set(yesterday.get('ran',[]))) & {r[0] for r in rows if r[3]=='open'}
+    def estimate(offset):
+        day=today+timedelta(days=offset)
+        iso=day.isoformat()
+        mode=('Forecast' if offset else 'Morning forecast' if morning else 'Daytime assessment' if live else 'Evening estimate')
+        view=dict(date=iso,asof=stamp,mode=mode)
+        weather=out.get('ski_weather',{}).get(iso,{}) if fc_ok else {}
+        wx,sky=weather_appeal(weather)
+        access=cap if offset==0 else None
+        official=offset==0 and valid_amount(snow24)
+        snow=snow24 if official else modeled if offset==0 else weather.get('snow9')
+        source='Resort 24h' if official else 'Modeled 24h' if not offset else 'Model · 24h to 9 AM'
+        if not offset and live and len(rows)>=10 and all(r[3]=='closed' for r in rows):
+            return dict(view,closed=True,why="All listed lifts report closed. The Jerrys have been contained.",confidence="No operating lifts reported")
+        if not valid_amount(snow):
+            return dict(view,error="Waiting for a fresh snowfall report or a complete 24-hour model window.")
+        if offset and wx is None:
+            return dict(view,error="Waiting for a complete daytime forecast.")
+        holiday,hp,schools,blackout,covered=jerry_calendar(day)
+        weekday=[4,0,1,3,9,15,12][day.weekday()]
+        sp=snow_points(snow)
+        delayed=bool(not offset and live and reopened and official and valid_amount(snow72) and snow72-snow>=12)
+        bonus=min(5,20-sp) if delayed else 0
+        lp=access['points'] if access else None
+        parts=[]
+        def add(label,points,maximum):
+            parts.append(dict(label=label,points=points,max=maximum))
+        add('Baseline',10,10)
+        add(day.strftime('%A'),weekday,15)
+        add(holiday,hp,30)
+        add(f'{source} · {snow:.1f}″',sp,20)
+        if bonus: add('Reopened after a reported hold',bonus,5)
+        add(sky,wx,10)
+        add(f"Weighted lift access · {access['percent']:g}%" if access else 'Lift pressure',lp,15)
+        if wx==10 and snow>=12: add('Bluebird powder day',5,5)
+        if blackout: add('Ikon Base blackout',-4,8)
+        event=JERRY_EVENTS.get(iso)
+        if event: add(event[0],event[1],10)
+        if not offset and now.hour<16 and jerry_fresh(out,'roads',now,15):
+            # Chain controls and individual lane closures are not full corridor closures.
+            blocked=[route for route,item in out.get('roads',{}).get('routes',{}).items() if
+                     any(str(c.get('type')).lower()=='full' and str(c.get('facility')).lower() in ('mainline','conventional hwy')
+                         for c in item.get('closures',[]))]
+            if blocked: add('Caltrans full closure · '+', '.join(blocked),-3*len(blocked),10)
+        total=sum(p['points'] for p in parts if p['points'] is not None)
+        def clip(v): return max(0,min(100,v))
+        by_side={}
+        if access:
+            for name,a in sides.items():
+                by_side[name]=dict(a,score=clip(total-lp+a['points']) if a['open'] else None)
+        high=official and access and wx is not None and covered and len(sides)==2
+        confidence='High' if high else 'Low' if (wx is None or offset>=3 or (not offset and not official and not access) or (live and not offset and not access) or (not offset and now.hour>=16)) else 'Moderate'
+        lead=("The holiday season is bringing the cods." if hp>=15 and day.month in (12,1) and (day.month==12 or day.day<=2)
+              else "School’s out. The rental racks are on notice." if hp and schools
+              else "The long weekend has entered the lift line." if hp
+              else "Weekend warriors are in the mix." if weekday>=12 else "A weekday gives the mountain some breathing room.")
+        if blackout: lead+=' Ikon Base restrictions trim four points.'
+        if event: lead+=f' {event[0]} may bring extra visitors.'
+        if snow>=12: lead+=" A foot of fresh snow could bring out the powder hounds."
+        elif lp and lp>=8: lead+=" Limited lift access could bunch up the lines."
+        elif wx==10: lead+=" Blue skies could tempt a few more skiers."
+        notes=[]
+        if wx is not None:
+            notes.append(f"9 AM–3 PM PT · {weather['temp']:g}°F, feels like {weather['feels']:g}°F · {weather['cloud']:g}% cloud · peak gust {weather['gust']:g} mph.")
+        if schools: notes.append("Published breaks · "+", ".join(schools)+". Only the larger of school and holiday points counts.")
+        if bonus: notes.append("A major lift seen on hold yesterday afternoon is open today, with at least 12″ in the earlier 24–72 hour window.")
+        if all_held and not offset: notes.append('No open lifts confirmed. Check the official report before relying on this estimate.')
+        if not access: notes.append("Lift pressure omitted. No future closures assumed." if offset or morning else "No reliable daytime lift sample for this calculation.")
+        else: notes.append(f"{access['open']} of {access['total']} counted lifts open. "+("Closed lifts unobserved in the past week are excluded." if learned else "Building a lift history. Only explicit seasonal and unscheduled closures are excluded from the closed count."))
+        if not covered: notes.append("School, event and pass dates are outside the verified 2026–27 calendar window and omitted.")
+        if not offset and now.hour>=16: notes.append("No saved daytime score yet. This estimate uses the available snow and weather inputs.")
+        return dict(view,score=clip(total),raw=total,parts=parts,why=lead,notes=notes,confidence=confidence,
+                    sides=by_side,snow=round(snow,1),sky=sky,schools=schools,blackout=blackout,
+                    sources={k:out['sections'][k].get('collected_at') for k in ('operations','forecast','roads')
+                        if k in out.get('sections',{}) and ((k=='operations' and (official or access)) or
+                          (k=='forecast' and (not official or wx is not None)) or
+                          (k=='roads' and any(p['label'].startswith('Caltrans') for p in parts)))})
+    days=[estimate(i) for i in range(7)]
+    # Do not replace a daytime sample with the general shutdown at the end of the day.
+    if live and (now.hour,now.minute)<=(15,30) and not days[0].get('error'):
+        if days[0].get('closed') or (cap and cap['open'] and days[0]['sky']!='Daytime weather unavailable'):
+            current['recap']=days[0]
+        elif cap and cap['open'] and current.get('recap',{}).get('closed'):
+            current.pop('recap',None)
+    if now.hour>=16 and current.get('recap'):
+        days[0]=dict(current['recap'],mode="Evening recap")
+    return dict(version=2,days=days,memory=memory,refs=CALENDAR_REFS,generated=stamp)
+
+
 def main(out_path: str) -> None:
     now = datetime.now(UTC)
     try:
         url = previous_snapshot_url()
-        out = get_json(url + ("&" if "?" in url else "?") + "t=" + str(int(now.timestamp()))) if url else {}
+        out = {}
+        if url:
+            try:
+                out = get_json(url + ("&" if "?" in url else "?") + "t=" + str(int(now.timestamp())))
+            except Exception:
+                out = get_json(url)
         # Older snapshots have no per-section freshness guarantees.
         if not isinstance(out, dict) or out.get("schema") != 3:
             out = {}
@@ -722,6 +1029,11 @@ def main(out_path: str) -> None:
                workflow={"run_id":os.environ.get("GITHUB_RUN_ID"),
                          "event":os.environ.get("GITHUB_EVENT_NAME"),
                          "started_at":now.isoformat()})
+    try:
+        out["jerry"] = build_jerry(out, datetime.now(UTC))
+    except Exception as exc:
+        print("Jerry Index unavailable:", exc, file=sys.stderr)
+        out["jerry"] = {"version": 2, "days": [], "memory": (out.get("jerry") or {}).get("memory", {}) if isinstance(out.get("jerry"), dict) else {}}
     destination = Path(out_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(out, indent=1, allow_nan=False))
