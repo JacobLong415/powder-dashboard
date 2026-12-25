@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101d2b">
 <title>Palisades Powder Portal</title>
-<!-- Version 10.0: self-contained frontend, no separate JavaScript asset required. -->
+<!-- Version 11.0: self-contained frontend, no separate JavaScript asset required. -->
 <style>
 :root{
   color-scheme:light dark;
@@ -383,8 +383,6 @@ html.on-mountain,html.on-mountain body{overflow:hidden}
 .tools9 .live:before{display:none}
 .tools9 .reload-icon{font-size:1rem;color:var(--accent)}
 #refresh-all.refreshing .reload-icon{animation:spin .85s linear infinite}
-.sound-toggle{font:600 .73rem system-ui;color:var(--muted);background:transparent;border-color:var(--line);padding:7px 10px;border-radius:30px}
-#portal .sound-toggle{color:white;background:#00182c80;border:1px solid #ffffff6b}
 #refresh-note{color:var(--muted);font-size:.73rem;min-height:1.25em}
 #weather-card{padding:0;overflow:hidden;background:#1c193e;border:3px solid #161331;color:#fff;box-shadow:0 4px #0e0c26}
 #weather-card .card-head{margin:0;padding:13px 14px;background:#251f4b;gap:5px;flex-wrap:wrap}
@@ -429,9 +427,9 @@ body{background-color:#10112a;background-image:radial-gradient(ellipse 72% 40% a
 main{max-width:1112px}
 main .topline{margin-bottom:13px}
 .eyebrow{font:700 .75rem/1.4 var(--mono);color:#a4f3ff;letter-spacing:.09em}
-.tools9 .live,.tools9 .sound-toggle,#portal .sound-toggle,#portal #skip-portal{border-radius:6px;border:1px solid #70669f;box-shadow:0 3px #0d0c26;background:#25224a;color:#f4efff;min-height:34px}
-.tools9 .live:hover,.tools9 .sound-toggle:hover{background:#353060}
-#portal .sound-toggle,#portal #skip-portal{background:#161833cd}
+.tools9 .live,#portal #skip-portal{border-radius:6px;border:1px solid #70669f;box-shadow:0 3px #0d0c26;background:#25224a;color:#f4efff;min-height:34px}
+.tools9 .live:hover{background:#353060}
+#portal #skip-portal{background:#161833cd}
 #portal .shade{background:linear-gradient(#11102caa,#241f4a80 50%,#100e2dd1)}
 #portal .proceed{font-family:var(--mono);font-weight:900;border-radius:8px;padding:14px 24px;background:#ffe58c;box-shadow:0 5px #bb4c6b,0 8px #100e2a;border:2px solid #fff4b8}
 #portal .proceed:hover{background:#fff4ad}
@@ -557,13 +555,73 @@ details.zone[open] .trail-list{animation:panel-in .22s ease-out}
 
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #mountain .snowbase-item:is(:hover,:focus-visible){border-color:#7ef6eb;background:#282b55}
+/* One scale for every section heading, including the original arcade. */
+#mountain .card .card-head h2,#mountain .card #daily-heading,#mountain #arcade h2{
+ font:1000 clamp(1.35rem,3vw,2rem)/1.3 var(--mono);letter-spacing:-.045em;text-transform:uppercase;color:#ffed9a;text-shadow:0 3px #c44573,3px 4px #10102f;
+}
+#mountain .card-head{flex-wrap:wrap;row-gap:5px;align-items:center}
+#mountain .card-head .actions{flex-wrap:wrap}
+canvas[data-art=intro]{z-index:68;height:clamp(68px,11vh,116px);pointer-events:none}
+#mountain{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+#portal-shell{padding-bottom:calc(46px + env(safe-area-inset-bottom))}
+#weather-snow .snowbank{height:18px}
+.refresh-label{display:grid;justify-items:center}
+.refresh-label span{grid-area:1/1}
+.refresh-label span+span,#refresh-all:is(:hover,:focus-visible) .refresh-label span:first-child{visibility:hidden}
+#refresh-all:is(:hover,:focus-visible) .refresh-label span+span{visibility:visible;color:#fff298}
+.pinned{background:#181a39;border:1px solid #645979;margin:12px 0;padding:12px;border-radius:9px}
+.pinned h3{font:900 1rem var(--mono);color:#ffeb99}
+.watchlist{margin:10px 0 0}
+.bulk{display:flex;gap:8px;margin:13px 0 11px}
+.bulk button{font:700 .78rem var(--mono);color:#bdf7ff;background:#2b315d;border:1px solid #626aa3;border-radius:5px;padding:8px 13px;box-shadow:0 2px #101532}
+.bulk button:hover{background:#41467a}
+.trail-row{grid-template-columns:auto minmax(0,1fr) auto auto}
+.favorite{min-height:32px;min-width:32px}
+.where{display:block;color:var(--muted);font-weight:500}
+#zones .difficulty.black,#zones .difficulty.double-black,#trail-watch .difficulty.black,#trail-watch .difficulty.double-black{color:#eeeaff}
+.road-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.drive{font-size:.92rem;margin-top:10px}
+.road details{margin-top:9px;border-top:1px solid var(--line);padding-top:7px;font-size:.8rem}
+.road details summary{cursor:pointer;color:#a9edff}
+.road-places{margin-top:5px}
+.hero .scene-name{position:absolute;top:6%;right:2%;font:800 .69rem/1.3 var(--mono);background:#161539d9;color:#d1ffff;border:1px solid #a1dae8a8;border-radius:4px;padding:4px 8px;letter-spacing:.06em;text-transform:uppercase}
+@media(max-width:890px){.road-grid{grid-template-columns:1fr}}
+@media(max-width:650px){
+ #mountain .hero h1{top:22%;width:min(75%,342px)}
+ #mountain .hero:has(.scene-name) canvas{height:260px}
+ .hero .scene-name{top:44%;left:4%;right:auto;font-size:.57rem}
+ .trail-row{grid-template-columns:auto minmax(0,1fr) auto;gap:3px 6px}
+ .trail-row .groom{grid-column:3;grid-row:2;justify-self:end}
+ .trail-row .favorite,.trail-row .trail-name{grid-row:1/3}
+ .pinned{padding:9px}
+ .bulk button{flex:1}
+ canvas[data-art=intro]{height:72px}
+}
+body[data-light="day"] #portal .shade{background:linear-gradient(#151b379e,#201a456b,#0c1632bb)}
+body[data-light="night"] #portal .shade{background:linear-gradient(#071032cc,#151036a6,#070d29df)}
+body:is([data-weather="fog"],[data-weather="blizzard"]) #portal .scene{filter:grayscale(.45) blur(2px)}
+html{scroll-padding-bottom:84px}
+#portal-shell{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+@media(max-width:650px){
+ #updated{left:3%;bottom:3%;max-width:90%}
+ #mountain .hero h1{width:min(77%,342px)}
+ .hero .scene-name{top:42%}
+}
+@media(max-width:365px){
+ .lift-row{flex-wrap:wrap}
+ .lift-row .status{max-width:100%;white-space:normal}
+ .watchlist .lift-row{padding:7px 5px}
+ .watchlist .lift-row .lift-name{min-width:90px}
+}
+
 </style>
 </head>
 <body>
+<canvas data-art="intro" aria-hidden="true"></canvas>
 <section id="portal" hidden aria-label="Palisades mountain briefing">
  <div class="scene" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
- <canvas data-art="intro" aria-hidden="true"></canvas><div id="portal-shell">
-  <header class="portal-nav"><time id="portal-date"></time><button class="sound-toggle">♪ Sound on</button><button type="button" id="skip-portal">Skip to dashboard</button></header>
+ <div id="portal-shell">
+  <header class="portal-nav"><time id="portal-date"></time><button type="button" id="skip-portal">Skip to dashboard</button></header>
   <div id="portal-story" tabindex="-1" role="group"></div>
   <div class="portal-track" aria-label="Briefing progress" role="group"><span>Valley</span><span>Snowfall</span><span>Stashes</span><span>Jerrys</span></div>
  </div>
@@ -571,18 +629,13 @@ details.zone[open] .trail-list{animation:panel-in .22s ease-out}
 <main id="mountain">
   <div class="topline">
     <div class="eyebrow">Olympic Valley, CA · 39.1963° N &nbsp; 120.2336° W</div>
-    <div class="tools9"><button id="refresh-all" class="live" title="Refresh all sources" aria-label="Auto-updating dashboard · refresh all sources"><span class="reload-icon" aria-hidden="true">↻</span>Auto-updating dashboard</button><button class="sound-toggle">♪ Sound on</button><span id="refresh-note" role="status"></span></div>
+    <div class="tools9"><button id="refresh-all" class="live" aria-label="Auto-updating dashboard · refresh all sources"><span class="reload-icon" aria-hidden="true">↻</span><span class="refresh-label"><span>Auto-updating dashboard</span><span>Click for fresh tracks!</span></span></button><span id="refresh-note" role="status"></span></div>
   </div>
   <div class="hero"><canvas data-art="hero" aria-hidden="true"></canvas><h1 id="mountain-title" tabindex="-1"><span class="visually-hidden">Palisades Powder Portal</span><svg aria-hidden="true" viewBox="-1 -1 79 20"><defs><path id="pp" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM6 6h1v1h-1zM10 6h1v1h-1zM12 0h1v1h-1zM12 1h1v1h-1zM12 2h1v1h-1zM12 3h1v1h-1zM12 4h1v1h-1zM12 5h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM22 0h1v1h-1zM20 1h1v1h-1zM20 2h1v1h-1zM20 3h1v1h-1zM20 4h1v1h-1zM20 5h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM22 6h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM24 1h1v1h-1zM24 2h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM27 3h1v1h-1zM28 4h1v1h-1zM28 5h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM33 0h1v1h-1zM30 1h1v1h-1zM34 1h1v1h-1zM30 2h1v1h-1zM34 2h1v1h-1zM30 3h1v1h-1zM31 3h1v1h-1zM32 3h1v1h-1zM33 3h1v1h-1zM34 3h1v1h-1zM30 4h1v1h-1zM34 4h1v1h-1zM30 5h1v1h-1zM34 5h1v1h-1zM30 6h1v1h-1zM34 6h1v1h-1zM36 0h1v1h-1zM37 0h1v1h-1zM38 0h1v1h-1zM39 0h1v1h-1zM36 1h1v1h-1zM40 1h1v1h-1zM36 2h1v1h-1zM40 2h1v1h-1zM36 3h1v1h-1zM40 3h1v1h-1zM36 4h1v1h-1zM40 4h1v1h-1zM36 5h1v1h-1zM40 5h1v1h-1zM36 6h1v1h-1zM37 6h1v1h-1zM38 6h1v1h-1zM39 6h1v1h-1zM42 0h1v1h-1zM43 0h1v1h-1zM44 0h1v1h-1zM45 0h1v1h-1zM46 0h1v1h-1zM42 1h1v1h-1zM42 2h1v1h-1zM42 3h1v1h-1zM43 3h1v1h-1zM44 3h1v1h-1zM45 3h1v1h-1zM42 4h1v1h-1zM42 5h1v1h-1zM42 6h1v1h-1zM43 6h1v1h-1zM44 6h1v1h-1zM45 6h1v1h-1zM46 6h1v1h-1zM49 0h1v1h-1zM50 0h1v1h-1zM51 0h1v1h-1zM52 0h1v1h-1zM48 1h1v1h-1zM48 2h1v1h-1zM49 3h1v1h-1zM50 3h1v1h-1zM51 3h1v1h-1zM52 4h1v1h-1zM52 5h1v1h-1zM48 6h1v1h-1zM49 6h1v1h-1zM50 6h1v1h-1zM51 6h1v1h-1z"/><path id="pp2" d="M0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM0 11h1v1h-1zM4 11h1v1h-1zM0 12h1v1h-1zM4 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM0 14h1v1h-1zM0 15h1v1h-1zM0 16h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM6 11h1v1h-1zM10 11h1v1h-1zM6 12h1v1h-1zM10 12h1v1h-1zM6 13h1v1h-1zM10 13h1v1h-1zM6 14h1v1h-1zM10 14h1v1h-1zM6 15h1v1h-1zM10 15h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM12 10h1v1h-1zM16 10h1v1h-1zM12 11h1v1h-1zM16 11h1v1h-1zM12 12h1v1h-1zM16 12h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM18 11h1v1h-1zM22 11h1v1h-1zM18 12h1v1h-1zM22 12h1v1h-1zM18 13h1v1h-1zM22 13h1v1h-1zM18 14h1v1h-1zM22 14h1v1h-1zM18 15h1v1h-1zM22 15h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM24 11h1v1h-1zM24 12h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM24 14h1v1h-1zM24 15h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM33 10h1v1h-1zM30 11h1v1h-1zM34 11h1v1h-1zM30 12h1v1h-1zM34 12h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM33 13h1v1h-1zM30 14h1v1h-1zM32 14h1v1h-1zM30 15h1v1h-1zM33 15h1v1h-1zM30 16h1v1h-1zM34 16h1v1h-1zM42 10h1v1h-1zM43 10h1v1h-1zM44 10h1v1h-1zM45 10h1v1h-1zM42 11h1v1h-1zM46 11h1v1h-1zM42 12h1v1h-1zM46 12h1v1h-1zM42 13h1v1h-1zM43 13h1v1h-1zM44 13h1v1h-1zM45 13h1v1h-1zM42 14h1v1h-1zM42 15h1v1h-1zM42 16h1v1h-1zM49 10h1v1h-1zM50 10h1v1h-1zM51 10h1v1h-1zM48 11h1v1h-1zM52 11h1v1h-1zM48 12h1v1h-1zM52 12h1v1h-1zM48 13h1v1h-1zM52 13h1v1h-1zM48 14h1v1h-1zM52 14h1v1h-1zM48 15h1v1h-1zM52 15h1v1h-1zM49 16h1v1h-1zM50 16h1v1h-1zM51 16h1v1h-1zM54 10h1v1h-1zM55 10h1v1h-1zM56 10h1v1h-1zM57 10h1v1h-1zM54 11h1v1h-1zM58 11h1v1h-1zM54 12h1v1h-1zM58 12h1v1h-1zM54 13h1v1h-1zM55 13h1v1h-1zM56 13h1v1h-1zM57 13h1v1h-1zM54 14h1v1h-1zM56 14h1v1h-1zM54 15h1v1h-1zM57 15h1v1h-1zM54 16h1v1h-1zM58 16h1v1h-1zM60 10h1v1h-1zM61 10h1v1h-1zM62 10h1v1h-1zM63 10h1v1h-1zM64 10h1v1h-1zM62 11h1v1h-1zM62 12h1v1h-1zM62 13h1v1h-1zM62 14h1v1h-1zM62 15h1v1h-1zM62 16h1v1h-1zM67 10h1v1h-1zM68 10h1v1h-1zM69 10h1v1h-1zM66 11h1v1h-1zM70 11h1v1h-1zM66 12h1v1h-1zM70 12h1v1h-1zM66 13h1v1h-1zM67 13h1v1h-1zM68 13h1v1h-1zM69 13h1v1h-1zM70 13h1v1h-1zM66 14h1v1h-1zM70 14h1v1h-1zM66 15h1v1h-1zM70 15h1v1h-1zM66 16h1v1h-1zM70 16h1v1h-1zM72 10h1v1h-1zM72 11h1v1h-1zM72 12h1v1h-1zM72 13h1v1h-1zM72 14h1v1h-1zM72 15h1v1h-1zM72 16h1v1h-1zM73 16h1v1h-1zM74 16h1v1h-1zM75 16h1v1h-1zM76 16h1v1h-1z"/></defs><use href="#pp" stroke="#201636" stroke-width="1.2" y="1"/><use href="#pp" stroke="#201636" stroke-width="1.2"/><use href="#pp" fill="#e9536f" y=".65"/><use href="#pp" fill="#ffffff"/><use href="#pp2" stroke="#201636" stroke-width="1.2" y="1"/><use href="#pp2" stroke="#201636" stroke-width="1.2"/><use href="#pp2" fill="#e9536f" y=".65"/><use href="#pp2" fill="#fff398"/></svg></h1><p id="updated">Loading mountain data…</p></div>
   <div class="two">
   <section class="card" id="weather-card"><div class="card-head"><h2>Mountain weather</h2><span class="clock" data-clock="weather"></span></div><div id="weather"></div><p class="note" id="weather-note"></p></section>
   <section class="card"><div class="card-head"><h2>Recent snowfall</h2><div class="actions"><span class="clock" data-clock="recent"></span></div></div><canvas data-art="recent" aria-hidden="true"></canvas><div id="recent" class="row"></div><p class="note" id="recent-note">Resort observations · 8,000 ft.</p></section>
   </div>
-  <div class="two">
-  <section class="card"><div class="card-head"><h2>The Stash Report</h2><button id="powder-button">Reveal the Stash Report</button></div><canvas data-art="stash" aria-hidden="true"></canvas><p class="note">Powder potential · Today uses resort readings. Upcoming days use forecasts.</p><div id="powder-result" aria-live="polite"></div></section>
-  <section class="card"><div class="card-head"><h2>Jerry Index</h2><button id="jerry-button">Calculate Jerry score</button></div><canvas data-art="crowd" aria-hidden="true"></canvas><p class="note">Estimated crowd pressure · Pacific time. No measured wait times.</p><div id="jerry-result" aria-live="polite"></div></section>
-  </div>
-
   <section class="card" aria-labelledby="forecast-heading">
     <div class="card-head">
       <h2 id="forecast-heading">Snow forecast</h2>
@@ -599,6 +652,11 @@ details.zone[open] .trail-list{animation:panel-in .22s ease-out}
     <div id="forecast-links"></div>
   </section>
 
+  <div class="two">
+  <section class="card"><div class="card-head"><h2>The Stash Report</h2><button id="powder-button">Reveal the Stash Report</button></div><canvas data-art="stash" aria-hidden="true"></canvas><p class="note">Powder potential · Today uses resort readings. Upcoming days use forecasts.</p><div id="powder-result" aria-live="polite"></div></section>
+  <section class="card"><div class="card-head"><h2>Jerry Index</h2><button id="jerry-button">Calculate Jerry score</button></div><canvas data-art="crowd" aria-hidden="true"></canvas><p class="note">Estimated crowd pressure · Pacific time. No measured wait times.</p><div id="jerry-result" aria-live="polite"></div></section>
+  </div>
+
   <section class="card" aria-labelledby="snowbase-heading">
     <div class="card-head">
       <h2 id="snowbase-heading">Mountain snowbase</h2>
@@ -614,7 +672,7 @@ details.zone[open] .trail-list{animation:panel-in .22s ease-out}
       <div class="actions"><span class="meta" id="lift-meta">Loading…</span><span class="clock" data-clock="operations"></span></div>
     </div>
     <canvas data-art="lifts" aria-hidden="true"></canvas><div class="operation-summary" id="lift-summary"></div>
-    <details class="zone"><summary>★ Your lift watchlist</summary><div id="watchlist" class="watchlist"></div></details><div class="lift-list" id="lifts" aria-live="polite"></div>
+    <div class="pinned" hidden><h3>★ Lift watchlist</h3><div id="watchlist" class="watchlist"></div></div><div class="bulk"><button type="button" aria-controls="lifts" data-bulk="expand">Expand all</button><button type="button" aria-controls="lifts" data-bulk="collapse">Collapse all</button></div><div class="lift-list" id="lifts" aria-live="polite"></div>
     <p class="note" id="lift-note"></p>
   </section>
 
@@ -623,7 +681,7 @@ details.zone[open] .trail-list{animation:panel-in .22s ease-out}
       <h2 id="trails-heading">Trails &amp; grooming</h2>
       <div class="actions"><span class="meta" id="trail-meta">By mountain zone</span><span class="clock" data-clock="operations"></span></div>
     </div>
-    <canvas data-art="groom" aria-hidden="true"></canvas><div class="filters"><input id="trail-search" type="search" placeholder="Find a trail or zone" aria-label="Search trails"><label><input type="checkbox" id="trail-groomed"> Groomed only</label><label><input type="checkbox" id="trail-open"> Open only</label><select id="trail-difficulty" aria-label="Trail difficulty"><option value="">All difficulties</option><option value="green">● Green</option><option value="blue">■ Blue</option><option value="black">◆ Black</option><option value="double-black">◆◆ Double black</option><option value="terrain-park">Terrain park</option></select></div><div class="zone-list" id="zones" aria-live="polite"></div>
+    <canvas data-art="groom" aria-hidden="true"></canvas><div class="pinned" hidden><h3>★ Trail watchlist</h3><div id="trail-watch" class="watchlist"></div></div><div class="filters"><input id="trail-search" type="search" placeholder="Find a trail or zone" aria-label="Search trails"><label><input type="checkbox" id="trail-groomed"> Groomed only</label><label><input type="checkbox" id="trail-open"> Open only</label><select id="trail-difficulty" aria-label="Trail difficulty"><option value="">All difficulties</option><option value="green">● Green</option><option value="blue">■ Blue</option><option value="black">◆ Black</option><option value="double-black">◆◆ Double black</option><option value="terrain-park">Terrain park</option></select></div><div class="bulk"><button type="button" aria-controls="zones" data-bulk="expand">Expand all</button><button type="button" aria-controls="zones" data-bulk="collapse">Collapse all</button></div><div class="zone-list" id="zones" aria-live="polite"></div>
     <p class="note" id="trail-note">The resort publishes trails by mountain zone rather than by individual lift, so trails are grouped by their official area instead of implying an unverified lift-to-trail pairing.</p>
   </section>
 
@@ -634,13 +692,13 @@ details.zone[open] .trail-list{animation:panel-in .22s ease-out}
     </div>
     <canvas data-art="road" aria-hidden="true"></canvas><div class="road-grid" id="roads" aria-live="polite"></div>
     <div class="scale" aria-label="Road danger levels">
-      <span><i class="g"></i> 1 · Smooth sailing (no chains reported)</span>
+      <span><i class="g"></i> 1 · No controls reported</span>
       <span><i class="g"></i> 2 · Snow globe</span>
       <span><i class="y"></i> 3 · Chain reaction</span>
       <span><i class="r"></i> 4 · White-knuckle rodeo</span>
       <span><i class="r"></i> 5 · Abort mission</span>
     </div>
-    <p class="note">This meter uses nearby chain controls and reported active full roadway closures; it is not a complete road-safety forecast. It does not capture every crash, closure, traffic delay, or rapidly changing weather condition. Check <a class="source-link" href="https://quickmap.dot.ca.gov/" target="_blank" rel="noopener">Caltrans QuickMap</a> before driving.</p>
+    <p class="note">Both directions · Caltrans active lane closures in Districts 3 and 4 and Sierra chain checkpoints. These checks miss some incidents, road hazards and local streets, including Olympic Valley Road. Verify your route on <a class="source-link" href="https://quickmap.dot.ca.gov/" target="_blank" rel="noopener">Caltrans QuickMap</a> before driving.</p>
   </section>
 
   <section class="card"><div class="card-head"><h2>Mountain webcams</h2><div class="actions"><select id="camera-select" aria-label="Select webcam"></select><button id="camera-play" class="refresh-small">Reload camera</button></div></div><canvas data-art="cam" aria-hidden="true"></canvas><div id="camera" class="camera-placeholder">Select a camera and open the official player.</div><p class="note"><a class="source-link" href="https://www.palisadestahoe.com/mountain-information/webcams" target="_blank" rel="noopener">View all official Palisades Tahoe webcams</a>.</p></section>
@@ -794,6 +852,12 @@ function renderLifts(operations) {
   const expanded=new Set([...host.querySelectorAll("details[open]")].map(d=>d.dataset.area));
   host.textContent = ""; summary.textContent = "";
   const watch=$("watchlist");watch.replaceChildren();
+  watch.parentElement.hidden=!favorites.size;
+  for(const key of favorites){
+    const l=operations?.lifts?.find(l=>liftKey(l)===key);
+    if(l)watch.append(makeLiftRow(l));
+    else try{const [area,name]=JSON.parse(key);watch.append(makeLiftRow({name,area,status:"Unavailable"}));}catch{}
+  }
   const lifts = (operations && operations.lifts) || [];
   if (!lifts.length) {
     $("lift-meta").textContent = "Not available";
@@ -801,8 +865,6 @@ function renderLifts(operations) {
     $("lift-note").textContent = "Check the resort's official Mountain Report for live lift operations.";
     return;
   }
-  const selected=lifts.filter(l=>favorites.has(liftKey(l)));
-  if(selected.length)selected.forEach(l=>watch.append(makeLiftRow(l)));else watch.append(el("p","note","Star any lift below to pin it here."));
   const counts = {open:0, hold:0, closed:0, scheduled:0, unknown:0};
   lifts.forEach(lift => counts[statusKind(lift.status)]++);
   [
@@ -861,69 +923,107 @@ function makeLiftRow(lift) {
   if (lift.hours) row.title = lift.hours;
   return row;
 }
-let unfilteredOpenZones=new Set(),zoneViewFiltered=false;
-function renderZones(operations) {
-  const host = $("zones");
-  if(!zoneViewFiltered)unfilteredOpenZones=new Set([...host.querySelectorAll("details[open]")].map(d=>d.dataset.zone));host.replaceChildren();
-  const q=$("trail-search").value.trim().toLowerCase(),g=$("trail-groomed").checked,o=$("trail-open").checked,d=$("trail-difficulty").value;
-  zoneViewFiltered=!!(q||g||o||d);
-  const zones = ((operations && operations.zones) || []).map(z=>({...z,trails:(z.trails||[]).filter(t=>(!q||(t.name+" "+z.name).toLowerCase().includes(q))&&(!g||t.grooming==="Groomed")&&(!o||statusKind(t.status)==="open")&&(!d||t.difficulty===d))})).filter(z=>z.trails.length);
-  const trailCount = zones.reduce((sum, zone) => sum + ((zone.trails || []).length), 0);
-  $("trail-meta").textContent = trailCount ? `${trailCount} trails · ${zones.length} zones` : "By mountain zone";
-  if (!zones.length) {
-    host.append(el("div", "note", "No trails match your filters, or the source is unavailable."));
-    $("trail-note").textContent = "Try clearing the filters. If no trails appear, the official report may be unavailable.";
-    return;
-  }
-  $("trail-note").textContent = "Official mountain zones · " + operationAge(operations) + ". Grooming status comes directly from the resort feed.";
-  zones.forEach(zone => {
-    const details = el("details", "zone");
-    details.dataset.zone=zone.name;details.open=zoneViewFiltered||unfilteredOpenZones.has(zone.name);
-    const trails = zone.trails || [];
-    const summary = el("summary", "", zone.name || "Mountain zone");
-    summary.append(el("span", "zone-count", `${trails.length} trails`));
-    details.append(summary);
-    const list = el("div", "trail-list");
-    trails.forEach(trail => {
-      const row = el("div", "trail-row");
-      const name=el("span","trail-name",trail.name||"Unnamed trail");if(trail.difficulty)name.append(el("span","difficulty "+trail.difficulty,({"green":"● Green","blue":"■ Blue","black":"◆ Black","double-black":"◆◆ Double black","terrain-park":"Terrain park"})[trail.difficulty]||trail.difficulty));row.append(name);
-      row.append(el("span", `status ${statusKind(trail.status)}`, trail.status || "Unknown"));
-      const grooming = trail.grooming || "Unknown";
-      const groomClass = grooming === "Groomed" || grooming === "Overnight groom" ? "groom yes" : grooming === "Not groomed" ? "groom no" : "groom";
-      row.append(el("span", groomClass, grooming==="Groomed"?"▤ Groomed":grooming));
-      list.append(row);
-    });
-    details.append(list); host.append(details);
-  });
+const trailStars=new Map();
+try{for(const [key,item] of JSON.parse(localStorage.getItem("palisades-trails")||"[]"))trailStars.set(key,item);}catch{}
+const trailKey=(t,z)=>t.id!=null?"id:"+t.id:JSON.stringify([z,t.name]);
+const park=t=>t.difficulty==="terrain-park";
+const quantity=(n,label)=>n+" "+label+(n===1?"":"s");
+function makeTrailRow(t,z,pinned=false){
+ const key=trailKey(t,z),row=el("div","trail-row"),star=el("button","favorite");
+ star.type="button";star.dataset.trail=key;star.setAttribute("aria-label","Toggle favorite "+t.name+" · "+z);
+ function update(btn){
+  const active=trailStars.has(key);btn.textContent=active?"★":"☆";btn.setAttribute("aria-pressed",String(active));
+ }
+ update(star);
+ star.onclick=()=>{
+  if(trailStars.has(key))trailStars.delete(key);else trailStars.set(key,{name:t.name,id:t.id,zone:z,difficulty:t.difficulty});
+  try{localStorage.setItem("palisades-trails",JSON.stringify([...trailStars]));}catch{}
+  for(const btn of $("zones").querySelectorAll(".favorite"))if(btn.dataset.trail===key)update(btn);
+  showPinnedTrails(snapshot.operations);
+ };
+ const name=el("span","trail-name",t.name);
+ if(t.difficulty)name.append(el("span","difficulty "+t.difficulty,({"green":"● Green","blue":"■ Blue","black":"◆ Black","double-black":"◆◆ Double black","terrain-park":"Terrain park"})[t.difficulty]||t.difficulty));
+ if(pinned)name.append(el("small","where",z));
+ const groom=t.grooming||"Unknown",yes=groom==="Groomed"||groom==="Overnight groom";
+ row.append(star,name,el("span","status "+statusKind(t.status),t.status||"Unavailable"),el("span","groom "+(yes?"yes":groom==="Not groomed"?"no":""),yes?"▤ "+groom:groom));
+ return row;
 }
-function renderRoads(roads) {
-  const host = $("roads"); host.textContent = "";
-  const routes = (roads && roads.routes) || {};
-  ["I-80", "SR-89"].forEach(route => {
-    const item = routes[route] || {};
-    const card = el("div", "road");
-    const top = el("div", "road-top");
-    top.append(el("div", "route", route));
-    top.append(el("div", "road-level", item.level ? `DANGER ${item.level}/5` : "NO VERIFIED READING"));
-    card.append(top);card.append(el("div","note",route==="I-80"?"Donner Summit → Truckee":"Truckee → Olympic Valley → Tahoe City"));
-    card.append(el("div", "road-title", item.title || "Conditions Unverified"));
-    const meter = el("div", "meter");
-    if (item.level) meter.dataset.level = String(item.level);
-    for (let i = 1; i <= 5; i++) {
-      const segment = el("span", i <= Number(item.level || 0) ? "filled" : "");
-      meter.append(segment);
-    }
-    card.append(meter);
-    card.append(el("div", "road-detail", item.status || "No chain-control report available for this segment."));
-    if (item.code) card.append(el("div", "road-code", `Caltrans code: ${item.code}`));
-    if (item.records && item.records.length) {
-      const places = item.records.slice(0, 3).map(r => [r.location, r.nearby_place!==r.location?r.nearby_place:null].filter(Boolean).join(" · ")).join(" / ");
-      card.append(el("div", "road-places", places));
-    }
-    if(Array.isArray(item.closures)){card.append(el("div","road-code",item.closures.length?item.closures.length+" reported active closure(s)":"No active lane closures listed in scoped feed"));item.closures.slice(0,4).forEach(c=>card.append(el("div","road-places",[c.type,c.facility,c.direction,c.location,Number.isFinite(c.delay_minutes)?c.delay_minutes+" min estimated delay":null].filter(Boolean).join(" · "))));}else card.append(el("div","note","Lane closure feed unavailable."));
-    card.append(el("div", "note", `Chain-control record: ${ageText(item.updated)}`));
-    host.append(card);
-  });
+function showPinnedTrails(operations){
+ const host=$("trail-watch");host.replaceChildren();host.parentElement.hidden=!trailStars.size;
+ if(!trailStars.size)return;
+ const byKey=new Map();
+ for(const z of operations?.zones||[])for(const t of z.trails)byKey.set(trailKey(t,z.name),[t,z.name]);
+ for(const [key,saved] of trailStars){
+  const [t,z]=byKey.get(key)||[saved,saved.zone];host.append(makeTrailRow(t,z,true));
+ }
+}
+for(const b of document.querySelectorAll("[data-bulk]")){
+ b.onclick=()=>{for(const d of $(b.getAttribute("aria-controls")).querySelectorAll("details.zone"))d.open=b.dataset.bulk==="expand";};
+}
+let savedZones=new Set(),priorFilter="";
+function renderZones(operations){
+ showPinnedTrails(operations);
+ const host=$("zones"),expanded=new Set([...host.querySelectorAll("details[open]")].map(d=>d.dataset.zone));
+ if(!priorFilter)savedZones=expanded;
+ host.replaceChildren();
+ const q=$("trail-search").value.trim().toLowerCase(),g=$("trail-groomed").checked,o=$("trail-open").checked,d=$("trail-difficulty").value;
+ const filter=q||g||o||d?JSON.stringify([q,g,o,d]):"";
+ const changed=priorFilter!==filter;priorFilter=filter;
+ const groups=new Map(),source=operations?.zones||[];
+ let trailCount=0,parkCount=0;
+ for(const zone of source)for(const t of zone.trails){
+  const z=park(t)?"Terrain Parks":zone.name;
+  if(q&&!(t.name+" "+z).toLowerCase().includes(q)||g&&t.grooming!=="Groomed"||o&&statusKind(t.status)!=="open"||d&&t.difficulty!==d)continue;
+  if(park(t))parkCount++;else trailCount++;
+  if(!groups.has(z))groups.set(z,[]);
+  groups.get(z).push([t,zone.name]);
+ }
+ const totals=(a,b)=>quantity(a,"trail")+" · "+quantity(b,"terrain park");
+ const nt=operations?.totalTrails,np=operations?.totalParks;
+ const published=num(nt)&&num(np);
+ $("trail-meta").textContent=filter?totals(trailCount,parkCount)+" matched":published?totals(nt,np):source.length?totals(trailCount,parkCount):"Unavailable";
+ const mismatch=!filter&&published&&(trailCount!==nt||parkCount!==np);
+ $("trail-note").textContent=mismatch?"Listed here · "+totals(trailCount,parkCount)+". The resort summary and detailed list differ.":source.length?"Official mountain zones · "+operationAge(operations)+". Star a run to pin its status and grooming.":"Trail report unavailable.";
+ if(!groups.size)host.append(el("p","note",source.length?"No matches. Try clearing the filters.":"No trail details available."));
+ for(const [z,items] of [...groups].sort(([a],[b])=>Number(a==="Terrain Parks")-Number(b==="Terrain Parks"))){
+  const details=el("details","zone"),summary=el("summary","",z),list=el("div","trail-list");
+  details.dataset.zone=z;details.open=filter?changed||expanded.has(z):savedZones.has(z);
+  summary.append(el("span","zone-count",quantity(items.length,park(items[0][0])?"park":"trail")));
+  for(const [t,zone] of items)list.append(makeTrailRow(t,zone));
+  details.append(summary,list);host.append(details);
+ }
+}
+function renderRoads(roads){
+ const host=$("roads");host.replaceChildren();
+ for(const [key,label,bounds] of legs){
+  const item=roads?.routes?.[key]||{},card=el("div","road"),top=el("div","road-top");
+  top.append(el("div","route",key.split(" ")[0]),el("div","road-level",item.level?"LEVEL "+item.level+"/5":"INCOMPLETE"));
+  card.append(top,el("h3","drive",label),el("div","note",bounds),el("div","road-title",item.title||"Unavailable"));
+  const meter=el("div","meter");if(item.level)meter.dataset.level=String(item.level);
+  for(let i=1;i<=5;i++)meter.append(el("span",i<=item.level?"filled":""));card.append(meter);
+  if(item.partial)card.append(el("p","note err","Missing or stale · "+item.missing.join(", ")));
+  card.append(el("div","road-detail",item.status||"No current chain report."));
+  if(item.code){
+   const r=item.records[0];
+   card.append(el("div","road-code",[item.code!=="R-0"?r.location:null,item.code!=="R-0"?r.direction:null,"Caltrans "+item.code,ageText(item.updated)].filter(Boolean).join(" · ")));
+  }
+  const events=item.closures||[];
+  if(events.length){
+   const list=el("details");list.open=true;list.append(el("summary","",quantity(events.length,"active closure")));
+   for(const x of events)list.append(el("div","road-places",[x.type,x.facility,x.direction,x.location].filter(Boolean).join(" · ")));
+   card.append(list);
+  }else if(!item.partial&&item.level)card.append(el("div","note","No active closures in these feeds."));
+  if(item.records?.length){
+   const grouped=new Map();
+   for(const v of item.records){
+    const k=[v.location,v.code].join(" · ");if(!grouped.has(k))grouped.set(k,new Set());if(v.direction)grouped.get(k).add(v.direction);
+   }
+   const details=el("details");details.append(el("summary","","Chain checkpoints"));
+   for(const [k,dirs] of grouped)details.append(el("div","road-places",[k,[...dirs].join(" / ")].filter(Boolean).join(" · ")));
+   card.append(details);
+  }
+  host.append(card);
+ }
 }
 </script>
 <script>
@@ -989,11 +1089,11 @@ function parseMountain(feed){
    lifts.push({area:a.Name,name:l.Name,status:clean(l.Status)||"Unknown",type:clean(l.LiftType),
      hours:clean(hours?.Open)&&clean(hours?.Close)?hours.Open+" – "+hours.Close:null});
   }
-  const trails=(a.Trails||[]).filter(t=>clean(t.Name)).map(t=>({name:t.Name,status:clean(t.Status)||"Unknown",difficulty:icons[t.TrailIcon]||null,
+  const trails=(a.Trails||[]).filter(t=>clean(t.Name)).map(t=>({id:t.Id,name:t.Name,status:clean(t.Status)||"Unknown",difficulty:(a.Name==="Terrain Parks"||t.TrailIcon==="Park"||/Park$/.test(t.Difficulty))?"terrain-park":icons[t.TrailIcon]||null,
     grooming:t.Grooming==="Yes"?"Groomed":t.Grooming==="No"?"Not groomed":"Unknown"}));
   if(trails.length)zones.push({name:a.Name,trails});
  }
- return {weather,snowbase,operations:{lifts,zones,reported_snow,lift_source:"Palisades Tahoe via MtnPowder",trail_source:"Palisades Tahoe via MtnPowder",collected_at:now,report_update:iso(r.LastUpdate)?shortPT(iso(r.LastUpdate)):null}};
+ return {weather,snowbase,operations:{lifts,zones,reportStamp:iso(r.LastUpdate),totalTrails:depth(s.TotalTrails),totalParks:depth(s.TotalParks),reported_snow,lift_source:"Palisades Tahoe via MtnPowder",trail_source:"Palisades Tahoe via MtnPowder",collected_at:now,report_update:iso(r.LastUpdate)?shortPT(iso(r.LastUpdate)):null}};
 }
 function readStation(csv,today){
  const values=new Map(),year=+today.slice(0,4);
@@ -1071,35 +1171,70 @@ function forecastData(sources,date,now){
  }
  return {daily,windows,ski_weather,isDay:sources.gfs?.isDay,sourceKeys:Object.keys(sources)};
 }
-function parseRoads(chain,lanes){
- const routes={},names=["I-80","SR-89"],levels=["","Smooth Sailing","Snow Globe","Chain Reaction","White-Knuckle Rodeo","ABORT MISSION"];
- const codes={"R-0":1,W:2,"R-1 MODIFIED":2,"R-1":3,"R-2":4,TS:4,TH:4,TTA:4,TTS:4,TTSD:4,VM:4,MIN:4,MAX:4,"R-3":5,RC:5,"ROAD CLOSED":5,HT:5,ESC:5};
- function corridor(route,lat,lon){
-  const a=val(lat),b=val(lon);if(!num(a)||!num(b))return null;
-  if(/^(I-?)?0*80$/i.test(route)&&a>=39.25&&a<=39.43&&b>=-120.43&&b<=-120.07)return names[0];
-  if(/^(SR-?)?0*89$/i.test(route)&&a>=39.13&&a<=39.36&&b>=-120.32&&b<=-120.1)return names[1];
+// Route bounds for the drive from SF and the two approaches to Olympic Valley.
+// Caltrans mileposts increase northbound on SR 89. Split at Olympic Valley Road.
+const legs=[
+ ["I-80","San Francisco → Sacramento → Truckee","Bay Bridge to the SR 89 exit"],
+ ["SR-89","Tahoe City → Palisades","Tahoe City to Olympic Valley Road"],
+ ["SR-89 south","Truckee → Palisades","I-80 to Olympic Valley Road"]
+];
+function parseRoads(chain,lanes,bay){
+ const routes={},levels=["","No controls reported","Snow Globe","Chain Reaction","White-Knuckle Rodeo","ABORT MISSION"];
+ const codes={"R-0":1,W:2,"R-1 MODIFIED":2,"R-1":3,"R-2":4,TS:2,TH:2,TTA:2,TTS:2,TTSD:2,VM:4,MIN:4,MAX:4,"R-3":5,RC:5,"ROAD CLOSED":5,HT:5,ESC:5};
+ const validClosure=seconds=>{const age=Date.now()-Number(seconds)*1000;return Number.isFinite(age)&&age>=-300000&&age<3600000;};
+ const complete=feed=>Array.isArray(feed?.data)&&feed.data.length>0&&feed.data.every(x=>x?.lcs?.closure&&validClosure(x.lcs.recordTimestamp?.recordEpoch));
+ const sierras=complete(lanes),coast=complete(bay);
+ for(const [name] of legs)routes[name]={records:[],closures:[],missing:[...(!sierras?["Sierra/Valley closures"]:[]),...(name==="I-80"&&!coast?["Bay Area closures"]:[])]};
+ function matches(route,lat,lon,mp){
+  const a=val(lat),b=val(lon),mile=val(mp);
+  if(!num(a)||!num(b))return [];
+  if(/^(I-?)?0*80$/i.test(route)&&a>=37.74&&a<=39.4&&b>=-122.44&&b<=-120.18)return ["I-80"];
+  if(!/^(SR-?)?0*89$/i.test(route)||b< -120.26||b> -120.125||a<39.158||a>39.33)return [];
+  const fromTown=num(mile)&&mile>0?mile>=67.1&&mile<=72.75:a<=39.207;
+  const fromTruckee=num(mile)&&mile>0?mile>=72.3&&mile<=81.5:a>=39.201;
+  return [...(fromTown?["SR-89"]:[]),...(fromTruckee?["SR-89 south"]:[])];
  }
- for(const route of names)routes[route]={records:[],closures:Array.isArray(lanes?.data)?[]:null};
- for(const row of chain?.data||[]){
-  const c=row.cc||row,l=c.location||{},s=c.statusData||{},r=routes[corridor(l.route,l.latitude,l.longitude)],code=s.status?.trim().toUpperCase();
+ for(const row of Array.isArray(chain?.data)?chain.data:[]){
+  const c=row.cc||row,l=c.location||{},s=c.statusData||{},code=s.status?.trim().toUpperCase();
+  if(String(c.inService)!=="true")continue;
   const ts=c.recordTimestamp||{},wall=ts.recordDate+"T"+ts.recordTime;
   const stamp=[7,8].map(n=>Date.parse(wall+"Z")+n*HOUR).filter(num).filter(t=>localParts(t)[0]===ts.recordDate&&localParts(t)[1]===Number(ts.recordTime.slice(0,2))).sort((a,b)=>Math.abs(Date.now()-a)-Math.abs(Date.now()-b)).map(t=>new Date(t).toISOString())[0];
-  if(!r||String(c.inService)!=="true"||!num(codes[code])||!timely(stamp,60))continue;
-  r.records.push({location:l.locationName,nearby_place:l.nearbyPlace,description:s.statusDescription||code,severity:codes[code],code,stamp});
- }
- for(const {lcs:l} of lanes?.data||[]){
-  const c=l?.closure;if(!c||String(c.code1097?.isCode1097)!=="true"||String(c.code1098?.isCode1098)!=="false"||String(c.code1022?.isCode1022)==="true")continue;
-  for(const k of ["begin","end"]){
-   const p=l.location?.[k]||{},r=routes[corridor(p[k+"Route"],p[k+"Latitude"],p[k+"Longitude"])];
-   if(r&&!r.closures.some(v=>v.id===l.index))r.closures.push({id:l.index,type:c.typeOfClosure,facility:c.facility,direction:l.location.travelFlowDirection,location:p[k+"LocationName"]||p[k+"NearbyPlace"]});
+  for(const key of matches(l.route,l.latitude,l.longitude,l.milepost)){
+   const r=routes[key];
+   if(!timely(stamp,60)||!num(codes[code])){r.incomplete=true;continue;}
+   r.records.push({location:l.locationName,nearby_place:l.nearbyPlace,direction:l.direction,description:s.statusDescription||code,severity:codes[code],code,stamp});
   }
  }
- for(const r of Object.values(routes)){
+ for(const feed of [lanes,bay])for(const {lcs:l} of Array.isArray(feed?.data)?feed.data:[]){
+  const c=l?.closure;if(!c||!validClosure(l.recordTimestamp?.recordEpoch)||String(c.code1097?.isCode1097)!=="true"||String(c.code1098?.isCode1098)!=="false"||String(c.code1022?.isCode1022)==="true")continue;
+  const loc=l.location||{},keys=new Set(),places=[];
+  for(const k of ["begin","end"]){
+   const p=loc[k]||{};
+   for(const key of matches(p[k+"Route"],p[k+"Latitude"],p[k+"Longitude"],p[k+"Milepost"]))keys.add(key);
+   places.push([p[k+"NearbyPlace"],p[k+"LocationName"]].filter(Boolean).join(" · "));
+  }
+  // A closure can cross the whole segment without an endpoint inside it.
+  const a=loc.begin,b=loc.end;
+  if(a?.beginRoute==="SR-89"&&b?.endRoute==="SR-89"&&val(a.beginMilepost)>0&&val(b.endMilepost)>0){
+   const lo=Math.min(+a.beginMilepost,+b.endMilepost),hi=Math.max(+a.beginMilepost,+b.endMilepost);
+   if(lo<=72.75&&hi>=67.1)keys.add("SR-89");
+   if(lo<=81.5&&hi>=72.3)keys.add("SR-89 south");
+  }
+  for(const key of keys)routes[key].closures.push({id:l.index,type:c.typeOfClosure,facility:c.facility,direction:loc.travelFlowDirection,location:[...new Set(places.filter(Boolean))].join(" to ")});
+ }
+ for(const [key,r] of Object.entries(routes)){
   const worst=r.records.sort((a,b)=>b.severity-a.severity)[0];
+  const has=pattern=>r.records.some(v=>pattern.test(v.location));
+  if(!worst||r.incomplete||(key==="I-80"?!has(/truckee|donner/i)||!has(/colfax|applegate|baxter|kingvale/i):!has(/Olympic Valley/i)||!has(key==="SR-89"?/Tahoe City/i:/Truckee/i)))r.missing.push("chain checkpoints");
+  r.partial=!!r.missing.length;
   if(worst)Object.assign(r,{code:worst.code,level:worst.severity,status:worst.description,updated:worst.stamp});
-  if(r.closures?.some(v=>/^full$/i.test(v.type)&&/^(mainline|conventional hwy)$/i.test(v.facility)))Object.assign(r,{level:5,status:"Active full roadway closure reported in corridor",blocked:true});
-  if(!r.closures&&num(r.level)&&r.level<5){r.level=null;r.status="Closure feed unavailable. "+(r.status||"");}
-  r.title=levels[r.level]||"Conditions Unverified";
+  const full=r.closures.some(v=>/^full$/i.test(v.type)&&/^(mainline|conventional hwy|toll bridge|toll plaza)$/i.test(v.facility));
+  if(full)Object.assign(r,{level:5,status:"Active full roadway closure reported",blocked:true});
+  else if(r.level===1&&r.closures.length)r.level=2;
+  if(r.partial&&(!r.level||r.level<3)){r.level=null;if(r.code==="R-0")r.status="Only partial coverage available.";}
+  r.title=levels[r.level]||"Incomplete coverage";
+  if(r.level===2&&/^T/.test(r.code))r.title="Truck restrictions";
+  else if(r.level===2&&r.closures.length&&r.code==="R-0")r.title="Lane work";
  }
  return {routes};
 }
@@ -1112,10 +1247,9 @@ function updateSnow(){
  for(let i=0;i<27;i++){const f=el("span","weather-flake");f.style.setProperty("--left",Math.random()*100+"%");f.style.setProperty("--size",(2+Math.random()*3)+"px");f.style.setProperty("--fall",(12+Math.random()*16)+"s");f.style.setProperty("--delay",(-Math.random()*24)+"s");f.style.setProperty("--drift",(Math.random()*64-32)+"px");snow.append(f);}
  snow.append(el("div","snowbank"));
 }
-let audioCtx,soundOn=true;
-try{soundOn=localStorage.getItem("portal-audio")!=="off";}catch{}
+let audioCtx;
 function chime(event,index=0){
- if(!soundOn||document.hidden)return;
+ if(document.hidden)return;
  try{
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
   audioCtx??=new C();if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
@@ -1132,16 +1266,9 @@ function chime(event,index=0){
   });
  }catch{}
 }
-function setSound(){
- for(const b of document.querySelectorAll(".sound-toggle")){
-  b.textContent=soundOn?"♪ Sound on":"Sound off";b.setAttribute("aria-pressed",String(soundOn));
-  b.onclick=()=>{soundOn=!soundOn;try{localStorage.setItem("portal-audio",soundOn?"on":"off");}catch{}setSound();if(soundOn)chime("star");};
- }
-}
-setSound();
 document.addEventListener("click",event=>{
  const b=event.target.closest("button,summary");
- if(!b||b.matches(".sound-toggle")||!event.isTrusted)return;
+ if(!b||!event.isTrusted)return;
  if(b.matches(".plank"))return;
  if(b.matches(".favorite"))chime(b.getAttribute("aria-pressed")==="true"?"unstar":"star");
  else if(b.matches(".proceed,#powder-button,#jerry-button"))chime("reveal");
@@ -1159,12 +1286,75 @@ const weatherKind=label=>{
  if(/clear|sunny|fair/.test(text))return "clear";
  return "unknown";
 };
+// Solar elevation at Olympic Valley from UTC and the equation of time.
+// Use the standard refracted horizon. The local mountain skyline is not modeled.
+function valleyLight(ms=Date.now()){
+ const d=new Date(ms),rad=Math.PI/180,lat=39.1963*rad;
+ const n=(ms-Date.UTC(d.getUTCFullYear(),0,1))/86400000;
+ const g=2*Math.PI*(n-.5)/365.2422,s=Math.sin,c=Math.cos;
+ const eq=229.18*(.000075+.001868*c(g)-.032077*s(g)-.014615*c(2*g)-.040849*s(2*g));
+ const dec=.006918-.399912*c(g)+.070257*s(g)-.006758*c(2*g)+.000907*s(2*g)-.002697*c(3*g)+.00148*s(3*g);
+ const angle=(ms%86400000/240000+eq/4-120.2336-180)*rad;
+ const h=Math.asin(s(lat)*s(dec)+c(lat)*c(dec)*c(angle))/rad;
+ return {night:h<-.833,phase:h< -6?"night":h<5?(s(angle)<0?"dawn":"dusk"):"day"};
+}
+const headerRide=Math.random()<.5?"tram":"granite",reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
+let air,rideStart=0,liftClock=0,liftSince=null;
+function liftTime(ms){
+ return liftClock+(liftSince===null?0:Math.max(0,ms-liftSince));
+}
+function mountainState(){
+ const op=snapshot.operations,now=performance.now();
+ const running=fresh(snapshot,"operations",12)&&timely(op?.reportStamp,30)&&op?.lifts?.some(l=>/^(open|running)$/i.test(l.status.trim()));
+ if(running&&liftSince===null)liftSince=now;
+ if(!running&&liftSince!==null){liftClock=liftTime(now);liftSince=null;}
+ const w=snapshot.weather,wx=fresh(snapshot,"weather",45)&&timely(w?.valid_utc,90)?weatherKind(w?.condition):"unknown";
+ const light=valleyLight(),wind=wx==="unknown"?0:Math.round((w.current?.wind_speed_10m||0)/5)*5;
+ const key=[light.phase,light.night,wx,wind,reduceMotion.matches].join("/");
+ if(air?.key===key)return;
+ air={key,...light,wx,wind,clear:wx==="clear"||wx==="part",storm:!["clear","part","unknown"].includes(wx)};
+ document.body.dataset.light=air.phase;document.body.dataset.weather=wx;
+ document.dispatchEvent(new Event("mountain-air"));
+}
+function mountainSky(){
+ const twilight=air.phase==="dusk"||air.phase==="dawn";
+ if(air.storm||air.wx==="unknown")return air.night?["#0a1332","#141f47","#293260","#424d76","#636e98","#8387a3"]:["#364b80","#526598","#748aba","#93a6ca","#b4c5da","#d5dfef"];
+ if(twilight)return air.phase==="dusk"?["#35307a","#6c49ab","#bc61ba","#fa8196","#ffa777","#ffde95"]:["#464582","#6667ac","#b687ce","#f9aec3","#ffce9e","#ffe9ab"];
+ return air.night?["#101137","#191754","#292470","#4e438d","#7960a4","#a172b3"]:["#164690","#2269ac","#379bd6","#52bee2","#98e4f5","#dcfaff"];
+}
+function atmosphere(ctx,W,H,t,strip=false){
+ const {wx,night,wind}=air;
+ const fill=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);};
+ if(night){
+  if(strip){ctx.save();ctx.globalCompositeOperation="source-atop";}
+  fill(0,0,W,H,"#13194c33");
+  if(strip)ctx.restore();
+ }
+ if(!strip&&(air.storm||wx==="part")){
+  const span=wx==="part"?103:39;
+  for(let i=0;i<Math.ceil(W/span)+1;i++){
+   const x=((i*span+t*(.11+wind/100)+i%3*14)%(W+72))-60,y=H*(.05+(i*17%7)*.04);
+   const color=night?"#757cb695":wx==="part"?"#ffffffbf":"#c5d7eb99";
+   fill(x,y,51,3,color);fill(x+5,y-3,37,3,color);fill(x+12,y-6,18,3,color);
+   fill(x+5,y+3,41,2,night?"#443b7ca1":"#668abd99");
+  }
+ }
+ if(!strip&&(wx==="fog"||wx==="blizzard"))for(let i=0;i<6;i++)fill(0,H*(.2+.12*i),W,Math.ceil(.09*H),"#e4eeff55");
+ const density={rain:75,mix:64,light:26,snow:72,heavy:160,blizzard:260}[wx]||0;
+ for(let i=0;i<density*W*H/14500;i++){
+  const wet=wx==="rain"||wx==="mix"&&i%2,blow=wx==="blizzard",drift=blow?7:wind/26;
+  const x=(i*73+t*drift+Math.sin(i+t*.09)*2+W)%W,y=(i*107+t*(wet?4.7:.56+i%5*.3))%H;
+  fill(x,y,blow?4:1,wet?4:1,wet?"#abe3ffbd":"#ffffffee");
+ }
+}
+mountainState();
+
 let weatherFrame=0;
 function weatherArt(canvas,w,day){
  const ctx=canvas.getContext("2d");if(!ctx)return;
- const kind=weatherKind(w.condition),night=day===0;
+ const kind=air.wx,night=day===0;
  const cloudy=["rain","fog","snow","heavy","light","blizzard","cloud","mix"].includes(kind),neutral=kind==="unknown"||day!==0&&day!==1;
- const sky=neutral?["#344363","#57698b","#8298bc","#b3c8d9"]:night?["#171447","#35296d","#694b9b","#c47baf"]:cloudy?["#333565","#556098","#8c98c2","#d0c6e2"]:["#2465b4","#3d9bdb","#80daed","#ffe9a6"];
+ const sky=air.phase==="dawn"||air.phase==="dusk"||neutral?mountainSky().filter((_,i)=>[0,2,3,5].includes(i)):neutral?["#344363","#57698b","#8298bc","#b3c8d9"]:night?["#171447","#35296d","#694b9b","#c47baf"]:cloudy?["#333565","#556098","#8c98c2","#d0c6e2"]:["#2465b4","#3d9bdb","#80daed","#ffe9a6"];
  const W=192,H=82;canvas.width=W;canvas.height=H;
  const rect=(x,y,a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(a),Math.round(b));};
  const orb=(x,y,r,c)=>{for(let i=-r;i<=r;i++){const dx=Math.floor(Math.sqrt(r*r-i*i));rect(x-dx,y+i,dx*2+1,1,c);}};
@@ -1176,7 +1366,7 @@ function weatherArt(canvas,w,day){
   if(ms-last<75)return;last=ms;
   const t=ms/90;
   sky.forEach((color,i)=>rect(0,i*14,W,42,color));
-  if(night&&!neutral)for(let i=0;i<50;i++)rect(i*73%W,i*19%42,1,1,Math.sin(t*.18+i)>.18?"#fff9d9":"#aaa3ed");
+  if(night&&!neutral&&!cloudy)for(let i=0;i<50;i++)rect(i*73%W,i*19%42,1,1,Math.sin(t*.18+i)>.18?"#fff9d9":"#aaa3ed");
   if(!neutral&&(!cloudy||kind==="part")){
    if(night){orb(147,20,10,"#fffac8");orb(143,17,9,sky[1]);}
    else{
@@ -1223,13 +1413,14 @@ function weatherArt(canvas,w,day){
  }
  paint(0);
 }
+document.addEventListener("mountain-air",()=>renderWeather(snapshot));
 function renderWeather(d){
  cancelAnimationFrame(weatherFrame);
  const host=$("weather"),w=d.weather,c=w?.current;host.replaceChildren();
- if(!c){host.append(el("p","note","Current mid-mountain weather unavailable."));$("weather-note").textContent="Waiting for a recent resort reading.";return;}
+ if(!c||!timely(w?.valid_utc,90)||!fresh(d,"weather",45)){host.append(el("p","note","Current mid-mountain weather unavailable."));$("weather-note").textContent="Waiting for a recent resort reading.";return;}
  const art=el("canvas"),scene=el("div","wx-scene"),text=el("div","wx-label");
  art.setAttribute("aria-hidden","true");text.append(el("strong","",safe(c.temperature_2m,"°F")),el("span","",w.condition||"Sky unavailable"));
- scene.append(art,text);host.append(scene);weatherArt(art,w,d.isDay);
+ scene.append(art,text);host.append(scene);weatherArt(art,w,air.night?0:1);
  const stats=el("div","wx-stats");
  for(const [k,v,u] of [["Wind chill",c.apparent_temperature,"°F"],["Wind",c.wind_speed_10m," mph"],["Gusts",c.wind_gusts_10m," mph"],["Humidity",c.humidity,"%"]]){
   const cell=el("div");cell.append(el("small","",k),el("strong","",safe(v,u)));stats.append(cell);
@@ -1286,21 +1477,22 @@ let spanDays=30;
 // Paint a small original pixel scene at a fixed vertical resolution, independent of data values.
 function pixelRidge(){
  const canvas=$("ridge"),ctx=canvas.getContext?.("2d");if(!ctx)return;
- let visible=true,frame=0,t=0,last=0,back;
+ let visible=true,frame=0,last=0,back;
 
  function backdrop(){
   canvas.width=Math.max(144,Math.round(canvas.clientWidth/3));canvas.height=126;
   const w=canvas.width,c=document.createElement("canvas");c.width=w;c.height=126;const g=c.getContext("2d");
   const rect=(x,y,a,b,color)=>{g.fillStyle=color;g.fillRect(Math.floor(x),Math.floor(y),a,b);};
-  ["#312464","#4a368d","#7256ba","#ad67bc","#f0839c","#ffab83","#ffd483"].forEach((col,i)=>rect(0,i*10,w,11,col));
-  for(let k=0;k<40;k++)rect((k*71)%w,(k*31)%32,1,1,"#ffecde");
-  for(let y=-16;y<=16;y++){
-   const dx=Math.floor(Math.sqrt(256-y*y));
-   if(y>0&&y%4===0)continue;rect(w*.72-dx,29+y,2*dx,1,y<1?"#fff6bf":"#ffdb76");
-  }
-  for(let i=0;i<5;i++){
-   const x=(17+i*111)%w,y=15+i%3*9;
-   rect(x,y,28,1,"#ffb7bc");rect(x+7,y-1,13,1,"#ffd0cb");rect(x+10,y-2,6,1,"#ffd0cb");
+  const sky=mountainSky();sky.forEach((col,i)=>rect(0,i*12,w,13,col));
+  if(air.clear){
+   if(air.night)for(let k=0;k<40;k++)rect((k*71)%w,(k*31)%32,1,1,"#ffecde");
+   for(let y=-16;y<=16;y++){
+    const dx=Math.floor(Math.sqrt(256-y*y));
+    if(air.night){
+     const cut=Math.sqrt(Math.max(0,225-(y+3)**2));
+     rect(w*.72+Math.max(-dx,cut-6),29+y,Math.max(0,dx-Math.max(-dx,cut-6)),1,"#fff7cd");
+    }else if(y<=0||y%4!==0)rect(w*.72-dx,29+y,2*dx,1,y<1?"#fff6bf":"#ffdb76");
+   }
   }
   function peak(x,y,width,body,shadow,light,ice){
    for(let k=-width;k<=width;k++){
@@ -1334,19 +1526,19 @@ function pixelRidge(){
   frame=0;if(!visible)return;
   if(!back)backdrop();
   if(!last||now-last>=80){
-   last=now;const w=canvas.width;ctx.drawImage(back,0,0);
+   last=now;const w=canvas.width,t=reduceMotion.matches?0:liftTime(now)/80;ctx.drawImage(back,0,0);
    for(let k=0;k<w+50;k+=50){
     const x=Math.floor((k+t/3)%(Math.ceil(w/50)*50+50))-10,y=Math.floor(12+x*23/w);
     ctx.fillStyle="#211b4a";ctx.fillRect(x,y,1,6);ctx.fillRect(x-4,y+5,9,7);
     ctx.fillStyle=k%100?"#ff4579":"#ffc653";ctx.fillRect(x-3,y+6,7,5);
     ctx.fillStyle="#302664";ctx.fillRect(x-2,y+6,2,3);ctx.fillRect(x+1,y+6,2,3);
    }
-   ctx.fillStyle="#ffffffbb";for(let i=0;i<w/3;i++)ctx.fillRect(Math.floor((71*i+3*Math.sin((t+i)/11)+w)%w),Math.floor((i*47+t*(1+i%3)*.25)%108),1,1);
-   t++;
+   atmosphere(ctx,w,126,reduceMotion.matches?0:now/80);
   }
-  frame=requestAnimationFrame(draw);
+  if(!reduceMotion.matches)frame=requestAnimationFrame(draw);
  }
- function reset(){cancelAnimationFrame(frame);last=0;draw(0);}
+ document.addEventListener("mountain-air",()=>{back=null;reset();});
+ function reset(){cancelAnimationFrame(frame);last=0;draw(performance.now());}
  if(typeof IntersectionObserver!=="undefined")new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;reset();}).observe(canvas);
  if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{back=null;reset();}).observe(canvas);
  reset();
@@ -1605,8 +1797,8 @@ function makeJerry(data,date,i){
  if(wx===10&&snow>=12)add("Bluebird powder day",5,5);
  if(info.blackout)add("Ikon Base blackout",-4,8);
  if(info.event)add(info.event[0],info.event[1],10);
- const blocked=Object.entries(data.roads?.routes||{}).filter(([,v])=>v.blocked).map(([name])=>name);
- if(!i&&blocked.length&&pacificHour()<16){add("Caltrans full closure · "+blocked.join(", "),-3*blocked.length,10);sources.roads=data.sections.roads.collected_at;}
+ const blocked=[...new Set(Object.entries(data.roads?.routes||{}).filter(([,v])=>v.blocked).map(([name])=>name.split(" ")[0]))];
+ if(!i&&blocked.length&&pacificHour()<16){add("Caltrans full closure · "+blocked.join(", "),-3*blocked.length,10);sources.roads=data.sections.roads?.collected_at;}
  const raw=parts.reduce((s,p)=>s+(p.points??0),0),sides={};
  if(a)for(const [name,detail] of Object.entries(access.sides))sides[name]={...detail,score:detail.open?clamp(raw-a.points+detail.points,0,100):null};
  let why=info.hp>=15&&(+date.slice(5,7)===12||date.slice(5)<="01-02")?"The holiday season is bringing the cods.":info.schools.length?"School’s out. The rental racks are on notice.":info.hp?"The holiday crowd is in play.":info.weekday>=12?"Weekend warriors are in the mix.":"A weekday gives the mountain some breathing room.";
@@ -1718,7 +1910,7 @@ $("jerry-button").addEventListener("click",()=>calculate("jerry"));
 function mountainIllustration(canvas,kind,score){
  const ctx=canvas.getContext("2d",{alpha:true});
  if(!ctx)return;
- const transparent=kind==="intro",night=["groom","recent","cam"].includes(kind);
+ const transparent=kind==="intro",night=air.night;
  const H=({intro:51,hero:96,recent:78,stash:72,crowd:72,forecast:78,base:52,lifts:52,groom:51,road:46,cam:40})[kind];
  const W=Math.max(112,Math.min(720,Math.round(H*canvas.clientWidth/Math.max(1,canvas.clientHeight))));
  canvas.width=W;canvas.height=H;
@@ -1739,19 +1931,7 @@ function mountainIllustration(canvas,kind,score){
   const size=sin(t)>.76?2:sin(t)>.1?1:0;
   box(x-size,y,size*2+1,1,snow);box(x,y-size,1,size*2+1,snow);
  }
- const palettes={
-  hero:["#383084","#6750ba","#b665c0","#f7839f","#ffb77c","#ffdd90"],
-  recent:["#171838","#24265a","#393976","#704894","#ad61a5","#ec85b8"],
-  stash:["#204388","#2777b4","#46aacf","#80d9ed","#ffeace","#fff3d5"],
-  crowd:["#4b358d","#9465cb","#ed7ead","#ffa587","#ffd589","#ffedb4"],
-  forecast:["#191a45","#2b2a68","#434291","#5362ab","#619bc6","#a7dbe9"],
-  base:["#114670","#176a94","#2798b2","#54cec7","#abe9ce","#fff4b8"],
-  lifts:["#343583","#6a5ab2","#b47cc7","#f2a3b0","#ffd59b","#ffedbe"],
-  groom:["#141b41","#1d315f","#25557d","#38828d","#5ac6bc","#92efd4"],
-  road:["#174572","#276ba3","#5489c4","#a1c0e2","#ffd6b0","#ffefbf"],
-  cam:["#271947","#51236b","#a03386","#e76878","#ff9e77","#ffdf96"]
- };
- const sky=palettes[kind]||palettes.hero;
+ const sky=mountainSky();
  function tree(x,y,h,lit=false){
   const trunk=night?"#101634":"#19224b";
   box(x-1,y-h,2,h,trunk);
@@ -1796,10 +1976,41 @@ function mountainIllustration(canvas,kind,score){
   box(x,y-14,1,15,ink);box(x-1,y-15,3,2,sun);
   for(let j=0;j<12;j++)box(x+1+j,y-13+sin(t*.3-j*.37),1,6-Math.floor(j*.43),j===3?snow:c);
  }
- function gondola(x,y,c,scale=1){
-  const r=(a,b,w,h,f)=>box(x+a*scale,y+b*scale,w*scale,h*scale,f);
-  r(-2,-1,5,2,ink);r(0,1,1,4,ink);r(-5,4,11,2,ink);r(-7,6,15,8,ink);r(-5,14,11,2,ink);
-  r(-5,5,11,10,c);r(-6,7,13,6,c);r(-5,6,11,5,"#22305a");r(-5,6,2,3,"#87edfa");r(-1,6,1,5,ink);r(3,6,1,5,ink);r(-6,12,13,1,snow);r(-4,4,10,1,ice);
+ function six(x,y,t){
+  box(x-2,y-1,5,2,ink);box(x,y,1,6,ink);
+  for(const a of [-1,1])line(x,y+4,x+16*a,y+9,ink);
+  for(let j=0;j<6;j++){
+   const k=x-12+j*5;
+   box(k-2,y+10,4,6,ink);box(k-2,y+10,4,5,[red,sun,mint,orange,"#b68cff","#39b6ff"][j]);
+   box(k-1,y+7,3,3,ink);box(k-2,y+8,4,1,snow);
+   for(const a of [-1,1]){
+    const dx=round(sin(t*.07+j)*1.6);line(k+a,y+16,k+a+dx,y+21,ink);box(k+a+dx-1,y+21,3,1,j%2?red:ink);
+   }
+  }
+  box(x-16,y+9,1,8,ink);box(x+16,y+9,1,8,ink);box(x-16,y+16,33,2,ink);box(x-15,y+15,31,1,"#a4b5db");
+ }
+ function jerry(x,y,t,c,j){
+  const a=round(2*sin(t*.13)),b=round(2*cos(t*.16+j));
+  g.save();g.translate(round(x),round(y));
+  if(j%4===0){
+   // A neon one-piece, crossed skis and poles waving over the rope.
+   g.rotate(.27*sin(t*.1));skier(0,0,t,c,.17);
+   line(-8,-4,7,2,red);line(-8,2,7,-4,ink);line(3,-7,7,-19+a,ink);
+   box(-1,-16,4,2,mint);box(0,-18,2,2,sun);box(-1,-7,4,1,sun);
+  }else if(j%4===1){
+   // Backwards, selfie stick extended.
+   g.scale(-1,1);skier(0,0,t,c,-.3);line(3,-6,9,-15+b,ink);
+   box(7,-19+b,5,5,ink);box(8,-18+b,3,3,t%40<3?snow:mint);box(-3,-10,7,2,red);
+  }else if(j%4===2){
+   // Yard sale. Boots in the air, one escaped ski.
+   g.translate(0,-4);g.rotate(1.19+.13*sin(t*.17));skier(0,0,t,c,-.6);
+   g.restore();line(x-8,y-12,x+4+a,y-20,red);box(x-2,y-16+b,3,2,sun);return;
+  }else{
+   skier(0,0,t,c,.5);box(0,-17,6,3,sun);box(2,-20,2,3,red);
+   line(-2,-10,-9,-12+b,mint);line(-9,-12+b,-12,-10+b,mint);box(3,-11,4,1,"#f06ced");
+   line(5,-7,7,-16+a,ink);box(6,-17+a,4,3,orange);
+  }
+  g.restore();
  }
  function seat(x,y,t){
   box(x-2,y-1,5,2,ink);box(x,y,1,7,ink);line(x,y+6,x-8,y+9,ink);line(x,y+6,x+8,y+9,ink);
@@ -1832,19 +2043,106 @@ function mountainIllustration(canvas,kind,score){
  }
  const ground=round(H*.79),hero=kind==="hero",ski=kind==="stash";
  const floor=x=>ground+round(2*sin(x*.047)+2*cos(x*.062));
- const narrow=hero&&canvas.clientWidth<=622;
- const rope=x=>round(H*(narrow ? .46 : hero ? .05 : .08)+x/W*H*(narrow ? .11 : hero ? .34 : .18)+sin(x/W*Math.PI)*3);
+ const narrow=hero&&matchMedia("(max-width:650px)").matches;
+ const rope=x=>round(H*.065+x/W*H*.16+sin(x/W*Math.PI)*3);
+ const slope=x=>round(H*(.275+.585*x/W)+sin(x*.078)*2);
+ // Perspective lines converge at the ridge. The tram clears the lip in
+ // the distance, then the second cabin returns on a parallel cable.
+ const tram=headerRide==="tram",high=narrow?39:11,low=narrow?61:58;
+ const endX=W*(narrow ? .58:.63),startX=W*(narrow ? .925 : .968);
+ const rideX=(q,side)=>endX+(startX-endX)*q+side*(1+q*(tram?5:9));
+ const rideY=(q,side=0)=>high+(low-high)*q+3*sin(q*Math.PI)+(tram?0:side*q*5);
+ function graniteFace(){
+  const left=narrow ? .4 : .438;
+  for(let x=round(left*W);x<W;x++){
+   const f=x/W,dx=f-.636,jag=sin(x*.43)*1.2+sin(x*.13)*2+sin(x*.91);
+   const y=round(high+5+(dx<0?-dx*200:dx*137)+jag);
+   const crag=sin(x*.21)+sin(x*.054)*1.4+sin(x*.88)*.4;
+   box(x,y,1,H,crag>.7?"#656699":crag>-.7?"#45467b":"#282c58");
+   const top=tram?4+3*sin(x*.18)+2*sin(x*.77):10+sin(x*.25)*5;
+   box(x,y,1,top+4,night?"#7882c4":"#abbdec");box(x,y,1,top,night?"#d4e4ff":snow);
+   for(let r=0;r<3;r++){
+    const k=y+top+9+r*13+sin(x*.12+r)*5;
+    if(crag+sin(x*.22+r)>.33)box(x,k,1,2+r,night?"#8b9dd7":ice);
+   }
+   const run=H*(.67+.24*(f-.65))+sin(x*.078)*3;
+   const fall=round(Math.max(run,y));
+   if(f>left)box(x,fall,1,H,night?"#a8bdef":"#dfebff");
+   box(x,fall,1,2,night?"#cedaff":snow);
+   if(x%3===0&&f<left+.14)tree(x,fall+11,8+x%12,true);
+   if(x%5===0&&(!tram||x>W*.82))tree(x,Math.max(run,y)+6,9+x%12,true);
+  }
+  for(let x=0;x<W;x++){
+   const z=round(H*.892+3*sin(x*.083)+sin(x*.28));
+   box(x,z,1,H,night?"#adc1ee":"#e3efff");box(x,z,1,2,night?"#cbdeff":snow);
+   if(x%7===0&&x>W*.43&&x<W*.64)tree(x,z+3,6+x%17,true);
+  }
+  for(let i=0;i<6;i++)tree(W-1-i*6,H+4,17+((i*43)%24),true);
+  for(const side of [-1,1]){
+   for(let i=0;i<=192;i++){
+    const q=i/150;dot(rideX(q,side),rideY(q,side),ink);
+    if(tram)dot(rideX(q,side),rideY(q)+2,"#565171");
+   }
+  }
+  for(const q of tram?[.22]:[.14,.48,.87]){
+   const x=rideX(q,0),y=rideY(q),w=round(3+q*8),len=Math.max(11,round(H*.78-y));
+   const span=round(1+q*2);
+   box(x-w,y-1,2*w+1,2,ink);line(x-w,y-2,x+w,y-2,ice);
+   for(const d of [-1,1]){line(x+d,y,x+span*d,y+len,ink);line(x+d*w,y,x,y+w,ink);}
+   if(tram)for(let j=0;j<len-4;j+=5){line(x-span,y+j,x+span,y+j+5,ink);line(x+span,y+j,x-span,y+j+5,ink);}
+  }
+ }
+ function cabin(q,side){
+  if(q<=0)return;
+  const x=rideX(q,side),y=rideY(q),scale=(.33+q*q*.92)*(narrow ? .73:1);
+  const r=(a,b,w,h,c)=>box(x+a*scale,y+b*scale,Math.max(1,w*scale),Math.max(1,h*scale),c);
+  g.save();
+  if(q<.14){g.beginPath();g.rect(0,0,W,high+q*134);g.clip();}
+  r(-4,-1,9,2,ink);r(-1,1,2,6,ink);r(-8,6,17,2,ink);
+  r(-16,8,33,14,ink);r(-13,22,27,2,ink);r(-15,9,31,12,"#e33048");r(-15,10,31,7,"#112346");
+  r(-15,17,31,2,"#fff2c8");r(-14,20,29,1,"#b52649");
+  for(let j=-14;j<=12;j+=5){
+   r(j,10,4,6,night?"#f8ab64":"#56c8ed");r(j,10,4,2,night?"#ffdd8a":"#bafaff");r(j+1,14,2,2,ink);
+  }
+  r(-13,7,26,2,snow);r(12,18,3,2,sun);r(-9,23,3,1,red);r(9,23,3,1,red);
+  g.restore();
+ }
+ const sprite=hero&&!tram?document.createElement("canvas"):null,chairCtx=sprite?.getContext("2d");
+ if(sprite){sprite.width=24;sprite.height=26;}
+ function headerAnimation(t){
+  if(tram){
+   const u=mod(t+6,62);
+   if(u<30)cabin((30-u)/25,-1);
+   else if(u>32)cabin((u-32)/25,1);
+
+  }else{
+   for(const side of [-1,1]){
+    for(let j=0;j<5;j++){
+     const f=mod(j*.2+t*side/27+(side<0 ? .16 : .05),1),q=f*f*1.19;
+     if(q<.025)continue;
+     const x=rideX(q,side),y=rideY(q,side);
+     const target=g,k=(.3+q*1.17)*(narrow ? .73:1);
+     g=chairCtx;g.clearRect(0,0,24,26);g.save();g.translate(12,2);
+     if(side===-1)seat(0,0,t*10+j);
+     else{box(0,0,1,9,ink);box(-8,8,17,2,ink);box(-8,10,1,6,ink);box(8,10,1,6,ink);box(-8,15,17,2,ink);box(-7,14,15,1,sun);}
+     g.restore();g=target;g.imageSmoothingEnabled=false;
+     g.drawImage(sprite,round(x-12*k),round(y-2*k),round(24*k),round(26*k));
+    }
+   }
+  }
+ }
+
  if(!transparent){
   const band=Math.ceil(H*.61/6);
   sky.forEach((c,i)=>box(0,i*band,W,H,c));
-  const dx=round(W*({hero:.74,base:.3,stash:.24,road:.62,cam:.4,recent:.7,lifts:.55}[kind]||.68)),dy=round(H*.29),rad=round(H*.145);
-  if(night){
+  const dx=round(W*({hero:narrow ? .89 : .74,base:.3,stash:.24,road:.62,cam:.4,recent:.7,lifts:.55}[kind]||.68)),dy=round(H*.29),rad=round(H*.145);
+  if(air.clear&&night){
    disc(dx,dy,rad,"#fff7cd");disc(dx-3,dy-2,rad-1,sky[Math.min(5,Math.floor(dy/band))]);
    for(let i=0;i<W/6;i++)dot(i*67%W,i*13%(H*.35),ice);
-  }else{
+  }else if(air.clear){
    for(let i=-rad;i<=rad;i++){const a=Math.floor(Math.sqrt(rad*rad-i*i));if(i<=0||i%3)box(dx-a,dy+i,a*2+1,1,i<=0?sun:"#ffca79");}
   }
-  for(let j=0;j<W/43;j++){
+  if(air.clear)for(let j=0;j<W/43;j++){
    const x=j*43+14,y=H*(.07+(j*13%6)*.035);
    box(x,y,25,1,"#fff0f95c");box(x+4,y-1,15,1,"#fff0f960");
   }
@@ -1875,9 +2173,10 @@ function mountainIllustration(canvas,kind,score){
     if(x%8===1&&x<W*.6)tree(x,y,6+x%11,true);
    }
   }
-  if(hero||kind==="lifts"){
+  if(hero)graniteFace();
+  if(kind==="lifts"){
    for(let x=0;x<W;x++)dot(x,rope(x),ink);
-   for(const pct of hero?[.95]:[.13,.48,.84]){
+   for(const pct of [.13,.48,.84]){
     const x=round(W*pct),y=rope(x);
     box(x-1,y,3,ground-y,ink);box(x-8,y-2,17,2,ink);box(x-6,y-3,13,1,ice);box(x, y+3,1,ground-y-3,"#667594");
     for(const a of [-1,1])line(x,y+7,x+7*a,y,ink);
@@ -1885,8 +2184,8 @@ function mountainIllustration(canvas,kind,score){
   }
   if(ski){
    for(let x=0;x<W;x++){
-    const y=round(.56*H+x/W*H*.22+1.7*sin(x*.04));
-    box(x,y,1,H,ice);box(x,y,1,5,snow);
+    const y=slope(x);
+    box(x,y,1,H,ice);box(x,y,1,7,snow);box(x,y+10+2*sin(x*.08),1,2,"#9dcaf5");
     if(x%17===0)tree(x,y-1,10+x%13,true);
    }
   }
@@ -1905,7 +2204,7 @@ function mountainIllustration(canvas,kind,score){
    for(let i=0;i<5;i++){tree(i*7,H,10+i*5,true);tree(W-i*6,H,12+i*4,true);}
   }
  }else{
-  for(let x=0;x<W;x++){const y=H-3-4*sin(x*.034);box(x,y,1,13,"#829dd8");box(x,y,1,2,ice);}
+  for(let x=0;x<W;x++){const y=H-6-3*sin(x*.034);box(x,y,1,13,night?"#829dd8":"#c7dcff");box(x,y,1,2,snow);}
   for(let i=0;i<6;i++){tree(i*8,H,42-i*6,true);tree(W-i*9,H,39-i*5,true);}
  }
  g=ctx;
@@ -1914,14 +2213,14 @@ function mountainIllustration(canvas,kind,score){
   const points=typeof score==="function"?score():0;
   if(transparent)ctx.clearRect(0,0,W,H);
   ctx.drawImage(backdrop,0,0);
-  if(night||hero)for(let i=0;i<W/25;i++)gleam((13+i*83)%W,3+(i*11)%(H*.23),t*.105+i*3);
+  if(night&&air.clear&&!transparent)for(let i=0;i<W/25;i++)gleam((13+i*83)%W,3+(i*11)%(H*.23),t*.105+i*3);
   if(hero){
-   const x=W*.755+sin(t*.014)*W*.108;
-   gondola(x,rope(x),red,narrow ? 1.18 : 1.55);
-   for(let i=0;i<3;i++)smoke(W*(.64+i*.123)+5,floor(W*(.64+i*.123))-12,t+i*11);
+   headerAnimation(ms?Math.max(0,ms-rideStart)/1000:0);
+   for(let i=0;i<3;i++)smoke(W*(.15+i*.123)+5,floor(W*(.15+i*.123))-12,t+i*11);
   }
   if(kind==="lifts"){
-   for(let x=mod(t*.45,55)-14;x<W+14;x+=55)seat(x,rope(x),t+x);
+   const move=reduceMotion.matches?0:liftTime(ms)/80;
+   for(let x=mod(move*1.1+33,63)-17;x<W+17;x+=63)six(x,rope(x),move+x);
   }
   if(kind==="recent"){
    smoke(W*.29+10,H-39,t);fox(W*.74,H-8,t);
@@ -1935,11 +2234,22 @@ function mountainIllustration(canvas,kind,score){
   }
   if(ski||transparent){
    const q=mod((transparent ? .22:.53)+t/(transparent?235:123),1);
-   const x=round(-19+(W+38)*q);
-   const track=z=>transparent?H-5-4*sin(z*.034):H*.62+H*.25*z/W+sin(z*.095)*3;
+   const x=round(transparent?11+(W-22)*q:-19+(W+38)*q);
+   const track=z=>transparent?H-7-3*sin(z*.034):slope(z)+5;
    const y=track(x);
    if(ski)for(let a=0;a<35;a++)dot(x-a,track(x-a)+1,blue);
-   skier(x,y,t,red,cos(x*.095));
+   if(ski){
+    g.save();g.translate(x,y);g.rotate(.22+.18*cos(x*.078));g.scale(1.48,1.48);skier(0,0,t,red,cos(x*.095));g.restore();
+    for(let i=0;i<38;i++){
+     const p=mod(t*.073+i*.523,1),z=x-(18+i%17)*p;
+     const h=(7+i%11)*sin(p*Math.PI);
+     box(z,track(z)-h,1+i%4,1+i%3,i%5?snow:"#9cd3ff");
+    }
+    disc(x-5,y-2,4,snow);disc(x+1,y,3,snow);
+   }else{
+    box(x-4,y-9,9,6,"#fff6e4");skier(x,y,t,red,cos(x*.095));
+    box(x-1+round(cos(x*.095)*3),y-15,5,1,snow);
+   }
    for(let i=0;i<7+(points||0)*.13;i++){
     const s=mod(t*.09+i*.37,1),z=x-18*s;
     box(z,track(z)-(i%7+2)*sin(s*3.14),i%2+1,1,snow);
@@ -1947,10 +2257,10 @@ function mountainIllustration(canvas,kind,score){
   }
   if(kind==="crowd"){
    const colors=[red,"#7752ee",mint,"#ffc445","#009acf",orange];
-   const n=Math.min(Math.floor((W-40)/10),Number.isFinite(points)?2+round(points*.135):0);
+   const n=Number.isFinite(points)?Math.min(Math.floor((W-40)/10),2+round(points*.135)):2;
    const phase=mod(t,37)/37;
    for(let j=n-1;j>=0;j--){
-    const x=W-43-j*10+Math.floor(phase*4);skier(x,H-8-(j%2)*3,t+j*9,colors[j%6],.12);
+    const x=W-43-j*10+Math.floor(phase*4);jerry(x,H-8-(j%2)*4,t+j*9,colors[j%6],j);
    }
    smoke(W-12,H-37,t);
   }
@@ -1980,7 +2290,7 @@ function mountainIllustration(canvas,kind,score){
    for(let j=0;j<7;j++)dot(x-14-j*2,y-1-j*.6+sin(j+t*.3),ice);
    for(const p of [.16,.78]){box(W*p,H-22,2,10,ink);box(W*p-2,H-23,6,6,sun);line(W*p,H-22,W*p+2,H-20,ink);line(W*p+2,H-20,W*p,H-18,ink);}
   }
-  if(kind==="forecast"){
+  if(kind==="forecast"&&air.clear){
    for(let j=0;j<4;j++){
     const x=mod(W*.25*j+t*.25,W+29)-27;
     box(x,8+3*(j%3),24,1,"#fff6ed80");box(x+4,7+3*(j%3),14,1,"#fff6ed60");
@@ -1998,6 +2308,7 @@ function mountainIllustration(canvas,kind,score){
    dot(x+5,H-18,t%16<8?red:sun);
    for(let i=0;i<6;i++)box(mod(t*.31+i*61,W),H-3-i%4,6,1,snow);
   }
+  atmosphere(ctx,W,H,t,transparent);
  };
 }
 
@@ -2012,7 +2323,7 @@ function startIllustrations(){
   const intro=!$("portal").hidden;
   let active=false;
   for(const [canvas,entry] of strips){
-   if(!entry.visible||intro!==(canvas.dataset.art==="intro"))continue;
+   if(!entry.visible||intro&&canvas.dataset.art!=="intro")continue;
    active=true;
    if(now-last>=72)entry.draw(now);
   }
@@ -2042,10 +2353,13 @@ function startIllustrations(){
    new MutationObserver(()=>render(canvas)).observe(area,{childList:true});
   }
  }
- new MutationObserver(start).observe($("portal"),{attributes:true,attributeFilter:["hidden"]});
+ document.addEventListener("mountain-air",()=>{for(const canvas of strips.keys())render(canvas);});
+ new MutationObserver(()=>{if($("portal").hidden)rideStart=performance.now();start();}).observe($("portal"),{attributes:true,attributeFilter:["hidden"]});
  document.addEventListener("visibilitychange",start);motion.addEventListener("change",()=>{for(const [canvas,entry] of strips)if(entry.visible)render(canvas);start();});
 }
 
+const rideName=el("span","scene-name",headerRide==="tram"?"Aerial Tram · Tram Face":"Granite Chief · Triple");
+document.querySelector(".hero").append(rideName);
 cameraSetup();
 pixelRidge();
 if(window.ResizeObserver&&window.IntersectionObserver)startIllustrations();
@@ -2062,10 +2376,10 @@ function sectionAges(){
   node.title=stamp?"Last successful check · "+shortPT(stamp):"No verified reading";
  });
  if(snapshot.generated&&!pending)$("updated").textContent="Last check "+shortPT(snapshot.generated)+" · Auto-refresh every 5 min";
- updateSnow();
+ mountainState();updateSnow();
 }
 function paintDashboard(data,issues){
- snapshot=data;
+ snapshot=data;mountainState();
  for(const [label,fn] of [
   ["Weather",()=>renderWeather(data)],["Snowfall",()=>renderRecent(data)],["Forecast",()=>renderForecast(data)],
   ["Depth",()=>renderSnowbase(data.snowbase)],["Lifts",()=>renderLifts(data.operations)],["Trails",()=>renderZones(data.operations)],
@@ -2084,6 +2398,7 @@ async function load(manual=false){
   const requests={
    mountain:source("https://mtnpowder.com/feed/").then(parseMountain),
    chain:source("https://cwwp2.dot.ca.gov/data/d3/cc/ccStatusD03.json"),
+   bay:source("https://cwwp2.dot.ca.gov/data/d4/lcs/lcsStatusD04.json"),
    lanes:source("https://cwwp2.dot.ca.gov/data/d3/lcs/lcsStatusD03.json"),
    station:source("https://wcc.sc.egov.usda.gov/reportGenerator/view_csv/customSingleStationReport/daily/784:CA:SNTL/"+(year-10)+"-01-01,"+date+"/SNWD::value",true).then(csv=>readStation(csv,date)),
    gfs:source(fcURL.replace("9&hourly","9&past_days=1&hourly")+"snowfall,temperature_2m,apparent_temperature,cloud_cover,wind_speed_10m,wind_gusts_10m,weather_code,visibility&current=is_day&models=gfs_seamless").then(hourlyForecast),
@@ -2101,7 +2416,7 @@ async function load(manual=false){
   const sources=Object.fromEntries(Object.keys(forecastRefs).filter(k=>result[k]).map(k=>[k,result[k]]));
   const report=result.mountain||{},fc=forecastData(sources,date,Date.now());
   const data={...report,...fc,sections:{},season:result.station,generated:asStamp()};
-  try{data.roads=parseRoads(result.chain,result.lanes);}catch{data.roads={routes:{}};}
+  try{data.roads=parseRoads(result.chain,result.lanes,result.bay);}catch{data.roads={routes:{}};}
   function section(key,label,ok,stamp){
    if(ok)data.sections[key]={collected_at:stamp};else issues.push(label);
   }
@@ -2109,7 +2424,8 @@ async function load(manual=false){
   section("operations","Lift / trail report",data.operations?.lifts?.length&&data.operations.zones.length,times.mountain);
   section("recent","Recent snowfall",num(data.operations?.reported_snow?.last24),times.mountain);
   section("snowbase","Depth",data.snowbase?.readings?.some(v=>num(v.inches)),times.mountain);
-  section("roads","Roads",Array.isArray(result.chain?.data)&&Array.isArray(result.lanes?.data)&&Object.values(data.roads.routes).some(r=>r.level),[times.chain,times.lanes].sort().at(-1));
+  section("roads","Roads",Object.values(data.roads.routes).some(r=>r.level||r.closures?.length),[times.chain,times.lanes,times.bay].filter(Boolean).sort()[0]);
+  if(data.sections.roads&&Object.values(data.roads.routes).some(r=>r.partial))issues.push("Some road checks");
   section("season","Station history",data.season?.series?.length,times.station);
   section("forecast","Forecast",fc.daily.some(d=>num(d.inches)),Object.keys(sources).map(k=>times[k]).sort().at(-1));
   data.access=liftAccess(data.operations?.lifts||[],result.history,date);
