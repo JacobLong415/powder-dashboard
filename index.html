@@ -2079,8 +2079,8 @@ function makeJerry(data,date,i){
  else if(a?.points>=8)why+=" Limited lift access could bunch up the lines.";
  else if(wx===10)why+=" Blue skies could tempt a few more skiers.";
  if(info.schools.length)notes.push("Published school breaks · "+info.schools.join(", ")+".");
- if(num(wx)){notes.push("9 AM–3 PM PT · "+w.temp+"°F · "+w.cloud+"% cloud · gusts to "+w.gust+" mph.");sources.forecast=data.sections.forecast.collected_at;}
- if(!i)sources.operations=data.sections.operations.collected_at;
+ if(num(wx)){notes.push("9 AM–3 PM PT · "+w.temp+"°F · "+w.cloud+"% cloud · gusts to "+w.gust+" mph.");if(data.sections.forecast?.collected_at)sources.forecast=data.sections.forecast.collected_at;}
+ if(!i&&data.sections.recent?.collected_at)sources.operations=data.sections.recent.collected_at;
  notes.push(a?a.open+" of "+a.total+" counted lifts open.":"No confirmed daytime lift sample used.");
  if(!info.covered)notes.push("School and pass calendars outside the verified season are omitted.");
  const confidence=a&&num(wx)&&Object.keys(sides).length===2&&info.covered?"High":!num(wx)||i>=3||!i&&!a?"Low":"Moderate";
