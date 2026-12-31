@@ -46,7 +46,7 @@ jobs:
       - name: Collect dashboard data
         run: |
           mkdir -p site
-          cp index.html site/
+          cp index.html portal.webmanifest shiro-*.png site/
           python fetch_snow.py site/data.json
           test -s site/index.html
           test -s site/data.json
