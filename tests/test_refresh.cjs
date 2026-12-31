@@ -116,3 +116,69 @@ test("incomplete snowfall forecast does not block a valid weather-based estimate
   assert.ok(!Object.hasOwn(data.jerry.days[0].sources, "forecast"));
   assert.equal(data.jerry.days[0].sources.operations, data.sections.recent.collected_at);
 });
+
+// Exercise the actual notice parser and date resolver in Pacific time.
+function patrol(messages,opts={}) {
+ const time=Date.parse(opts.at||"2026-12-30T19:00:00Z");
+ class Clock extends Date {
+  constructor(...args){super(...(args.length?args:[time]));}
+  static now(){return time;}
+ }
+ const current=new Date(time).toISOString();
+ const lifts=["Palisades Peak","Summit Peak"].flatMap((area,i)=>
+  Array.from({length:5},()=>({area,status:opts.status?.[i]||"Closed",updated:opts.updated,hours:"8:45 AM – 4:00 PM"})));
+ const data={operations:{collected_at:current,reportStamp:opts.feed||current,lifts,
+  notice:{messages,stamp:opts.stamp||current},reported_snow:{stamp:current,last24:opts.snow}},
+  bulletin:{text:opts.banner,checked:opts.checked||current}};
+ return vm.runInNewContext(production+"\nmountainDay(data,date||todayPT(),readNotices(data))",{Date:Clock,data,date:opts.date});
+}
+test("a dated two-mountain storm closure expires at Pacific midnight",()=>{
+ const msg=["Due to severe winter weather, all lift and trail operations at Palisades and Alpine are closed Wednesday, December 30.",
+  "<div>Due to a winter storm, Palisades Tahoe will be closed for skiing and riding on Wednesday, December 30.</div>"];
+ const p=patrol(msg,{at:"2026-12-31T07:59:00Z",stamp:"2026-12-30T15:14:00Z"});
+ assert.equal(p.closed,true);assert.equal(p.stash,"storm");assert.equal(p.jerry,"severe");
+ assert.equal(patrol(msg,{at:"2026-12-31T08:00:00Z",stamp:"2026-12-30T15:14:00Z"}).state,null);
+ assert.equal(patrol(msg,{date:"2026-12-31"}).state,null);
+});
+test("closed listings alone are never evidence of a resort closure",()=>{
+ assert.equal(patrol([]).state,"unknown");
+ assert.equal(patrol([],{at:"2026-12-30T16:44:00Z"}).state,null);
+ assert.equal(patrol([],{at:"2026-12-30T16:45:00Z"}).state,"unknown");
+ assert.equal(patrol([],{at:"2026-12-31T00:00:00Z"}).state,null);
+ assert.equal(patrol([],{status:["Open","Closed"]}).state,null);
+ assert.equal(patrol([],{status:["Open","Open"],feed:"2026-12-30T17:30:00Z"}).state,"unknown");
+});
+test("a provisional Alpine outlook does not extend a Palisades closure",()=>{
+ const banner="Palisades mountain operations will remain closed December 31. Limited operations may be possible at Alpine, with significant delays expected. The Village remains open.";
+ const p=patrol([],{banner,date:"2026-12-31"});
+ assert.deepEqual([...p.sides],["closed","unknown"]);assert.equal(p.state,"partial");
+ assert.equal(patrol([],{banner}).closed,false);
+ assert.equal(patrol([],{banner,date:"2026-12-31",checked:"2026-12-30T17:30:00Z"}).state,null);
+ assert.equal(patrol(["Alpine is closed today."],{status:["Running","Closed"]}).state,"partial");
+});
+test("stale, hypothetical, ambiguous, local and unrelated closures are ignored",()=>{
+ for(const line of ["All lifts may be closed today.","The Village at Palisades Tahoe is closed.","Palisades and Alpine parking is closed.",
+ "All lifts are closed Wednesday, December 30, 2025.","Both mountains were closed yesterday.","Palisades and Alpine upper mountain lifts are closed.",
+ "All lifts are closed on Friday, December 30.","All lifts are closed after 4 PM.","Palisades and Alpine are not closed."]){
+  assert.equal(patrol([line]).closed,false,line);
+ }
+ assert.equal(patrol(["Both mountains are closed."],{stamp:"2026-12-28T18:00:00Z"}).closed,false);
+ assert.equal(patrol([],{banner:"Both mountains are closed today."}).closed,false);
+});
+test("differentiate delays, holds, conflicting updates and confirmed reopenings",()=>{
+ const msg=["All lifts are on wind hold today. We expect to reopen at noon."];
+ const hold=patrol(msg);assert.equal(hold.state,"hold");assert.equal(hold.notices[0].update,"We expect to reopen at noon.");
+ assert.equal(patrol(["Both mountains will have a delayed opening today."]).state,"delay");
+ assert.equal(patrol([],{status:["On Hold","Wind Hold"]}).state,"hold");
+ assert.equal(patrol(msg,{status:["Open","Open"]}).state,"conflict");
+ assert.equal(patrol(msg,{stamp:"2026-12-30T16:00:00Z",status:["Open","Open"],updated:"2026-12-30T18:45:00Z"}).state,null);
+ assert.equal(patrol(["Both mountains are closed.","Both mountains have reopened."]).state,"conflict");
+});
+test("closure artwork requires a verified reason or fresh snowfall",()=>{
+ const msg=["Both mountains are closed today."];
+ assert.equal(patrol(msg).stash,"rope");assert.equal(patrol(msg,{snow:4}).stash,"fresh");
+ for(const [reason,stash] of [["high winds","wind"],["rain","weather"],["insufficient snow","thin"]])
+  assert.equal(patrol(["Both mountains are closed due to "+reason+"."]).stash,stash);
+ assert.equal(patrol(["Both mountains are closed for the season."]).jerry,"last");
+ assert.equal(patrol(["Both mountains are closed for the rest of the day."]).jerry,"evac");
+});

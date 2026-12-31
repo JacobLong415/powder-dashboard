@@ -9,6 +9,7 @@ than being silently interpreted as zero snowfall, an open lift, or a safe road.
 from __future__ import annotations
 
 import json
+import html
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
 import io
@@ -901,6 +902,9 @@ def build_jerry(out, instant):
     prior=prev.get('memory') or {}
     memory={k:v for k,v in prior.items() if (today-timedelta(days=7)).isoformat()<=k<=key}
     current=memory.setdefault(key,{})
+    # Discard old recaps that inferred a resort closure from zero running lifts.
+    if current.get('recap',{}).get('closed'):
+        current.pop('recap',None)
     stamp=now.isoformat()
     live=9<=now.hour<16
     morning=now.hour<9
@@ -952,8 +956,8 @@ def build_jerry(out, instant):
         official=offset==0 and valid_amount(snow24)
         snow=snow24 if official else modeled if offset==0 else weather.get('snow9')
         source='Resort 24h' if official else 'Modeled 24h' if not offset else 'Model · 24h to 9 AM'
-        if not offset and live and len(rows)>=10 and all(r[3]=='closed' for r in rows):
-            return dict(view,closed=True,why="All listed lifts report closed. The Jerrys have been contained.",confidence="No operating lifts reported")
+        if not offset and out["stash_access"]["none_open"]:
+            return dict(view,error="No confirmed daytime lift access for a crowd estimate.")
         if not valid_amount(snow):
             return dict(view,error="Waiting for a fresh snowfall report or a complete 24-hour model window.")
         if offset and wx is None:
@@ -1020,13 +1024,28 @@ def build_jerry(out, instant):
     days=[estimate(i) for i in range(7)]
     # Do not replace a daytime sample with the general shutdown at the end of the day.
     if live and (now.hour,now.minute)<=(15,30) and not days[0].get('error'):
-        if days[0].get('closed') or (cap and cap['open'] and days[0]['sky']!='Daytime weather unavailable'):
+        if cap and cap['open'] and days[0]['sky']!='Daytime weather unavailable':
             current['recap']=days[0]
-        elif cap and cap['open'] and current.get('recap',{}).get('closed'):
-            current.pop('recap',None)
     if now.hour>=16 and current.get('recap'):
         days[0]=dict(current['recap'],mode="Evening recap")
     return dict(version=2,days=days,memory=memory,refs=CALENDAR_REFS,generated=stamp)
+
+
+def parse_bulletin(page: str) -> str:
+    """Read only the official report's alert banner. Ignore nav and marketing copy."""
+    alert = re.search(r'<h3\b[^>]*class=["\'][^"\']*\balert-content\b[^"\']*["\'][^>]*>(.*?)</h3>',
+                      page, flags=re.I | re.S)
+    if not alert:
+        return ""
+    body = re.sub(r"<a\b[^>]*>.*?</a>", " ", alert[1], flags=re.I | re.S)
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", body)).split())[:1200]
+
+
+def collect_bulletin():
+    req = Request(MOUNTAIN_REPORT_URL, headers={"User-Agent": UA, "Cache-Control": "no-cache"})
+    with urlopen(req, timeout=15) as resp:
+        text = parse_bulletin(resp.read().decode("utf-8", "replace"))
+    return {"bulletin": {"text": text, "checked": datetime.now(UTC).isoformat()}}, {}
 
 
 def main(out_path: str) -> None:
@@ -1047,17 +1066,18 @@ def main(out_path: str) -> None:
     meta = out.setdefault("sections", {})
     errors = out.setdefault("errors", {})
     force = os.environ.get("GITHUB_EVENT_NAME") in {"workflow_dispatch", "push"}
-    jobs = (("operations", collect_operations), ("roads", collect_roads),
+    out.pop("bulletin", None)  # Never re-date a cached banner.
+    jobs = (("bulletin", collect_bulletin), ("operations", collect_operations), ("roads", collect_roads),
             ("weather", collect_weather), ("forecast", collect_forecast),
             ("snowbase", collect_snowbase), ("season", collect_season))
     # Independent sources run concurrently; a slow snow or weather feed cannot delay
     # the start of lift or road collection. The 5-minute feeds run on every invocation.
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=7) as pool:
         futures = {}
         for key, fn in jobs:
             retry_station = (key=="season" and (out.get("season",{}).get("history") or {}).get("depth") is None
                              and not jerry_fresh(out,"season",now,180))
-            if key not in {"operations","roads"} and not due(meta, key, now, force or retry_station):
+            if key not in {"operations","roads","bulletin"} and not due(meta, key, now, force or retry_station):
                 continue
             info = meta.setdefault(key, {})
             info["attempted_at"] = datetime.now(UTC).isoformat()

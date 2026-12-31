@@ -790,6 +790,32 @@ html[data-theme=hokie] #mountain #arcade h2{color:var(--cream);text-shadow:0 3px
 [data-theme=hokie] #mountain .forecast-valley:before{background:linear-gradient(#260b2066,#35122128)}
 [data-theme=hokie] #mountain #gm-now{border-color:var(--peach)}
 
+#patrol{border-radius:14px;background:linear-gradient(135deg,#152443,#132038);border:2px solid #ff9755;border-top:6px solid #ff9755;margin-block:18px;padding:clamp(15px,3vw,28px);color:#faf7ee}
+#patrol h2{margin:0;color:#ffb174;font:900 clamp(1.05rem,3.3vw,1.45rem)/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase}
+#patrol h2:before{content:"✚";color:white;background:#c63733;display:inline-block;padding:1px 5px;margin-right:9px}
+.patrol-day{margin:16px 0 12px;border-top:1px dashed #bbccdc70;padding-top:14px}
+.patrol-day p,.patrol-print p{margin:7px auto;line-height:1.45;font-size:.95rem}
+.patrol-day small,.patrol-print small{display:block;font:600 .78rem/1.5 var(--mono);color:#badcef}
+#patrol a{margin:3px 18px 0 0;display:inline-block;color:#aceeff}
+.patrol-sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px auto}
+.patrol-side{display:flex;gap:6px;justify-content:space-between;flex-wrap:wrap;border-left:4px solid currentColor;color:#ffdf8c;background:#0003;padding:10px;font:700 .92rem var(--mono)}
+.patrol-side span{color:white}.patrol-side:is([data-state=closed],[data-state=season]){color:#ff9469}.patrol-side[data-state=open]{color:#83efce}
+#mountain .jerry-day[data-ops] strong{font-size:.7rem;color:#ffba7c}
+#mountain .card:has(.patrol-print)>:is(canvas,.note){display:none}
+.patrol-print{text-align:center;max-width:min(640px,75vh);margin:12px auto;color:#fff}
+.patrol-frame{position:relative;margin:8px auto 13px;overflow:hidden;border-radius:9px;box-shadow:0 3px #070d244a;border:2px solid #b1deff80}
+.patrol-frame canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.patrol-stamp{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%) rotate(-7deg);background:#ff762d;color:#301725;box-shadow:0 0 0 3px #ff762d,3px 6px 0 2px #1a132991;border:3px solid currentColor;padding:.15em .35em;font:1000 clamp(1.2rem,3.2vw,2.3rem)/1 var(--mono);white-space:nowrap;text-transform:uppercase;letter-spacing:.08em}
+.patrol-print h3{font:bold clamp(1.4rem,3.2vw,2rem)/1.1 Georgia,serif;letter-spacing:-.025em;margin:0;color:#ffe4b5;text-wrap:balance}
+.patrol-print small.potential,.patrol-flag{padding:10px;background:#19233e;color:#ffe9af;margin-top:12px;border-radius:7px}
+#portal .patrol-print small{color:white;text-shadow:0 1px 4px #081329}
+#gm-ops{max-width:100%;padding:9px;margin:5px 8px 5px 0;font:700 .8rem var(--mono)}
+[data-theme=hokie] :is(#patrol,.patrol-flag,.patrol-print small.potential){background:#480f26}
+@media(prefers-reduced-motion:no-preference){
+ .strike .patrol-stamp{animation:patrol-impact .78s both}
+ .strike :is(h3,p,small){animation:story-in .52s .67s both}
+ @keyframes patrol-impact{0%,42%{opacity:0;transform:translate(-50%,-50%) rotate(-22deg) scale(3)}69%{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(.9)}79%{transform:translate(-50%,-50%) rotate(-7deg) scale(1.07)}}
+}
 </style>
 </head>
 <body>
@@ -823,6 +849,7 @@ html[data-theme=hokie] #mountain #arcade h2{color:var(--cream);text-shadow:0 3px
     <div class="tools9"><button type="button" id="hokie-top" class="live" hidden>▶ Play music</button><button id="refresh-all" class="live" aria-label="Auto-updating dashboard · refresh all sources"><span class="reload-icon" aria-hidden="true">↻</span><span class="refresh-label"><span>Auto-updating dashboard</span><span>Click for fresh tracks!</span></span></button><span id="refresh-note" role="status"></span></div>
   </div>
   <div class="hero"><canvas data-art="hero" aria-hidden="true"></canvas><h1 id="mountain-title" tabindex="-1"><span class="visually-hidden">Papa's Palisades Powder Portal</span><svg aria-hidden="true" viewBox="-1 -1 91 20"><defs><path id="pp" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM0 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM6 6h1v1h-1zM10 6h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM12 1h1v1h-1zM16 1h1v1h-1zM12 2h1v1h-1zM16 2h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM12 4h1v1h-1zM12 5h1v1h-1zM12 6h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM18 1h1v1h-1zM22 1h1v1h-1zM18 2h1v1h-1zM22 2h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM18 4h1v1h-1zM22 4h1v1h-1zM18 5h1v1h-1zM22 5h1v1h-1zM18 6h1v1h-1zM22 6h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM24 1h1v1h-1zM25 1h1v1h-1zM24 2h1v1h-1zM28 0h1v1h-1zM29 0h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM27 1h1v1h-1zM27 2h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM31 4h1v1h-1zM31 5h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM36 0h1v1h-1zM37 0h1v1h-1zM38 0h1v1h-1zM39 0h1v1h-1zM36 1h1v1h-1zM40 1h1v1h-1zM36 2h1v1h-1zM40 2h1v1h-1zM36 3h1v1h-1zM37 3h1v1h-1zM38 3h1v1h-1zM39 3h1v1h-1zM36 4h1v1h-1zM36 5h1v1h-1zM36 6h1v1h-1zM43 0h1v1h-1zM44 0h1v1h-1zM45 0h1v1h-1zM42 1h1v1h-1zM46 1h1v1h-1zM42 2h1v1h-1zM46 2h1v1h-1zM42 3h1v1h-1zM43 3h1v1h-1zM44 3h1v1h-1zM45 3h1v1h-1zM46 3h1v1h-1zM42 4h1v1h-1zM46 4h1v1h-1zM42 5h1v1h-1zM46 5h1v1h-1zM42 6h1v1h-1zM46 6h1v1h-1zM48 0h1v1h-1zM48 1h1v1h-1zM48 2h1v1h-1zM48 3h1v1h-1zM48 4h1v1h-1zM48 5h1v1h-1zM48 6h1v1h-1zM49 6h1v1h-1zM50 6h1v1h-1zM51 6h1v1h-1zM52 6h1v1h-1zM54 0h1v1h-1zM55 0h1v1h-1zM56 0h1v1h-1zM57 0h1v1h-1zM58 0h1v1h-1zM56 1h1v1h-1zM56 2h1v1h-1zM56 3h1v1h-1zM56 4h1v1h-1zM56 5h1v1h-1zM54 6h1v1h-1zM55 6h1v1h-1zM56 6h1v1h-1zM57 6h1v1h-1zM58 6h1v1h-1zM61 0h1v1h-1zM62 0h1v1h-1zM63 0h1v1h-1zM64 0h1v1h-1zM60 1h1v1h-1zM60 2h1v1h-1zM61 3h1v1h-1zM62 3h1v1h-1zM63 3h1v1h-1zM64 4h1v1h-1zM64 5h1v1h-1zM60 6h1v1h-1zM61 6h1v1h-1zM62 6h1v1h-1zM63 6h1v1h-1zM67 0h1v1h-1zM68 0h1v1h-1zM69 0h1v1h-1zM66 1h1v1h-1zM70 1h1v1h-1zM66 2h1v1h-1zM70 2h1v1h-1zM66 3h1v1h-1zM67 3h1v1h-1zM68 3h1v1h-1zM69 3h1v1h-1zM70 3h1v1h-1zM66 4h1v1h-1zM70 4h1v1h-1zM66 5h1v1h-1zM70 5h1v1h-1zM66 6h1v1h-1zM70 6h1v1h-1zM72 0h1v1h-1zM73 0h1v1h-1zM74 0h1v1h-1zM75 0h1v1h-1zM72 1h1v1h-1zM76 1h1v1h-1zM72 2h1v1h-1zM76 2h1v1h-1zM72 3h1v1h-1zM76 3h1v1h-1zM72 4h1v1h-1zM76 4h1v1h-1zM72 5h1v1h-1zM76 5h1v1h-1zM72 6h1v1h-1zM73 6h1v1h-1zM74 6h1v1h-1zM75 6h1v1h-1zM78 0h1v1h-1zM79 0h1v1h-1zM80 0h1v1h-1zM81 0h1v1h-1zM82 0h1v1h-1zM78 1h1v1h-1zM78 2h1v1h-1zM78 3h1v1h-1zM79 3h1v1h-1zM80 3h1v1h-1zM81 3h1v1h-1zM78 4h1v1h-1zM78 5h1v1h-1zM78 6h1v1h-1zM79 6h1v1h-1zM80 6h1v1h-1zM81 6h1v1h-1zM82 6h1v1h-1zM85 0h1v1h-1zM86 0h1v1h-1zM87 0h1v1h-1zM88 0h1v1h-1zM84 1h1v1h-1zM84 2h1v1h-1zM85 3h1v1h-1zM86 3h1v1h-1zM87 3h1v1h-1zM88 4h1v1h-1zM88 5h1v1h-1zM84 6h1v1h-1zM85 6h1v1h-1zM86 6h1v1h-1zM87 6h1v1h-1z"/><path id="pp2" transform="translate(6 0)" d="M0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM0 11h1v1h-1zM4 11h1v1h-1zM0 12h1v1h-1zM4 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM0 14h1v1h-1zM0 15h1v1h-1zM0 16h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM6 11h1v1h-1zM10 11h1v1h-1zM6 12h1v1h-1zM10 12h1v1h-1zM6 13h1v1h-1zM10 13h1v1h-1zM6 14h1v1h-1zM10 14h1v1h-1zM6 15h1v1h-1zM10 15h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM12 10h1v1h-1zM16 10h1v1h-1zM12 11h1v1h-1zM16 11h1v1h-1zM12 12h1v1h-1zM16 12h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM18 11h1v1h-1zM22 11h1v1h-1zM18 12h1v1h-1zM22 12h1v1h-1zM18 13h1v1h-1zM22 13h1v1h-1zM18 14h1v1h-1zM22 14h1v1h-1zM18 15h1v1h-1zM22 15h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM24 11h1v1h-1zM24 12h1v1h-1zM24 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM24 14h1v1h-1zM24 15h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM33 10h1v1h-1zM30 11h1v1h-1zM34 11h1v1h-1zM30 12h1v1h-1zM34 12h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM33 13h1v1h-1zM30 14h1v1h-1zM32 14h1v1h-1zM30 15h1v1h-1zM33 15h1v1h-1zM30 16h1v1h-1zM34 16h1v1h-1zM42 10h1v1h-1zM43 10h1v1h-1zM44 10h1v1h-1zM45 10h1v1h-1zM42 11h1v1h-1zM46 11h1v1h-1zM42 12h1v1h-1zM46 12h1v1h-1zM42 13h1v1h-1zM43 13h1v1h-1zM44 13h1v1h-1zM45 13h1v1h-1zM42 14h1v1h-1zM42 15h1v1h-1zM42 16h1v1h-1zM49 10h1v1h-1zM50 10h1v1h-1zM51 10h1v1h-1zM48 11h1v1h-1zM52 11h1v1h-1zM48 12h1v1h-1zM52 12h1v1h-1zM48 13h1v1h-1zM52 13h1v1h-1zM48 14h1v1h-1zM52 14h1v1h-1zM48 15h1v1h-1zM52 15h1v1h-1zM49 16h1v1h-1zM50 16h1v1h-1zM51 16h1v1h-1zM54 10h1v1h-1zM55 10h1v1h-1zM56 10h1v1h-1zM57 10h1v1h-1zM54 11h1v1h-1zM58 11h1v1h-1zM54 12h1v1h-1zM58 12h1v1h-1zM54 13h1v1h-1zM55 13h1v1h-1zM56 13h1v1h-1zM57 13h1v1h-1zM54 14h1v1h-1zM56 14h1v1h-1zM54 15h1v1h-1zM57 15h1v1h-1zM54 16h1v1h-1zM58 16h1v1h-1zM60 10h1v1h-1zM61 10h1v1h-1zM62 10h1v1h-1zM63 10h1v1h-1zM64 10h1v1h-1zM62 11h1v1h-1zM62 12h1v1h-1zM62 13h1v1h-1zM62 14h1v1h-1zM62 15h1v1h-1zM62 16h1v1h-1zM67 10h1v1h-1zM68 10h1v1h-1zM69 10h1v1h-1zM66 11h1v1h-1zM70 11h1v1h-1zM66 12h1v1h-1zM70 12h1v1h-1zM66 13h1v1h-1zM67 13h1v1h-1zM68 13h1v1h-1zM69 13h1v1h-1zM70 13h1v1h-1zM66 14h1v1h-1zM70 14h1v1h-1zM66 15h1v1h-1zM70 15h1v1h-1zM66 16h1v1h-1zM70 16h1v1h-1zM72 10h1v1h-1zM72 11h1v1h-1zM72 12h1v1h-1zM72 13h1v1h-1zM72 14h1v1h-1zM72 15h1v1h-1zM72 16h1v1h-1zM73 16h1v1h-1zM74 16h1v1h-1zM75 16h1v1h-1zM76 16h1v1h-1z"/></defs><use href="#pp" stroke="#201636" stroke-width="1.2" y="1"/><use href="#pp" stroke="#201636" stroke-width="1.2"/><use href="#pp" fill="#e9536f" y=".65"/><use href="#pp" fill="#ffffff"/><use href="#pp2" stroke="#201636" stroke-width="1.2" y="1"/><use href="#pp2" stroke="#201636" stroke-width="1.2"/><use href="#pp2" fill="#e9536f" y=".65"/><use href="#pp2" fill="#fff398"/></svg></h1><p id="updated">Loading mountain data…</p></div>
+  <section id="patrol" aria-label="Mountain operations" aria-live="polite" hidden></section>
   <div class="two">
   <section class="card" id="weather-card"><div class="card-head"><h2>Mountain weather</h2><span class="clock" data-clock="weather"></span></div><div id="weather"></div><p class="note" id="weather-note"></p></section>
   <section class="card"><div class="card-head"><h2>Recent snowfall</h2><div class="actions"><span class="clock" data-clock="recent"></span></div></div><canvas data-art="recent" aria-hidden="true"></canvas><div id="recent" class="row"></div><p class="note" id="recent-note">Resort observations · 8,000 ft.</p></section>
@@ -938,6 +965,12 @@ html[data-theme=hokie] #mountain #arcade h2{color:var(--cream);text-shadow:0 3px
       <fieldset><legend>Time of day</legend><div class="gm-choices" id="gm-time"></div></fieldset>
       <fieldset><legend>Weather</legend><div class="gm-choices" id="gm-wx"></div></fieldset>
       <fieldset><legend>Header ride</legend><div class="gm-choices" id="gm-ride"></div></fieldset>
+      <fieldset><legend>Mountain operations</legend>
+       <label for="gm-ops" class="visually-hidden">Preview mountain operations</label>
+       <select id="gm-ops" autocomplete="off"></select>
+       <button type="button" id="gm-replay">Replay opening</button>
+       <p class="note">Preview only · Actual lift listings and score inputs stay live.</p>
+      </fieldset>
       <details id="gm-gallery">
        <summary>Preview score artwork</summary>
        <label for="gm-cards">Score tier</label>
@@ -1271,6 +1304,7 @@ function renderRoads(roads){
 </script>
 <script>
 /* Interactive dashboard panels. No data, scores, or webcams are simulated. */
+let patrolPreview="live",patrolDays=new Map(),patrolKey="";
 let snapshot = {};
 let favorites = new Set();
 try { favorites = new Set(JSON.parse(localStorage.getItem("palisades-lifts") || "[]")); } catch {}
@@ -1329,14 +1363,14 @@ function parseMountain(feed){
   for(const l of a.Lifts||[]){
    if(!clean(l.Name))continue;
    const hours=l.Hours?.[weekday];
-   lifts.push({area:a.Name,name:l.Name,status:clean(l.Status)||"Unknown",type:clean(l.LiftType),
+   lifts.push({area:a.Name,name:l.Name,updated:iso(l.UpdateDate),status:clean(l.Status)||"Unknown",type:clean(l.LiftType),
      hours:clean(hours?.Open)&&clean(hours?.Close)?hours.Open+" – "+hours.Close:null});
   }
   const trails=(a.Trails||[]).filter(t=>clean(t.Name)).map(t=>({id:t.Id,name:t.Name,status:clean(t.Status)||"Unknown",difficulty:(a.Name==="Terrain Parks"||t.TrailIcon==="Park"||/Park$/.test(t.Difficulty))?"terrain-park":icons[t.TrailIcon]||null,
     grooming:t.Grooming==="Yes"?"Groomed":t.Grooming==="No"?"Not groomed":"Unknown"}));
   if(trails.length)zones.push({name:a.Name,trails});
  }
- return {weather,snowbase,operations:{lifts,zones,reportStamp:iso(r.LastUpdate),totalTrails:depth(s.TotalTrails),totalParks:depth(s.TotalParks),reported_snow,lift_source:"Palisades Tahoe via MtnPowder",trail_source:"Palisades Tahoe via MtnPowder",collected_at:now,report_update:iso(r.LastUpdate)?shortPT(iso(r.LastUpdate)):null}};
+ return {weather,snowbase,operations:{lifts,zones,notice:{stamp,messages:[s.Alert,s.Report,s.LiftNotification].map(clean).filter(Boolean)},reportStamp:iso(r.LastUpdate),totalTrails:depth(s.TotalTrails),totalParks:depth(s.TotalParks),reported_snow,lift_source:"Palisades Tahoe via MtnPowder",trail_source:"Palisades Tahoe via MtnPowder",collected_at:now,report_update:iso(r.LastUpdate)?shortPT(iso(r.LastUpdate)):null}};
 }
 function readStation(csv,today){
  const values=new Map(),year=+today.slice(0,4);
@@ -1553,8 +1587,8 @@ function mountainState(){
  const op=snapshot.operations,now=performance.now();
  const openLifts=fresh(snapshot,"operations",12)&&timely(op?.reportStamp,30)
   ? (op.lifts||[]).filter(l=>/^(open|running)$/i.test(l.status?.trim())) : [];
- const running=openLifts.length>0;
- const occupied=!reduceMotion.matches&&openLifts.some(l=>headerRide==="tram"
+ const running=openLifts.length>0&&!["closed","hold","delay","conflict"].includes(patrolDays.get(todayPT())?.state);
+ const occupied=running&&!reduceMotion.matches&&openLifts.some(l=>headerRide==="tram"
   ? /^(?:aerial )?tram$/i.test(l.name?.trim()) : /^granite chief(?: express)?$/i.test(l.name?.trim()));
  if(running&&liftSince===null)liftSince=now;
  if(!running&&liftSince!==null){liftClock=liftTime(now);liftSince=null;}
@@ -1867,6 +1901,237 @@ const tint=n=>jerryColors[tiers.jerry.indexOf(jerryTier(n))];
 const shortPT=t=>new Date(t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/Los_Angeles"})+" PT";
 const unsealed=new Set(), animating=new Set(), signatures={};
 let chosenDay=null;
+const patrolLabels={closed:"Closed",season:"Season ended",hold:"On hold",delay:"Delayed",open:"Lifts running",unknown:"Unconfirmed",conflict:"Reports disagree",before:"Before hours",after:"After hours",partial:"Limited access"};
+const patrolPrints={
+ fresh:["The Forbidden Stash","All that fresh snow. One very persuasive rope."],
+ rope:["Behind the Rope","The skis are waxed. The gate has other plans."],
+ storm:["Powder Prison","The storm gets first tracks."],
+ wind:["Gone With the Wind","Even the trail map is airborne."],
+ weather:["Mother Nature Said No","The mountain called a weather day."],
+ thin:["The Great Brownout","The rocks have home-field advantage."],
+ season:["That’s a Wrap","The last chair has left the station."],
+ standby:["Stashes on Standby","Boots buckled. Still waiting on the green light."],
+ empty:["Jerry Has Left the Building","He came. He saw the rope. He backed out."],
+ evac:["The Great Jerry Evacuation","Last one to the car has to carry the poles."],
+ wait:["Jerry on Standby","He’s been first in line for quite some time."],
+ last:["Jerry’s Last Stand","One final salute in rental boots."],
+ severe:["Even Jerry Knows Better","For once, Jerry read the report."]
+};
+const rehearsals={
+ live:["Live reports"],fresh:["Fresh snow","fresh","empty"],storm:["Winter storm","storm","severe"],
+ wind:["High winds","wind","empty"],weather:["Weather","weather","empty"],thin:["Low coverage","thin","empty"],
+ season:["End of season","season","last"],rope:["Closure without a reason","rope","empty"],
+ evac:["Midday shutdown","rope","evac"],delay:["Delayed opening","standby","wait"],
+ hold:["Temporary hold","standby","wait"],partial:["One mountain closed"],unknown:["Unverified operations"],conflict:["Conflicting reports"]
+};
+function rehearsal(date){
+ const [label,stash,jerry]=rehearsals[patrolPreview];
+ const waiting=["hold","delay"].includes(patrolPreview),closed=!!stash&&!waiting;
+ const state=closed?"closed":patrolPreview,side=patrolPreview==="season"?"season":state;
+ return {date,preview:true,closed,waiting,state,stash,jerry,label,notices:[],sides:state==="partial"?["closed","unknown"]:[side,side]};
+}
+function patrolSummary(p){
+ return mountainSides.map((name,i)=>name+" · "+patrolLabels[p.sides[i]]).join("   /   ");
+}
+function patrolBoard(){
+ const board=$("patrol");board.replaceChildren();
+ const days=[...patrolDays.values()].filter(p=>p.state);
+ board.hidden=!days.length;
+ if(board.hidden)return;
+ board.append(el("h2","",patrolPreview==="live"?"Mountain operations":"Godmode · Operations preview"));
+ const seen=new Set();
+ for(const p of days){
+  const block=el("div","patrol-day"),grid=el("div","patrol-sides");
+  block.append(el("strong","",formatChartDate(p.date)+(p.preview?" · "+p.label:"")));
+  p.sides.forEach((state,i)=>{
+   const side=el("div","patrol-side");side.dataset.state=state;
+   side.append(el("span","",mountainSides[i]),el("b","",patrolLabels[state]));grid.append(side);
+  });
+  block.append(grid);
+  const sources=new Set();
+  for(const n of p.notices){
+   const key=[n.date,n.sides.join(),n.state,n.update].join("/");
+   if(seen.has(key))continue;
+   seen.add(key);
+   block.append(el("p","",n.line+(n.update?" "+n.update:"")));
+   sources.add((n.web?"Banner checked ":"Report issued ")+new Date(n.stamp).toLocaleDateString("en-US",{timeZone:ZONE,month:"short",day:"numeric"})+" · "+shortPT(n.stamp));
+  }
+  if(p.preview)block.append(el("p","","Simulation only. Live lift and trail listings are unchanged."));
+  else if(p.state==="unknown"||p.state==="conflict")block.append(el("p","",p.state==="conflict"?"Official reports disagree. Check the latest mountain update.":"Ski access is unconfirmed. Scores are paused until we have a current report."));
+  if(!p.preview&&p.date===todayPT()&&snapshot.operations?.reportStamp)sources.add("Lift feed "+shortPT(snapshot.operations.reportStamp));
+  if(sources.size)block.append(el("small","",[...sources].join("  /  ")));
+  board.append(block);
+ }
+ addLink(board,"Official mountain report","https://www.palisadestahoe.com/mountain-information/mountain-report");
+ addLink(board,"Operations updates","https://blog.palisadestahoe.com/operations/");
+}
+function refreshPatrol(force=false){
+ if(!snapshot.generated)return;
+ const date=todayPT(),items=readNotices(snapshot),next=new Map();
+ for(let i=0;i<7;i++){
+  const key=datesFrom(date,i);
+  next.set(key,!i&&patrolPreview!=="live"?rehearsal(key):mountainDay(snapshot,key,items));
+ }
+ const signature=JSON.stringify([...next.values()]);
+ if(!force&&signature===patrolKey)return;
+ patrolDays=next;patrolKey=signature;patrolBoard();mountainState();
+ const p=next.get(date);
+ for(const kind of ["powder","jerry"]){
+  const visible=unsealed.has(kind)||!!p.state;
+  $(kind+"-button").hidden=visible;
+  if(!visible){$(kind+"-result").replaceChildren();delete signatures[kind];}
+ }
+ syncScores();
+ document.dispatchEvent(new Event("patrol-change"));
+}
+function withPatrol(result){
+ const p=patrolDays.get(result?.date);
+ if(!p?.state)return result;
+ if(p.closed||p.waiting)return {date:p.date,patrol:p,closed:p.closed,why:patrolSummary(p)};
+ if(p.state==="unknown"||p.state==="conflict")return {date:p.date,patrol:p,error:"Ski access unconfirmed. Check the mountain report."};
+ return {...result,patrol:p};
+}
+function stampedCard(host,p,kind,intro=false){
+ const stash=kind==="powder",art=stash?p.stash:p.waiting?"wait":p.jerry;
+ const [title,caption]=patrolPrints[art],box=el("div","patrol-print");
+ const frame=el("div","patrol-frame"),canvas=el("canvas"),stamp=el("strong","patrol-stamp",p.closed?"Closed":"On hold");
+ canvas.width=240;canvas.height=82;canvas.setAttribute("aria-hidden","true");
+ frame.append(canvas,stamp);box.append(frame,el("h3","",title),el("p","",caption));
+ box.append(el("small","",(p.preview?"PREVIEW · ":"")+patrolSummary(p)));
+ if(intro&&p.notices.length)box.append(el("small","",p.notices[0].line));
+ if(!intro){
+  box.prepend(el("small","",formatChartDate(p.date)));
+  if(p.notices.length)box.append(el("p","note",p.notices[0].line));
+  if(stash&&!p.preview&&p.date===todayPT()&&timely(snapshot.operations?.collected_at,12)&&timely(snapshot.weather?.valid_utc,90)&&timely(snapshot.operations?.reported_snow?.stamp,1440)){
+   const snow=powderDay({...snapshot,access:null},p.date,0);
+   if(num(snow.score))box.append(el("small","potential","If accessible · "+snow.score+"/100 snow potential · "+inches(snow.snow)+" in 24h. Excludes lift access."));
+  }
+ }
+ host.append(box);patrolArt(canvas,art,!stash,p.waiting);
+ if(intro){
+  box.classList.add("strike");
+  setTimeout(()=>{if(box.isConnected&&!$("portal").hidden&&!$("portal").inert)stampSound();},reduceMotion.matches?0:535);
+ }
+}
+function patrolResult(host,r,kind){
+ const p=r.patrol;
+ if(!p)return false;
+ if(p.closed||p.waiting){stampedCard(host,p,kind);return true;}
+ host.append(el("p","patrol-flag",(p.preview?"PREVIEW · ":"")+patrolSummary(p)));
+ if(r.error&&p.state!=="partial"){host.append(el("p","note",r.error));return true;}
+ return false;
+}
+function stampSound(){
+ if(!audioStarted||document.hidden||!audioCtx)return;
+ const t=audioCtx.currentTime;
+ for(const [pitch,lag,vol,length] of [[175,0,.19,.19],[550,0,.08,.055],[940,.008,.035,.032],[215,.082,.045,.08]]){
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type="triangle";o.frequency.setValueAtTime(pitch,t+lag);o.frequency.exponentialRampToValueAtTime(pitch*.37,t+lag+length);
+  g.gain.setValueAtTime(vol,t+lag);g.gain.exponentialRampToValueAtTime(.0001,t+lag+length);
+  o.connect(g);g.connect(audioCtx.destination);o.start(t+lag);o.stop(t+lag+length);
+ }
+}
+// A shared, low-resolution stage for the two reports and opening sequence.
+function patrolArt(canvas,scene,crowd,waiting){
+ const c=canvas.getContext("2d"),ink="#192040",orange="#ff642c",yellow="#ffda4e";
+ const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};
+ const line=(x,y,a,b,color,size=1)=>{
+  const length=Math.max(1,Math.ceil(Math.max(Math.abs(x-a),Math.abs(y-b))));
+  for(let j=0;j<=length;j++)rect(x+(a-x)*j/length,y+(b-y)*j/length,size,size,color);
+ };
+ const start=performance.now();
+ let last=-1;
+ function paint(now){
+  if(!canvas.isConnected)return;
+  const t=reduceMotion.matches?3:(now-start)/1000;
+  if(!canvas.clientWidth||!reduceMotion.matches&&(canvas.getBoundingClientRect().top>innerHeight||canvas.getBoundingClientRect().bottom<0||t-last<.05)){
+   setTimeout(()=>requestAnimationFrame(paint),t-last<.05?35:360);return;
+  }
+  last=t;
+  const sky=mountainSky(),snow=air.night?"#9baed9":"#effaff",ice=air.night?"#586aa3":"#b3d5f6";
+  const thin=scene==="thin",storm=scene==="storm"||scene==="severe";
+  const ground=thin?"#bd925e":snow;
+  sky.forEach((s,i)=>rect(0,i*10,240,11,s));
+  rect(195,7,12,12,air.night?snow:"#ffe08a");rect(193,9,16,8,air.night?snow:"#ffe08a");
+  if(air.night)rect(192,6,11,10,sky[1]);
+  for(let x=0;x<240;x++){
+   const y=32+Math.sin(x*.053)*9+Math.cos(x*.127)*5+Math.sin(x*.44)*1.4;
+   rect(x,y,1,45,ice);rect(x,y,1,Math.round(3+4*Math.abs(Math.sin(x/7))),snow);
+   rect(x,41+6*Math.sin(x*.065),1,24,"#475b88");
+  }
+  for(let i=0;i<38;i++){
+   const x=i*7,h=5+(i*17)%16;
+   rect(x,55-h,2,h,ink);
+   for(let j=0;j<4;j++){rect(x-j-1,53-h+j*3,4+j*2,4,"#183656");rect(x-j-1,53-h+j*3,3+j,1,ice);}
+  }
+  rect(0,55,240,30,ground);
+  if(!thin)for(let i=0;i<14;i++)rect(i*19,55-i%4,19,5,snow);
+  for(let i=0;i<20;i++)rect((i*41)%235,58+(i*31)%24,i%6+3,thin?3:1,thin?"#765438":ice);
+  // Stationary empty carriers and maze stanchions.
+  line(0,3,240,25,ink);rect(45,8,4,49,ink);rect(39,6,16,3,ink);
+  for(const x of [18,77,136,195]){
+   const y=4+Math.round(x*.09);
+   rect(x,y,1,9,ink);rect(x-6,y+8,14,2,ink);rect(x-6,y+8,1,8,ink);rect(x+7,y+8,1,8,ink);
+   rect(x-6,y+16,14,2,ink);rect(x-6,y+15,14,1,snow);
+  }
+  if(crowd)for(let i=0;i<4;i++){
+   const x=110+i*34;
+   rect(x,50,2,12,ink);line(x,51,x+11,57,orange);rect(x+10,56,2,13,ink);
+  }
+  const wave=Math.sin(t*6),phase=t%8;
+  if(scene==="wind"||scene==="weather"){
+   const x=8+(t*55)%246,y=39+wave*5;
+   if(scene==="wind"){
+    for(let i=0;i<15;i++)rect((i*41+t*75)%260-20,20+i*3,13+i%3,1,snow);
+    for(let k=0;k<4;k++)rect(x+k*3,y+Math.sin(t*7+k)*2,3,7,k%2?snow:"#45bcaf");
+   }else{
+    for(let i=0;i<48;i++)rect((i*37)%240,(i*17+t*55)%75,1,4,"#98ddff");
+    rect(66,40,23,4,orange);rect(70,37,15,4,yellow);rect(77,43,1,16,ink);
+   }
+  }
+  if(scene==="storm")for(let i=0;i<10;i++){rect(121+i*12,50+4*Math.sin(i),14,16,ice);rect(121+i*12,48+4*Math.sin(i),14,6,snow);}
+  if(scene==="season"||scene==="last"){
+   rect(176,39,44,22,"#88453e");rect(172,36,52,6,ink);rect(172,35,52,2,snow);
+   rect(185,44,11,8,yellow);rect(201,44,12,17,ink);
+   rect(201,44,12,Math.round(16*clamp(phase/3,0,1)),"#b97551");
+  }
+  if(thin)for(let i=0;i<7;i++){rect(80+i*21,59+i%2*9,12,5,"#5e4953");rect(82+i*21,57+i%2*9,7,3,"#847278");}
+  for(let i=0;i<2;i++)rect(19+i*199,49,3,23,ink);
+  for(let i=0;i<50;i++)rect(20+i*4,53+Math.sin(i*.064)*4,4,2,i%2?orange:"#fff3b2");
+  const turn=phase>4,walk=scene==="empty"||scene==="severe"||scene==="evac";
+  function person(x,y,coat,flip,kneel=false){
+   c.save();c.translate(Math.round(x),Math.round(y));c.scale(flip?-1:1,1);
+   rect(-9,-1,20,2,ink);rect(crowd?-10:10,-3,2,3,ink);
+   const drop=kneel?Math.round(6*clamp((phase-2)*2,0,1)):walk?Math.round(1.5*wave):0;
+   const shift=walk?Math.round(wave*3):0;
+   line(-3+shift,-2,0,-9+drop,ink,3);line(4-shift,-2,2,-9+drop,ink,2);
+   c.translate(0,drop);
+   rect(-4,-16,9,9,ink);rect(-3,-16,7,8,coat);rect(-3,-11,7,1,"#fcfbef");
+   rect(-3,-23,7,7,ink);rect(-2,-21,7,4,"#ffc393");rect(-4,-24,8,4,coat);
+   rect(-1,-20,7,2,"#292347");rect(1,-20,3,1,"#67f6ff");
+   if(crowd){rect(-2,-26,4,3,yellow);rect(1,-8,7,2,"#e95a76");}
+   const hand=kneel&&drop>2||scene==="last"?-21:waiting?-14+wave*3:-12+shift;
+   line(2,-15,7,hand,coat,3);rect(7,hand,3,3,"#227abb");
+   line(-2,-14,-6,-10-shift,coat,3);line(-6,-10-shift,-10,-2-drop,"#742039");
+   c.restore();
+  }
+  if(scene==="evac")for(let i=0;i<3;i++)person(270-((t*39+i*89)%300),73+i*3,["#62ebbf","#f17cfa",yellow][i],true);
+  else if(scene==="last")person(153,75,"#e564b0",false);
+  else person(walk?-15+Math.min(phase,8-phase)*(scene==="severe"?15:21):65,75,crowd?"#ff5981":yellow,turn&&walk,scene==="fresh");
+  if(scene==="empty"){
+   const x=240-t*27%260,y=72-5*Math.abs(wave);
+   for(let i=0;i<10;i++)line(x,y,x+6*Math.cos(i+t*7),y+5*Math.sin(i+t*7),"#9c542d");
+  }
+  if(waiting){
+   rect(172,39,22,22,ink);rect(174,41,18,18,snow);
+   line(183,50,182,44,ink,2);line(183,50,183+7*Math.sin(t*2),50-7*Math.cos(t*2),orange);
+  }
+  if(storm)for(let i=0;i<115;i++)rect((i*37+t*70)%240,(i*7+t*31)%82,3,1,"#ffffffcc");
+  atmosphere(c,240,82,t*16);
+  if(!reduceMotion.matches)requestAnimationFrame(paint);
+ }
+ requestAnimationFrame(paint);
+}
 function jerryDays(d){
  const days=d.jerry?.version===2?d.jerry.days||[]:[];
  return days.filter(day=>day.date>=todayPT());
@@ -1882,7 +2147,7 @@ function disclosure(parent,name,id){
 }
 function attachWeek(host,day,stash=false){
  const week=el("div","jerry-week");week.setAttribute("role","group");week.setAttribute("aria-label",stash?"Powder outlook by ski day":"Crowd outlook by ski day");
- const days=stash?snapshot.powder||[]:jerryDays(snapshot);
+ const days=(stash?snapshot.powder||[]:jerryDays(snapshot)).filter(r=>r.date>=todayPT()).map(withPatrol);
  days.forEach(r=>{
   const diff=daysBetween(todayPT(),r.date);
   const label=diff===0?"Today":diff===1?"Tomorrow":dayName(r.date)+" "+Number(r.date.slice(-2));
@@ -1890,11 +2155,16 @@ function attachWeek(host,day,stash=false){
   b.setAttribute("aria-pressed",String(day===r.date));b.title=formatChartDate(r.date);
   const available=num(r.score);
   b.style.setProperty("--tier",available?tint(r.score):"var(--line)");
-  b.append(el("span","",label),el("strong","",available?String(r.score):r.closed?"Closed":"—"));
+  if(r.patrol){
+   b.dataset.ops=r.patrol.state;b.title+=" · "+patrolSummary(r.patrol);
+   b.setAttribute("aria-label",b.title+(available?" · "+r.score:""));
+  }
+  const status=r.closed?"Closed":r.patrol?.waiting?"Hold":r.patrol?.state==="partial"?"See ops":"—";
+  b.append(el("span","",label),el("strong","",available?String(r.score)+(r.patrol?"*":""):status));
   b.onclick=()=>{
    if(stash){
     if(stashDate===r.date)return;
-    stashDate=r.date;showStash(snapshot.powder[0]);
+    stashDate=r.date;showStash(scoreFor("powder",snapshot));
     host.querySelector('[data-day="'+r.date+'"]')?.focus({preventScroll:true});return;
    }
    if(chosenDay===r.date)return;
@@ -1917,6 +2187,7 @@ function showJerry(animate=false,provided=null){
  const focusedDay=host.contains(document.activeElement)?document.activeElement?.dataset?.day:null;
  host.replaceChildren();attachWeek(host,chosenDay);
  if(focusedDay&&/^\d{4}-\d{2}-\d{2}$/.test(focusedDay))host.querySelector('[data-day="'+focusedDay+'"]')?.focus({preventScroll:true});
+ r=withPatrol(r);if(patrolResult(host,r,"jerry"))return;
  if(!r.date){host.append(el("p","note err",r.error+" This panel will retry automatically."));return;}
  const age=r.delayed?" · Delayed":"";
  host.append(el("p","jerry-date",formatChartDate(r.date)+" · "+r.mode+" · "+shortPT(r.asof)+age));
@@ -1978,17 +2249,18 @@ function showJerry(animate=false,provided=null){
 
  open.forEach(id=>{const node=$(id);if(node)node.open=true;});
 }
-function scoreKey(kind){return snapshot.generated||"initial";}
+function scoreKey(kind){return (snapshot.generated||"initial")+patrolKey;}
 function syncScores(){
- for(const kind of unsealed){
+ for(const kind of ["powder","jerry"]){
+  if(!unsealed.has(kind)&&!patrolDays.get(todayPT())?.state)continue;
   if(animating.has(kind))continue;
   const key=scoreKey(kind);
   if(key===signatures[kind])continue;
-  const wrap=$(kind+"-result");
+
 
   signatures[kind]=key;
   if(kind==="jerry")showJerry(false);
-  else calculate(kind,scoreFor(kind,snapshot));
+  else showStash(scoreFor(kind,snapshot));
  }
 }
 
@@ -2021,12 +2293,13 @@ function calendar(date){
 function liftAccess(lifts,memory,date){
  const rows=lifts.filter(l=>!/closed for (the )?season|seasonal closure|not scheduled|not operating today|summer only/i.test(l.status)).map(l=>{
   const key=l.name.toLowerCase().replace(/[^a-z0-9]/g,"");
-  const side=/^(Summit Peak|Sherwood Bowl|Scott\/Lakeview Peak)$/.test(l.area)?"Alpine":/^(Palisades Peak|Emigrant Peak|High Camp|KT Peak|Granite Peak|Snow King Peak)$/.test(l.area)?"Palisades":null;
+  const side=sideOf(l.area);
   const weight=/^(kt22|funitel|thefunitel|aerialtram|reddog|resortchair|summit|roundhouse)/.test(key)?3:/^(sherwood|scott|headwall|siberia|granitechief|shirley|goldcoast|silverado|alpinebowl|treelinecirque|basetobase)/.test(key)?2:1;
   const state=/wind|weather|hold|delayed|avalanche|patrol|mechanical/i.test(l.status)?"hold":/^(open|operating|running)$/i.test(l.status)?"open":/^(closed|closure|offline)\b/i.test(l.status)?"closed":"unknown";
   return {key,side,weight,state};
  });
- if(pacificHour()<9||pacificHour()>=16||rows.length<8)return {};
+ const hours=skiHours(lifts);
+ if(rows.length<8||["after","before"].includes(hours)||hours==="unknown"&&(pacificHour()<9||pacificHour()>=16))return {};
  const historical=Object.entries(memory||{}).filter(([k,v])=>daysBetween(k,date)>0&&daysBetween(k,date)<=7&&v?.observed);
  const active=new Set(historical.flatMap(([,v])=>v.active||[]));
  const usable=rows.filter(r=>r.state!=="closed"||historical.length<3||active.has(r.key));
@@ -2055,7 +2328,7 @@ function makeJerry(data,date,i){
  const snow=i?w?.snow9:report?.last24,access=i?{}:data.access||{},a=access.overall;
  const [wx,sky]=appeal(w),asof=data.generated;
  const base={date,asof,mode:i?"Forecast":pacificHour()<9?"Morning outlook":pacificHour()<16?"Daytime assessment":"Evening assessment"};
- if(access.none)return {...base,closed:true,why:"All reporting lifts are closed or on hold. No crowd rating right now."};
+ if(access.none)return {...base,error:"No confirmed lift access for this estimate."};
  if(!num(snow)||i&&wx===null)return {...base,error:i?"Forecast unavailable for this ski day.":"The resort’s 24-hour snowfall reading is unavailable."};
  const parts=[],notes=[],sources={};
  const add=(label,points,max)=>parts.push({label,points,max});
@@ -2093,7 +2366,7 @@ function powderDay(data,date,i){
  const temp=i?w?.temp:weather?.temperature_2m,gust=i?w?.gust:weather?.wind_gusts_10m;
  const access=i?null:data.access;
  const result={date,base,snow};
- if(access?.none)return {...result,closed:true,why:"The counted lifts are closed or on hold. Powder access is unconfirmed."};
+ if(access?.none)return {...result,error:"No confirmed lift access for this estimate."};
  if(!num(snow)||!num(base)||!num(temp)||!num(gust))return {...result,error:"Powder score unavailable. Missing "+[!num(snow)&&(i?"morning snowfall forecast":"24-hour resort snowfall"),!num(base)&&"upper base",!num(temp)&&"temperature",!num(gust)&&"gusts"].filter(Boolean).join(", ")+"."};
  const parts=[],add=(label,points,max)=>parts.push({label,points,max});
  const freshPoints=threshold(snow,[[24,65],[18,63],[12,59],[9,55],[6,49],[4,39],[2,25],[1,15],[.01,7]]);
@@ -2112,12 +2385,126 @@ function powderDay(data,date,i){
  if(!i&&num(report.last72)&&report.last72>snow)why+=" The 72-hour total is "+inches(report.last72)+".";
  return {...result,score,why,parts,reason,raw,confidence:i?w.count>=3?"Moderate":"Low":access?.overall?"High":"Moderate"};
 }
-function scoreFor(kind,d){return kind==="jerry"?currentJerry(d):d.powder?.[0]||{error:"Waiting for the upper mountain report."};}
+// An operating resort can have an open Village and no skiing. Only use
+// affirmative, ski-specific notices, bound to a Pacific operating date.
+const mountainSides=["Palisades","Alpine"];
+function sideOf(area){
+ return /^(Summit Peak|Sherwood Bowl|Scott\/Lakeview Peak)$/.test(area)?"Alpine":/^(Palisades Peak|Emigrant Peak|High Camp|KT Peak|Granite Peak|Snow King Peak)$/.test(area)?"Palisades":null;
+}
+function skiHours(lifts){
+ const minutes=s=>{
+  const m=s.match(/^(\d{1,2}):(\d\d)\s*(am|pm)$/i);
+  return m?(+m[1]%12+(/pm/i.test(m[3])?12:0))*60+Number(m[2]):NaN;
+ };
+ const windows=lifts.map(l=>(l.hours||"").split(" – ").map(minutes)).filter(([a,b])=>a<b);
+ if(!windows.length)return "unknown";
+ const now=pacificHour()*60+new Date().getUTCMinutes();
+ return now<Math.min(...windows.map(w=>w[0]))?"before":now>=Math.max(...windows.map(w=>w[1]))?"after":"during";
+}
+function noticeDate(line,stamp,web){
+ const origin=localParts(Date.parse(stamp))[0];
+ const dates=[...line.matchAll(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:,?\s+(20\d\d))?/gi)];
+ if(dates.length>1||/\b(yesterday|last week|previously|until further notice)\b/i.test(line))return null;
+ if(!dates.length){
+  if(web||/\d{4}-\d{2}-\d{2}|\b(next|last|this) (week|weekend)\b/i.test(line)||/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*day\b|\d+\/\d+/i.test(line))return null;
+  return datesFrom(origin,/\btomorrow\b/i.test(line)?1:0);
+ }
+ const [,month,day,year]=dates[0];
+ for(let offset=-1;offset<=7;offset++){
+  const d=datesFrom(origin,offset),m="jan feb mar apr may jun jul aug sep oct nov dec".split(" ")[Number(d.slice(5,7))-1];
+  const weekday=line.match(/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*day\b/i);
+  if(m===month.toLowerCase()&&+d.slice(-2)===+day&&(!year||d.startsWith(year))&&(!weekday||weekday[1].toLowerCase()===dayName(d).toLowerCase()))return d;
+ }
+ return null;
+}
+function readNotices(data){
+ const op=data.operations,b=data.bulletin,items=[];
+ function parse(text,stamp,web){
+  if(typeof text!=="string")return;
+  const plain=text.replace(/<\/?(?:div|br|p)\b[^>]*>/gi,"\n").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&");
+  let previous=null;
+  for(const part of plain.split(/\n|(?<=[.!?])\s+(?=[A-Z])/)){
+   const line=part.replace(/\s+/g," ").trim();
+   if(!line)continue;
+   // Keep reopening wording verbatim with its qualifiers, never synthesize an ETA.
+   if(previous&&/\b(reopen(?:ing)?|re-opening|resum(?:e|ing)|opening (time|at))\b/i.test(line)&&!/(village|road|shop|gondola|parking)/i.test(line)){
+    previous.update=line.slice(0,260);previous=null;continue;
+   }
+   previous=null;
+   if(/\b(village|shops?|roads?|parking|restaurants?|offices?|tickets?|rentals?|parks?|lodges?|events?|schools?|facilities|services|previous|yesterday|tonight|tonight’s|likely|possibly|gondola|tram|ticket office|access road|upper mountain|lower mountain|most|some|certain|select|several|may(?!\s+\d)|might|could|possible|potential|if|not|no longer|was|were)\b/i.test(line))continue;
+   const date=noticeDate(line,stamp,web);
+   if(/\b(?:trails?|runs?|terrain)\b/i.test(line)&&!/all lift and trail operations/i.test(line))continue;
+   if(!date)continue;
+   const both=/\b(?:palisades (?:and|&) alpine|alpine (?:and|&) palisades|both mountains|resort[- ]wide|entire resort)\b/i.test(line);
+   const resort=/\bpalisades tahoe\b/i.test(line)&&/skiing|riding|all lifts|mountain operations|closed for (the )?(day|season)/i.test(line);
+   const pal=/\bpalisades\b(?! tahoe)/i.test(line),alp=/\balpine\b/i.test(line);
+   const all=/\ball (?:ski |mountain |lift and trail )?(?:lifts|operations)\b/i.test(line);
+   if(pal&&alp&&!both)continue;
+   const sides=both||resort&&!alp||all&&!alp&&!pal?mountainSides:pal?["Palisades"]:alp?["Alpine"]:[];
+   if(/\b(?:except|excluding|but|while|unless|through|next week|some lifts|portions of)\b/i.test(line))continue;
+   if(!sides.length||!all&&!both&&!resort&&!/(?:palisades|alpine)(?: meadows)? (?:mountain |ski |lift )?(?:operations |lifts |opening |is |will |remains? |has |closed|on hold)|skiing (?:and riding )?at/i.test(line))continue;
+   if(!all&&/\b(?:chair|express|trail|terrain park|base lodge|bowl|peak|lift(?! operations))\b/i.test(line))continue;
+   const season=/closed for (?:the |this )?(?:winter |ski )?season|season (?:has )?ended/i.test(line);
+   const delayed=/delayed opening|opening (?:is |will be )?delayed|will delay opening|delay(?:ed)? (?:the )?opening/i.test(line);
+   const hold=/on (?:temporary |weather |wind |patrol )?hold|temporarily (?:closed|suspended)|closed until\b/i.test(line);
+   const mid=/remainder of (?:the )?day|rest of (?:the )?day|closing early|closed early/i.test(line);
+   if(/\bclosed for (?:the )?day\b/i.test(line)&&!web&&!mid&&!/due to|because/i.test(line)&&!/[0-9]|today|tomorrow/i.test(line)&&localParts(Date.parse(stamp))[1]>=16)continue;
+   const state=season?"season":delayed?"delay":hold?"hold":/\b(?:closed|shut down|suspended for the day|closing early)\b/i.test(line)?"closed":/\b(?:have reopened|has reopened|are now open|is now open|operations have resumed)\b/i.test(line)?"open":null;
+   if(!web&&date===localParts(Date.parse(stamp))[0]&&!timely(stamp,180)&&["delay","hold","open"].includes(state))continue;
+   if(!state||/\b(?:will close|scheduled to close|normally closed|closed (?:after|before|at|from)|closed (?:for the night|overnight)|after hours|outside (?:of )?(?:normal |operating )?hours|will be closing)\b/i.test(line))continue;
+   const reason=season?"season":/lack of snow|insufficient snow|low snow|inadequate snow/i.test(line)?"thin":/\b(?:winds?|windy|gusts?)\b/i.test(line)?"wind":/blizzard|winter storm|heavy snow|major storm|severe storm/i.test(line)?"storm":/\b(?:weather|rain|lightning|ice storm)\b/i.test(line)?"weather":"";
+   previous={date,state,sides,reason,mid,severe:/severe|extreme|dangerous|blizzard/i.test(line),line:line.slice(0,380),stamp,web};
+   items.push(previous);
+  }
+ }
+ if(timely(op?.collected_at,12)&&timely(op?.notice?.stamp,36*60)&&Array.isArray(op.notice.messages))
+  for(const msg of op.notice.messages)parse(msg,op.notice.stamp,false);
+ if(timely(b?.checked,20))parse(b.text,b.checked,true);
+ return items;
+}
+function mountainDay(data,date,items){
+ const op=data.operations,today=date===todayPT(),current=today&&timely(op?.collected_at,12)&&timely(op?.reportStamp,30);
+ const lifts=current?op.lifts:[],hours=skiHours(lifts);
+ const notices=items.filter(n=>n.date===date);
+ const sides=mountainSides.map(name=>{
+  const rows=lifts.filter(l=>sideOf(l.area)===name);
+  const open=rows.filter(l=>/^(open|running|operating)$/i.test(l.status));
+  const claims=notices.filter(n=>n.sides.includes(name));
+  const hit=claims[0];
+  if(claims.some(n=>n.state!==hit.state))return "conflict";
+  if(open.length&&hit&&hit.state!=="open"){
+   // A status change after a published closure can signal a phased reopening.
+   return !claims.some(n=>n.web)&&open.some(l=>timely(l.updated,24*60)&&Date.parse(l.updated)>Date.parse(hit.stamp))?"open":"conflict";
+  }
+  if(hit)return hit.state;
+  if(open.length)return "open";
+  if(!today)return "unknown";
+  if(rows.length>=3&&hours==="during"&&rows.every(l=>/\bhold\b/i.test(l.status)))return "hold";
+  return rows.length&&["before","after"].includes(hours)?hours:"unknown";
+ });
+ const closed=sides.every(s=>["closed","season"].includes(s));
+ const waiting=!closed&&sides.every(s=>["closed","season","delay","hold"].includes(s));
+ const conflict=sides.includes("conflict");
+ const partial=!waiting&&!closed&&sides.some(s=>["closed","season","delay","hold"].includes(s));
+ const unknown=today&&!closed&&!waiting&&!sides.includes("open")&&(hours==="during"||hours==="unknown"||!current||partial);
+ const state=closed?"closed":waiting?sides.includes("delay")?"delay":"hold":conflict?"conflict":unknown?"unknown":partial?"partial":null;
+ const evidence=notices.filter(n=>n.state!=="open"&&n.sides.every(s=>sides[mountainSides.indexOf(s)]===n.state));
+ const reason=["season","thin","storm","wind","weather"].find(r=>evidence.some(n=>n.reason===r)&&(r!=="season"||sides.every(s=>s==="season")));
+ const fresh=today&&timely(op?.collected_at,12)&&timely(op?.reported_snow?.stamp,1440)&&op.reported_snow.last24>0;
+ const stash=waiting?"standby":reason|| (fresh?"fresh":"rope");
+ const jerry=waiting?"standby":reason==="season"?"last":evidence.some(n=>n.mid)?"evac":reason==="storm"||evidence.some(n=>n.severe)?"severe":"empty";
+ return {date,state,sides,notices:evidence,stash,jerry,closed,waiting};
+}
+function scoreFor(kind,d){
+ const date=todayPT();
+ return withPatrol(kind==="jerry"?currentJerry(d):d.powder?.find(r=>r.date===date)||{date,error:"Waiting for the upper mountain report."});
+}
 let stashDate=null;
 function showStash(provided,animate=false){
  const host=$("powder-result"),open=[...host.querySelectorAll("details[open]")].map(d=>d.id);
- const day=snapshot.powder?.find(r=>r.date===stashDate),r=day&&day.date!==todayPT()?day:provided;
+ const day=snapshot.powder?.find(r=>r.date===stashDate),r=withPatrol(day&&day.date!==todayPT()?day:provided);
  stashDate=r.date||todayPT();host.replaceChildren();attachWeek(host,stashDate,true);
+ if(patrolResult(host,r,"powder"))return;
  const today=stashDate===todayPT();
  host.append(el("p","jerry-date",formatChartDate(stashDate)+(today?" · Resort report":" · Forecast to 9 AM PT")));
  if(!num(r.score)){host.append(el("p","note",r.error||r.why));return;}
@@ -3152,7 +3539,7 @@ function setupGodmode(){
   ride:{live:"Original",tram:"Aerial Tram",granite:"Granite Chief"}
  };
  let inView=true;
- const active=()=>Object.values(preview).some(v=>v!=="live");
+ const active=()=>patrolPreview!=="live"||Object.values(preview).some(v=>v!=="live");
  function describe(){
   if(tools.hidden)return;
   const testing=active();
@@ -3168,7 +3555,18 @@ function setupGodmode(){
   if(ride!==headerRide){headerRide=ride;rideStart=performance.now();rideName.textContent=headerRide==="tram"?"Aerial Tram · Tram Face":"Granite Chief · Triple";}
   mountainState();updateSnow();describe();
  }
+ const picker=$("gm-ops");
+ for(const [id,[label]] of Object.entries(rehearsals))picker.add(new Option(label,id));
+ function setScenario(id){
+  if(patrolPreview===id)return;
+  patrolPreview=id;picker.value=id;
+  stashDate=chosenDay=null;
+  refreshPatrol(true);apply();
+ }
+ picker.onchange=()=>{if(!tools.hidden)setScenario(picker.value);};
+ $("gm-replay").onclick=()=>{if(!tools.hidden&&$("portal").hidden)startPortal();};
  function reset(){
+  setScenario("live");
   for(const k of Object.keys(choices)){
    preview[k]="live";$("gm-"+k).querySelector('input[value="live"]').checked=true;
   }
@@ -3432,7 +3830,7 @@ function paintDashboard(data,issues){
  for(const [label,fn] of [
   ["Weather",()=>renderWeather(data)],["Snowfall",()=>renderRecent(data)],["Forecast",()=>renderForecast(data)],
   ["Depth",()=>renderSnowbase(data.snowbase)],["Lifts",()=>renderLifts(data.operations)],["Trails",()=>renderZones(data.operations)],
-  ["Roads",()=>renderRoads(data.roads)],["Station",()=>renderSeason(data)],["Scores",syncScores]
+  ["Roads",()=>renderRoads(data.roads)],["Station",()=>renderSeason(data)],["Scores",()=>refreshPatrol(true)]
  ]){
   try{fn();}catch(e){issues.push(label);console.error(label,e);}
  }
@@ -3454,8 +3852,8 @@ async function load(manual=false){
    ecmwf:source(fcURL+"snowfall&models=ecmwf_ifs").then(hourlyForecast),
    gem:source(fcURL+"snowfall&models=gem_seamless").then(hourlyForecast),
    nws:source("https://api.weather.gov/gridpoints/REV/27,94").then(nwsForecast),
-   // Use the published history only for past lift activity, never today's readings.
-   history:source("data.json?t="+Date.now()).then(d=>d.jerry?.memory||{})
+   // Past lift activity plus the independently timestamped official banner.
+   history:source("data.json?t="+Date.now())
   };
   const result={},times={},issues=[];
   await Promise.all(Object.entries(requests).map(async([key,p])=>{
@@ -3477,12 +3875,13 @@ async function load(manual=false){
   if(data.sections.roads&&Object.values(data.roads.routes).some(r=>r.partial))issues.push("Some road checks");
   section("season","Station history",data.season?.series?.length,times.station);
   section("forecast","Forecast",fc.daily.some(d=>num(d.inches)),Object.keys(sources).map(k=>times[k]).sort().at(-1));
-  data.access=liftAccess(data.operations?.lifts||[],result.history,date);
+  data.bulletin=result.history?.bulletin;
+  data.access=liftAccess(data.operations?.lifts||[],result.history?.jerry?.memory,date);
   data.jerry={version:2,refs:calendarRefs,generated:data.generated,days:fc.daily.map((row,i)=>makeJerry(data,row.date,i))};
   data.powder=fc.daily.map((row,i)=>powderDay(data,row.date,i));
   paintDashboard(data,issues);
   const partial=issues.length>0,missing=Object.keys(forecastRefs).filter(k=>!result[k]).map(k=>forecastRefs[k][0]);
-  const comparison=JSON.stringify([data.weather?.current,data.weather?.condition,data.operations?.lifts,data.operations?.zones,data.operations?.reported_snow?.last24,data.operations?.reported_snow?.last48,data.operations?.reported_snow?.last72,data.snowbase?.readings,data.season,data.daily,data.windows,data.powder.map(r=>r.score),data.jerry.days.map(r=>r.score),Object.values(data.roads.routes).map(r=>[r.code,r.status,r.closures])]);
+  const comparison=JSON.stringify([data.bulletin?.text,data.operations?.notice?.messages,data.weather?.current,data.weather?.condition,data.operations?.lifts,data.operations?.zones,data.operations?.reported_snow?.last24,data.operations?.reported_snow?.last48,data.operations?.reported_snow?.last72,data.snowbase?.readings,data.season,data.daily,data.windows,data.powder.map(r=>r.score),data.jerry.days.map(r=>r.score),Object.values(data.roads.routes).map(r=>[r.code,r.status,r.closures])]);
   notice.textContent=!Object.keys(data.sections).length?"Failed":partial?"Partial refresh":comparison===lastCheck?"Checked · unchanged":lastCheck?"Updated":"Checked";
   lastCheck=comparison;
   $("status").textContent=[partial?"Unavailable · "+issues.join(", "):"",missing.length?"Forecast feeds unavailable · "+missing.join(", "):""].filter(Boolean).join(" / ");
@@ -3495,7 +3894,11 @@ async function load(manual=false){
 }
 $("refresh-all").onclick=()=>load(true);
 load();
-function resume(){if(!document.hidden&&Date.now()-lastAttempt>=300000&&!pending)load();}
+function resume(){
+ if(document.hidden||pending)return;
+ refreshPatrol();
+ if(Date.now()-lastAttempt>=300000||snapshot.generated&&localParts(Date.parse(snapshot.generated))[0]!==todayPT())load();
+}
 setInterval(()=>{sectionAges();resume();},15000);
 document.addEventListener("visibilitychange",resume);
 window.addEventListener("pageshow",e=>{if(e.persisted)load();});
@@ -3604,9 +4007,18 @@ function typeKey(c){
 
 function startPortal(){
  const overlay=$("portal"),story=$("portal-story"),main=$("mountain"),skip=$("skip-portal");
+ overlay.inert=false;overlay.classList.remove("developing","photo-only","leaving");
+ overlay.style.clipPath="";
+ overlay.querySelectorAll(".scene canvas,.flake").forEach(n=>n.remove());
+ overlay.querySelector(".scene").classList.remove("developed");
  const photos=overlay.querySelectorAll(".scene"),steps=overlay.querySelectorAll(".portal-track span");
  const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
- let generation=0,closed=false,frame=0;
+ let generation=0,closed=false,frame=0,showing=null,shownState=null;
+ function checkBriefing(){
+  const key=JSON.stringify(patrolDays.get(todayPT()));
+  if(!closed&&showing&&key!==shownState)reveal(showing);
+ }
+ document.addEventListener("patrol-change",checkBriefing);
  const here="Olympic Valley, CA · 39.1963° N  120.2336° W";
  const localTime=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
  let exiting=false,stopPhoto=()=>{},timer=0,iris=0;
@@ -3628,6 +4040,8 @@ function startPortal(){
   for(const name of ["wheel","touchmove","keydown"])window.removeEventListener(name,holdScroll);
   closed=true;
   clearTimeout(timer);cancelAnimationFrame(iris);cancelAnimationFrame(frame);stopPhoto();
+  document.removeEventListener("patrol-change",checkBriefing);
+  story.replaceChildren();
   document.removeEventListener("keydown",escape);
   overlay.hidden=true;main.inert=false;
   $("mountain-title").focus({preventScroll:true});
@@ -3698,7 +4112,7 @@ function startPortal(){
   draw(t0);
  }
  function scene(index){
-  generation++;cancelAnimationFrame(frame);
+  showing=null;generation++;cancelAnimationFrame(frame);
   overlay.scrollTop=0;story.replaceChildren();story.className="";
   photos.forEach((p,i)=>p.classList.toggle("active",i===0));
   steps.forEach((s,i)=>{s.classList.toggle("passed",i<index);if(i===index)s.setAttribute("aria-current","step");else s.removeAttribute("aria-current");});
@@ -3771,18 +4185,25 @@ function startPortal(){
  function beforeScore(kind){
   const powder=kind==="powder";scene(powder?2:3);
   title(powder?"Powder outlook":"Crowd forecast",powder?"The Stash Report":"Jerry Index");
-  story.append(el("p","portal-copy",powder?"Fresh tracks or a day on corduroy?":"How much company can you expect in the lift line?"));
+  const p=patrolDays.get(todayPT());
+  story.append(el("p","portal-copy",p?.state?(p.preview?"Godmode preview · ":"")+patrolSummary(p):powder?"Fresh tracks or a day on corduroy?":"How much company can you expect in the lift line?"));
   animate(1450,()=>{},()=>reveal(kind));
  }
  function onward(powder){
-  return powder?action("Check the crowd",()=>beforeScore("jerry")):action("Explore the rest of the mountain",finish,true);
+  return powder?action("Check the crowd",()=>beforeScore("jerry")):action(patrolDays.get(todayPT())?.closed?"Might as well look around":"Explore the rest of the mountain",finish,true);
  }
  function reveal(kind){
   const powder=kind==="powder",when=new Date(),result=scoreFor(kind,snapshot,when),initialKey=scoreKey(kind);
   scene(powder?2:3);story.classList.add("scoring");
   story.style.setProperty("--tone",powder?"var(--frost)":"var(--gold)");
   title(powder?"Powder outlook":"Estimated crowd pressure",powder?"The Stash Report":"Jerry Index");
-  if(result.closed){story.append(el("p","portal-copy",result.why));onward(powder);calculate(kind,result,when);return;}
+  showing=kind;shownState=JSON.stringify(patrolDays.get(todayPT()));
+  if(result.patrol?.closed||result.patrol?.waiting){
+   stampedCard(story,result.patrol,kind,true);
+   if(!result.patrol.preview)calculate(kind,result,when);
+   animate(1150,()=>{},()=>onward(powder));return;
+  }
+  if(result.patrol)story.append(el("p","portal-source",(result.patrol.preview?"PREVIEW · ":"")+patrolSummary(result.patrol)));
   if(result.error){
    story.append(el("p","portal-copy",result.error));
    const row=onward(powder),retry=el("button","retry","Try again");
@@ -3844,7 +4265,7 @@ function startPortal(){
    chime("finish");
    if((powder&&result.score>=80)||(!powder&&result.score>=90))snowConfetti(overlay);
    const actions=onward(powder);
-   calculate(kind,result,when);
+   if(!result.patrol?.preview)calculate(kind,result,when);
    if(initialKey!==scoreKey(kind)){signatures[kind]=initialKey;syncScores();}
    if(document.activeElement===story)actions.firstElementChild.focus({preventScroll:true});
   });

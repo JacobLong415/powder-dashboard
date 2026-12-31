@@ -7,6 +7,25 @@ from zoneinfo import ZoneInfo
 import fetch_snow as snow
 
 
+class BulletinTests(unittest.TestCase):
+    def test_daytime_zero_lifts_suppresses_score_without_claiming_closure(self):
+        instant = datetime.fromisoformat("2026-12-30T12:00:00-08:00")
+        snapshot = {
+            "sections": {"operations": {"collected_at": instant.isoformat()}},
+            "operations": {"lifts": [{"name": str(i), "status": "Closed"} for i in range(12)]},
+            "jerry": {"memory": {"2026-12-30": {"recap": {"closed": True}}}},
+        }
+        result = snow.build_jerry(snapshot, instant)
+        self.assertIn("error", result["days"][0])
+        self.assertNotIn("closed", result["days"][0])
+        self.assertNotIn("recap", result["memory"]["2026-12-30"])
+
+    def test_only_official_alert_text(self):
+        banner = '<h3 class="alert-content"><span>Palisades &amp; Alpine<br> closed. <a href="#">Learn More</a></span></h3>'
+        self.assertEqual(snow.parse_bulletin("Other closure" + banner + "Village"), "Palisades & Alpine closed.")
+        self.assertEqual(snow.parse_bulletin("<h3>All lifts closed</h3>"), "")
+
+
 class SnowbaseTests(unittest.TestCase):
     def test_resort_base_depths_preserve_missing_summit(self):
         feed = {
