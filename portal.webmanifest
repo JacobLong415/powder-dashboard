@@ -1,0 +1,21 @@
+{
+  "name": "Papa's Palisades Powder Portal",
+  "short_name": "Papa's Portal",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10112a",
+  "theme_color": "#101d2b",
+  "icons": [
+    {
+      "src": "./shiro-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./shiro-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
